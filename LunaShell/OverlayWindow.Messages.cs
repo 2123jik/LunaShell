@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
@@ -9,6 +10,18 @@ namespace LunaShell
 {
     public partial class OverlayWindow
     {
+        private const int WM_NCLBUTTONDOWN = 0x00A1;
+        private const int HTCAPTION = 2;
+        private const int VK_LBUTTON = 0x01;
+
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessageW(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
         private void PushTextToOverlay(string speaker, string text, string badge = "")
         {
             _currentSpeaker = speaker ?? "";
@@ -56,15 +69,18 @@ namespace LunaShell
                         Width = Math.Max(120, Math.Min(root.GetProperty("w").GetDouble(), SystemParameters.VirtualScreenWidth));
                         Height = Math.Max(48, Math.Min(root.GetProperty("h").GetDouble(), SystemParameters.VirtualScreenHeight));
                         break;
-                    case "drag_start": _dragStartLeft = Left; _dragStartTop = Top; break;
-                    case "drag_move":
-                        Left = _dragStartLeft + root.GetProperty("dx").GetDouble();
-                        Top = _dragStartTop + root.GetProperty("dy").GetDouble();
-                        break;
-                    case "drag_end":
-                        SharedWebViewEnv.Config.OverlayLeft = Left;
-                        SharedWebViewEnv.Config.OverlayTop = Top;
-                        SharedWebViewEnv.SaveConfig();
+                    case "drag_start":
+                        Dispatcher.BeginInvoke(() =>
+                        {
+                            if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0) return;
+                            var hwnd = new WindowInteropHelper(this).Handle;
+                            if (hwnd == IntPtr.Zero) return;
+                            ReleaseCapture();
+                            SendMessageW(hwnd, WM_NCLBUTTONDOWN, new IntPtr(HTCAPTION), IntPtr.Zero);
+                            SharedWebViewEnv.Config.OverlayLeft = Left;
+                            SharedWebViewEnv.Config.OverlayTop = Top;
+                            SharedWebViewEnv.SaveConfig();
+                        });
                         break;
                     case "open_palette": _palette.Open(); break;
                     case "open_wb": _wbWin.Show(); _wbWin.Activate(); break;

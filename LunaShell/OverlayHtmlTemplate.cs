@@ -21,6 +21,7 @@ namespace LunaShell
   body.passthrough #bar { opacity: 0.18; }
   .btn { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #dfe1e5; border-radius: 4px; cursor: pointer; }
   .btn:hover { background: rgba(53,116,240,0.45); color: #fff; }
+  #bar { cursor: move; }
   #drag { cursor: move; }
   #close:hover { background: rgba(201,79,79,0.9); color: #fff; }
   #content-col { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -94,12 +95,19 @@ namespace LunaShell
     toastTimer = setTimeout(() => toast.style.display = 'none', 1600);
   }
 
-  textEl.addEventListener('mousedown', () => { if (window.LunaAnim && window.LunaAnim.stop) window.LunaAnim.stop(true); });
-
-  let dragging = false, sx = 0, sy = 0;
-  document.getElementById('drag').addEventListener('mousedown', e => { dragging = true; sx = e.screenX; sy = e.screenY; send({ action: 'drag_start' }); e.preventDefault(); });
-  window.addEventListener('mousemove', e => { if (dragging) send({ action: 'drag_move', dx: e.screenX - sx, dy: e.screenY - sy }); });
-  window.addEventListener('mouseup', () => { if (!dragging) return; dragging = false; send({ action: 'drag_end' }); });
+  function startNativeDrag(e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    send({ action: 'drag_start' });
+  }
+  document.getElementById('drag').addEventListener('mousedown', startNativeDrag);
+  document.getElementById('bar').addEventListener('mousedown', e => {
+    if (e.target.id === 'bar') startNativeDrag(e);
+  });
+  textEl.addEventListener('mousedown', e => {
+    if (e.altKey && e.button === 0) { startNativeDrag(e); return; }
+    if (window.LunaAnim && window.LunaAnim.stop) window.LunaAnim.stop(true);
+  });
 
   document.getElementById('pal').onclick = () => send({ action: 'open_palette' });
   document.getElementById('wb').onclick = () => send({ action: 'open_wb' });

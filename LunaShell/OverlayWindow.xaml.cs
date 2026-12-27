@@ -30,8 +30,6 @@ namespace LunaShell
         private string _lastHookCode = "";
         private string _lastSpeakerHint = "";
         private GameRecord _lastGameRecord;
-        private double _dragStartLeft;
-        private double _dragStartTop;
         private bool _exiting;
         private bool _clickThrough;
         private bool _hookPaused;

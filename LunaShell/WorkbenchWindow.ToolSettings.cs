@@ -206,6 +206,37 @@ namespace LunaShell
             AppLog.Write("已保存外部文本脚本编辑器命令");
         }
 
+        private void BrowseWebViewDataDir_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFolderDialog { Title = "选择共享 WebView2 数据目录" };
+            if (dlg.ShowDialog(this) == true)
+                WebViewDataDirBox.Text = dlg.FolderName;
+        }
+
+        private void SaveWebViewDataDir_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.WebViewDataDir = (WebViewDataDirBox.Text ?? "").Trim();
+            SharedWebViewEnv.SaveConfig();
+            AppLog.Write($"已保存 WebView2 数据目录: {SharedWebViewEnv.UserDataFolder}（重启程序后生效）");
+            MessageBox.Show($"已保存数据目录：\n{SharedWebViewEnv.UserDataFolder}\n\n请重启 LunaShell 生效（如需保留旧词典/密码，把原 webview_data 里的文件拷过去即可）。",
+                "LunaShell", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private async void ClearWebViewCache_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await SharedWebViewEnv.ClearDiskCacheAsync();
+                AppLog.Write("已清理 WebView2 网页磁盘缓存（保留了 Yomitan 词典、Cookie 与已保存密码）");
+                MessageBox.Show("已清理网页磁盘缓存（Yomitan 词典、登录状态与已记住密码均已保留）。",
+                    "LunaShell", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[清理缓存失败] {ex.Message}");
+            }
+        }
+
         private void ResetPos_Click(object sender, RoutedEventArgs e) => _onResetPos?.Invoke();
         private void LoadYomitan_Click(object sender, RoutedEventArgs e) => _onLoadYomitan?.Invoke();
 

@@ -8,6 +8,7 @@ namespace LunaShell
         public string YomitanId { get; set; } = "";
         public string DefaultEngine { get; set; } = "google";
         public string CustomSearchUrl { get; set; } = "https://www.google.co.jp/search?q={q}&udm=14";
+        public string WebViewDataDir { get; set; } = "";
         public int Codepage { get; set; } = 932;
         public int FlushDelay { get; set; } = 80;
         public double OverlayLeft { get; set; } = 120;

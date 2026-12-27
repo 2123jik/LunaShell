@@ -12,9 +12,25 @@ namespace LunaShell
     {
         private static Task<CoreWebView2Environment> _envTask;
         private static AppConfig _cfg;
+        private static CoreWebView2Profile _lastProfile;
 
         public static string ConfigPath => Path.Combine(AppContext.BaseDirectory, "config.json");
-        public static string UserDataFolder => Path.Combine(AppContext.BaseDirectory, "webview_data");
+
+        public static string UserDataFolder
+        {
+            get
+            {
+                string envDir = Environment.GetEnvironmentVariable("LUNASHELL_WEBVIEW_DATA");
+                if (!string.IsNullOrWhiteSpace(envDir))
+                    return Path.GetFullPath(Environment.ExpandEnvironmentVariables(envDir.Trim()), AppContext.BaseDirectory);
+
+                string cfgDir = Config.WebViewDataDir;
+                if (!string.IsNullOrWhiteSpace(cfgDir))
+                    return Path.GetFullPath(Environment.ExpandEnvironmentVariables(cfgDir.Trim()), AppContext.BaseDirectory);
+
+                return Path.Combine(AppContext.BaseDirectory, "webview_data");
+            }
+        }
 
         public static Dictionary<string, string> DefaultHotkeys() => AppConfig.CreateDefaultHotkeys();
 
@@ -89,8 +105,18 @@ namespace LunaShell
             return await CoreWebView2Environment.CreateAsync(null, UserDataFolder, options);
         }
 
+        public static async Task ClearDiskCacheAsync()
+        {
+            if (_lastProfile == null) return;
+            await _lastProfile.ClearBrowsingDataAsync(
+                CoreWebView2BrowsingDataKinds.DiskCache |
+                CoreWebView2BrowsingDataKinds.BrowsingHistory |
+                CoreWebView2BrowsingDataKinds.DownloadHistory);
+        }
+
         public static async Task<string> EnsureYomitanAsync(CoreWebView2Profile profile)
         {
+            _lastProfile = profile;
             var exts = await profile.GetBrowserExtensionsAsync();
             var existing = exts.FirstOrDefault(e =>
                 (!string.IsNullOrEmpty(Config.YomitanId) && e.Id == Config.YomitanId) ||

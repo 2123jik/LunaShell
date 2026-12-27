@@ -91,6 +91,8 @@ namespace LunaShell
                 WebBlockAdsAndAiBox.IsChecked = c.WebBlockAdsAndAi;
             if (WebBlockedDomainsBox != null)
                 WebBlockedDomainsBox.Text = c.WebBlockedDomains ?? "";
+            if (WebViewDataDirBox != null)
+                WebViewDataDirBox.Text = c.WebViewDataDir ?? "";
             ScriptEditorCmdBox.Text = c.ScriptEditorCmd ?? "";
             RefreshLeProfilePresets();
 

@@ -91,7 +91,8 @@ namespace LunaShell
                     var (samples, sr) = await _voiceCapture.CaptureTriggeredUtteranceAsync(ct);
                     if (samples.Length == 0)
                     {
-                        _ = Dispatcher.BeginInvoke(() => VoiceStatusText.Text = $"命中「{restored}」，但未捕获到语音信号");
+                        string diag = _voiceCapture.LastDiagnostic;
+                        _ = Dispatcher.BeginInvoke(() => VoiceStatusText.Text = $"命中「{restored}」，但未捕获到语音信号 ({diag})");
                         return;
                     }
                     await RunVoiceRepairSamplesAsync(samples, sr, restored, gameTitle);
@@ -192,12 +193,19 @@ namespace LunaShell
             Process.Start(new ProcessStartInfo("explorer.exe", VoiceUnbleepPipeline.OutputDir) { UseShellExecute = true });
         }
 
+        private void VoiceToggleServer_Click(object sender, RoutedEventArgs e)
+        {
+            bool running = VoiceServerLauncher.Toggle(VoiceEndpointBox.Text, out string msg);
+            VoiceServerBtn.Content = running ? "■ 停止服务" : "▶ 启动服务 (8765)";
+            VoiceStatusText.Text = msg;
+        }
+
         private void VoiceExportServer_Click(object sender, RoutedEventArgs e)
         {
-            string dst = Path.Combine(AppContext.BaseDirectory, "scripts", "voice_inpaint_server.py");
+            string dst = VoiceServerLauncher.ScriptPath;
             Directory.CreateDirectory(Path.GetDirectoryName(dst));
             File.WriteAllText(dst, VoiceServerTemplate.PythonServerScript, new UTF8Encoding(false));
-            AppLog.Write($"已导出本地 AI 服务端模板: {dst}");
+            AppLog.Write($"已导出本地 AI 服务端脚本: {dst}");
             OpenScriptInEditor(dst);
         }
     }

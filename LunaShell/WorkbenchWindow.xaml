@@ -529,7 +529,8 @@
                         </DockPanel>
                         <DockPanel Margin="0,0,0,8">
                             <TextBlock Text="本地 AI 服务地址" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                            <Button DockPanel.Dock="Right" Content="导出 Python 服务端模板" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="VoiceExportServer_Click" />
+                            <Button DockPanel.Dock="Right" Content="打开脚本" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="VoiceExportServer_Click" />
+                            <Button x:Name="VoiceServerBtn" DockPanel.Dock="Right" Content="▶ 启动服务 (8765)" Style="{StaticResource JbPrimaryBtn}" Margin="6,0,0,0" Click="VoiceToggleServer_Click" />
                             <TextBox x:Name="VoiceEndpointBox" Style="{StaticResource JbTextBox}" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,12">

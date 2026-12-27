@@ -1018,49 +1018,7 @@ using NAudio.Dsp;
             return anyAdditiveRecovered;
         }
 >>>>>>> REPLACE
-<<<<<<< SEARCH
-        public static void PlayWavAsync(string path)
-        {
-            Task.Run(async () =>
-            {
-                try
-                {
-                    using var reader = new AudioFileReader(path);
-                    using var wo = new WaveOutEvent();
-                    wo.Init(reader);
-                    wo.Play();
-                    while (wo.PlaybackState == PlaybackState.Playing)
-                        await Task.Delay(50);
-                }
-                catch { }
-            });
-        }
-=======
-        public static void PlayWavAsync(string path)
-        {
-            CancellationToken ct;
-            lock (_playLock)
-            {
-                try { _playCts?.Cancel(); _playCts?.Dispose(); } catch { }
-                _playCts = new CancellationTokenSource();
-                ct = _playCts.Token;
-            }
-            Task.Run(async () =>
-            {
-                try
-                {
-                    using var reader = new AudioFileReader(path);
-                    using var wo = new WaveOutEvent();
-                    wo.Init(reader);
-                    wo.Play();
-                    while (wo.PlaybackState == PlaybackState.Playing && !ct.IsCancellationRequested)
-                        await Task.Delay(40, ct);
-                    if (ct.IsCancellationRequested) wo.Stop();
-                }
-                catch { }
-            });
-        }
->>>>>>> REPLACE
+
 
 <<<<<<< SEARCH
 
@@ -1103,7 +1061,19 @@ FILE: LunaShell/VoiceUnbleepPipeline.cs
 
             foreach (var sp in remainingSpans)
 >>>>>>> REPLACE
-
+<<<<<<< SEARCH
+            res.Method = usedBank ? "VoiceBank" : "Nasal-DSP";
+            res.OutputWavPath = outPath;
+            res.Message = usedBank
+                ? $"已用样本库「{bankWord}」替换整词 ({spans.Count} 处)"
+                : $"已用纯 C# 鼻音基频延拓补全「ん」({spans.Count} 处)";
+=======
+            res.Method = anyNotchRecovered ? "Hybrid-DSP" : (usedBank ? "VoiceBank" : "Nasal-DSP");
+            res.OutputWavPath = outPath;
+            res.Message = usedBank
+                ? $"已用样本库「{bankWord}」替换整词 ({remainingSpans.Count}/{spans.Count} 处)"
+                : $"已用纯 C# 鼻音基频延拓补全「ん」({remainingSpans.Count}/{spans.Count} 处)";
+>>>>>>> REPLACE
 
 FILE: LunaShell/RealtimeBeepGuard.cs
 <<<<<<< SEARCH

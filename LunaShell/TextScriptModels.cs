@@ -37,15 +37,38 @@ namespace LunaShell
 
     public static class TextScriptDefaults
     {
-        public const string DefaultScriptContent = @"// LunaShell 每游戏裸文本编辑管道（保存即热重载，入库前执行）
-// ctx = { raw, hookName, hookCode, exe, gameTitle, prevRaw, prevText, prevSpeaker, speakerHint, state }
-// 返回：{ drop: false, speaker: '', text: '...' } 或 { drop: true } 丢弃本条
+        public const string DefaultScriptContent = @"// LunaShell 裸文本处理默认模板 & 规则示范文档（保存即热重载，入库前执行）
+// 约定：
+//   - default.js 只保留通用、稳妥的默认逻辑与示范注释，不混入特定游戏规则；
+//   - 每个游戏的特殊处理（如 BGI 历史窗口回文、引擎控制符、线程噪声），
+//     请在「游戏管理 -> 属性/配置 -> 专属脚本 -> 编辑」中单独创建 scripts/games/game_<id>.js！
+//
+// 输入 ctx 字段：
+//   ctx.raw                本次 Hook 到的原始裸文本 (string)
+//   ctx.hookName           Hook 函数名 (string)
+//   ctx.hookCode           Hook 代码 (string)
+//   ctx.exe                游戏进程文件名 (string)
+//   ctx.gameTitle          游戏库标题 (string)
+//   ctx.prevRaw            上一条原始裸文本 (string)
+//   ctx.prevText           上一条入库最终台词 (string)
+//   ctx.prevSpeaker        上一条入库说话人 (string)
+//   ctx.speakerHint        来自「人名线程」的说话人提示 (string)
+//   ctx.autoExtractSpeaker 是否开启智能提取说话人 (bool)
+//   ctx.state              当前游戏会话持久对象 (object，可跨句缓存状态)
+//
+// 返回值：
+//   { drop: true }                          丢弃本条（不入库、不上屏）
+//   { speaker: '角色名', text: '最终台词' } 正常入库并上屏
 function process(ctx) {
   if (!ctx || typeof ctx.raw !== 'string') return { drop: true };
   let s = ctx.raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
   if (!s) return { drop: true };
 
-  // 若游戏/Hook 在上一句完整引号后直接追加下一句，剥离已显示过的上一句前缀
+  // =========================================================================
+  // 通用安全默认逻辑
+  // =========================================================================
+
+  // 通用 1：若 Hook 在上一句完整引号后直接追加下一句，剥离已显示过的上一句前缀
   if (ctx.prevRaw) {
     let prev = ctx.prevRaw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
     if (prev.length >= 2 && /[」』]$/.test(prev) && s.startsWith(prev) && s.length > prev.length) {
@@ -54,36 +77,48 @@ function process(ctx) {
     }
   }
 
-  // 自动拦截历史窗口 (Backlog) 滚动重绘导致的爆发拼接串
-  const segs = s.match(/(?:[^\s「『」』]{1,18})?[「『][^「『」』]+[」』]/g) || [];
-  if (segs.length >= 3) {
-    const recent = Array.isArray(ctx.state.recent) ? ctx.state.recent : [];
-    const seenInBurst = new Set();
-    let dupCount = 0;
-    let recentHits = 0;
-    for (const seg of segs) {
-      const key = seg.trim();
-      if (key.length < 8) continue;
-      if (seenInBurst.has(key)) dupCount++;
-      seenInBurst.add(key);
-      if (recent.includes(key)) recentHits++;
-    }
-    if (dupCount >= 1 || recentHits >= 2) {
-      return { drop: true };
-    }
-  }
-
-  const pushRecent = (sp, tx) => {
-    const list = Array.isArray(ctx.state.recent) ? ctx.state.recent : [];
-    const full = (sp ? sp + tx : tx).trim();
-    const body = tx.trim();
-    if (full.length >= 8) list.push(full);
-    if (body.length >= 8 && body !== full) list.push(body);
-    if (list.length > 80) list.splice(0, list.length - 80);
-    ctx.state.recent = list;
-  };
-
   const fmt = t => t.replace(/([」』])\s*([「『])/g, '$1\n$2');
+
+  // =========================================================================
+  // 示范规则文档（默认全部注释掉，按需复制到单个游戏的专属脚本中启用）
+  // =========================================================================
+
+  // --- 示范 1：拦截历史窗口 (Backlog) 重绘爆发/回文串（如 BGI 引擎） ---
+  // const segs = s.match(/(?:[^\s「『」』]{1,18})?[「『][^「『」』]+[」』]/g) || [];
+  // if (segs.length >= 3) {
+  //   const recent = Array.isArray(ctx.state.recent) ? ctx.state.recent : [];
+  //   const seen = new Set();
+  //   let dupCount = 0, recentHits = 0;
+  //   for (const seg of segs) {
+  //     const key = seg.trim();
+  //     if (key.length < 8) continue;
+  //     if (seen.has(key)) dupCount++;
+  //     seen.add(key);
+  //     if (recent.includes(key)) recentHits++;
+  //   }
+  //   if (dupCount >= 1 || recentHits >= 2) return { drop: true };
+  // }
+  //
+  // // 配合示范 1 在 return 前记录已读台词：
+  // const recordRecent = (sp, tx) => {
+  //   const list = Array.isArray(ctx.state.recent) ? ctx.state.recent : [];
+  //   if (tx && tx.length >= 8) list.push(tx.trim());
+  //   if (sp && tx && (sp + tx).length >= 8) list.push((sp + tx).trim());
+  //   if (list.length > 80) list.splice(0, list.length - 80);
+  //   ctx.state.recent = list;
+  // };
+
+  // --- 示范 2：清洗特定引擎的控制符 / 注音标记 ---
+  // s = s.replace(/<ruby=[^>]*>([^<]+)<\/ruby>/g, '$1');
+  // s = s.replace(/\[r\]|%n|\\n/g, '\n');
+
+  // --- 示范 3：按 HookCode 或正则过滤菜单 / UI 噪声 ---
+  // if (ctx.hookCode === 'HS-4@123456') return { drop: true };
+  // if (/^(セーブ|ロード|コンフィグ|バックログ)$/.test(s)) return { drop: true };
+
+  // --- 示范 4：强制丢弃异常长说话人 / 修正错别字人名映射 ---
+  // const nameMap = { '悠月？': '悠月' };
+  // if (ctx.speakerHint && nameMap[ctx.speakerHint]) ctx.speakerHint = nameMap[ctx.speakerHint];
 
   if (ctx.autoExtractSpeaker !== false) {
     // 0. 独立括号人名行（如【真帆】），暂存并等待下一句正文
@@ -97,36 +132,28 @@ function process(ctx) {
     let m = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]\s*([\s\S]+)$/);
     if (m) {
       ctx.state.pendingSpeaker = '';
-      const sp1 = m[1].trim(), tx1 = fmt(m[2].trim());
-      pushRecent(sp1, tx1);
-      return { speaker: sp1, text: tx1 };
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
     }
 
-    // 2. 拆分 “说话人「台词」” / “说话人\n「台词」” / “说话人：「台词」”
+    // 2. 拆分 '说话人「台词」' / '说话人\n「台词」' / '说话人：「台词」'
     m = s.match(/^([^\n「『【\[〔＜<（(。！？…、,.!?]{1,22}?)[：:\s\u3000]*([「『][\s\S]+)$/);
     if (m) {
       ctx.state.pendingSpeaker = '';
-      const sp2 = m[1].trim(), tx2 = fmt(m[2].trim());
-      pushRecent(sp2, tx2);
-      return { speaker: sp2, text: tx2 };
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
     }
 
-    // 3. 拆分 “说话人：台词”
+    // 3. 拆分 '说话人：台词'
     m = s.match(/^([^\s\n「『【\[〔＜<：:。！？…、,.!?]{1,18})[：:]\s*([^\n][\s\S]*)$/);
     if (m && !/^https?$/i.test(m[1]) && !/^\d+$/.test(m[1])) {
       ctx.state.pendingSpeaker = '';
-      const sp3 = m[1].trim(), tx3 = fmt(m[2].trim());
-      pushRecent(sp3, tx3);
-      return { speaker: sp3, text: tx3 };
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
     }
   }
 
   // 4. 若来自专用人名线程或上一条独立人名行，自动附着说话人
   let sp = (ctx.speakerHint || ctx.state.pendingSpeaker || '').trim();
   ctx.state.pendingSpeaker = '';
-  const txFinal = fmt(s);
-  pushRecent(sp, txFinal);
-  return { speaker: sp, text: txFinal };
+  return { speaker: sp, text: fmt(s) };
 }
 ";
 

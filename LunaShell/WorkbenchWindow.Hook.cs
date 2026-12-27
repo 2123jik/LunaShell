@@ -88,7 +88,9 @@ namespace LunaShell
             if (item.IsNameThread)
             {
                 string name = TextScriptEngine.CleanSpeakerName(text);
-                if (!string.IsNullOrWhiteSpace(name))
+                if (!string.IsNullOrWhiteSpace(name) && name.Length <= 32 &&
+                    !name.Contains('「') && !name.Contains('」') &&
+                    !name.Contains('『') && !name.Contains('』'))
                 {
                     _pendingThreadSpeaker = name;
                     _pendingSpeakerAt = DateTime.UtcNow;

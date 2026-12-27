@@ -280,7 +280,11 @@
                                                 <TextBox x:Name="DetailCardHeightBox" Grid.Column="2" Style="{StaticResource JbTextBox}" ToolTip="高 (0=自动)" />
                                             </Grid>
                                         </DockPanel>
-                                        <DockPanel Margin="0,0,0,12"><TextBlock Text="脚本路径" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" /><TextBox x:Name="DetailScriptBox" Style="{StaticResource JbTextBox}" IsReadOnly="True" Opacity="0.8" /></DockPanel>
+                                        <DockPanel Margin="0,0,0,12">
+                                            <TextBlock Text="专属脚本" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
+                                            <Button DockPanel.Dock="Right" Content="编辑" Style="{StaticResource JbBtn}" Padding="10,4" Margin="6,0,0,0" Click="GameEditScript_Click" ToolTip="打开本游戏专属文本处理脚本（保存后独立于 default.js）" />
+                                            <TextBox x:Name="DetailScriptBox" Style="{StaticResource JbTextBox}" IsReadOnly="True" Opacity="0.85" />
+                                        </DockPanel>
                                         <Button Content="保存游戏配置" Style="{StaticResource JbPrimaryBtn}" HorizontalAlignment="Left" Padding="14,6" Click="GameSave_Click" />
                                     </StackPanel>
                                 </ScrollViewer>

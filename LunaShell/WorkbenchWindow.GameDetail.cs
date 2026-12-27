@@ -65,7 +65,9 @@ namespace LunaShell
             DetailCustomCmdBox.Text = g.CustomLaunchCmd;
             DetailCardWidthBox.Text = g.CustomWidth.ToString();
             DetailCardHeightBox.Text = g.CustomHeight.ToString();
-            DetailScriptBox.Text = TextScriptEngine.GetGameScriptPath(g, false);
+            DetailScriptBox.Text = TextScriptEngine.HasGameCustomScript(g)
+                ? TextScriptEngine.GetGameScriptPath(g, false)
+                : "继承 default.js（点「编辑」创建专属脚本）";
         }
 
         private void GameSave_Click(object sender, RoutedEventArgs e)

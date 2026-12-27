@@ -19,8 +19,8 @@ namespace LunaShell
 
     public static class VoiceTriggerMatcher
     {
-        public const string DefaultPatterns = "お?ち[ん〇○◯×x\\*＊■●]ちん\nお[〇○◯×x\\*＊■●]{1,3}ち?ん\nおち[〇○◯×x\\*＊■●]{1,2}ん\nochinchin";
-        public const string DefaultRestoreMap = "おち[ん〇○◯×x\\*＊■●]ちん => おちんちん\nち[ん〇○◯×x\\*＊■●]ちん => ちんちん\nお[〇○◯×x\\*＊■●]{1,3}ち?ん => おちんちん\nおち[〇○◯×x\\*＊■●]{1,2}ん => おちんちん\nochinchin => おちんちん";
+        public const string DefaultPatterns = "お?ち[ん〇○◯×x\\*＊■●]ちん\nお[〇○◯×x\\*＊■●]{1,3}ち?ん\nおち[〇○◯×x\\*＊■●]{1,2}ん\nお?ま[ん〇○◯×x\\*＊■●]こ\nお[〇○◯×x\\*＊■●]{1,2}こ\nochinchin\nomanko";
+        public const string DefaultRestoreMap = "おち[ん〇○◯×x\\*＊■●]ちん => おちんちん\nち[ん〇○◯×x\\*＊■●]ちん => ちんちん\nお[〇○◯×x\\*＊■●]{1,3}ち?ん => おちんちん\nおち[〇○◯×x\\*＊■●]{1,2}ん => おちんちん\nおま[ん〇○◯×x\\*＊■●]こ => おまんこ\nま[ん〇○◯×x\\*＊■●]こ => まんこ\nお[〇○◯×x\\*＊■●]{1,2}こ => おまんこ\nochinchin => おちんちん\nomanko => おまんこ";
 
         public static bool TryMatchAndRestore(string rawText, string finalText, out string restoredText)
         {

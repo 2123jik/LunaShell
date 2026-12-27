@@ -24,7 +24,9 @@ namespace LunaShell
         private void LoadVoiceSettingsUI()
         {
             var c = SharedWebViewEnv.Config;
-            if ((c.VoiceTriggerPatterns ?? "").Contains("おち[〇○◯×x\\*＊■●]?んちん"))
+            string curPats = (c.VoiceTriggerPatterns ?? "").Trim();
+            if (curPats.Contains("おち[〇○◯×x\\*＊■●]?んちん") ||
+                curPats == "お?ち[ん〇○◯×x\\*＊■●]ちん\nお[〇○◯×x\\*＊■●]{1,3}ち?ん\nおち[〇○◯×x\\*＊■●]{1,2}ん\nochinchin")
             {
                 c.VoiceTriggerPatterns = VoiceTriggerMatcher.DefaultPatterns;
                 c.VoiceRestoreMap = VoiceTriggerMatcher.DefaultRestoreMap;

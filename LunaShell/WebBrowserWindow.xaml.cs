@@ -7,45 +7,33 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Web.WebView2.Wpf;
 
 namespace LunaShell
 {
-    public sealed class BrowserTab : INotifyPropertyChanged
+    public sealed partial class BrowserTab : ObservableObject
     {
+        [ObservableProperty]
         private string _title = "加载中...";
+
+        [ObservableProperty]
         private bool _isActive;
 
         public WebView2 WebView { get; }
         public Task InitTask { get; set; }
         public bool IsReady { get; set; }
 
-        public string Title
-        {
-            get => _title;
-            set
-            {
-                string next = string.IsNullOrWhiteSpace(value) ? "新标签页" : value;
-                if (_title == next) return;
-                _title = next;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
-            }
-        }
-
-        public bool IsActive
-        {
-            get => _isActive;
-            set
-            {
-                if (_isActive == value) return;
-                _isActive = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsActive)));
-            }
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
         public BrowserTab(WebView2 webView) => WebView = webView;
+
+        partial void OnTitleChanged(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                _title = "新标签页";
+                OnPropertyChanged(nameof(Title));
+            }
+        }
     }
 
     public partial class WebBrowserWindow : Window

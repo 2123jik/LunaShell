@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using NAudio.Dsp;
+using NWaves.Features;
+using NWaves.Signals;
 
 namespace LunaShell
 {
@@ -127,22 +129,14 @@ namespace LunaShell
             int maxLag = Math.Min(len / 2, sr / 95);
             int fallback = Math.Clamp(sr / 260, minLag, Math.Max(minLag, len / 2));
             if (maxLag <= minLag) return fallback;
-
-            double bestCorr = -1;
-            int bestLag = fallback;
-            for (int lag = minLag; lag <= maxLag; lag++)
+            try
             {
-                double corr = 0, e1 = 0, e2 = 0;
-                int limit = len - lag;
-                for (int i = 0; i < limit; i++)
-                {
-                    float a = mono[start + i], b = mono[start + i + lag];
-                    corr += a * b; e1 += a * a; e2 += b * b;
-                }
-                double norm = corr / (Math.Sqrt(e1 * e2) + 1e-9);
-                if (norm > bestCorr) { bestCorr = norm; bestLag = lag; }
+                float f0 = Pitch.FromYin(new DiscreteSignal(sr, mono), start, end, 95f, 520f);
+                if (float.IsFinite(f0) && f0 >= 80f)
+                    return Math.Clamp((int)Math.Round(sr / f0), minLag, maxLag);
             }
-            return bestLag;
+            catch { }
+            return fallback;
         }
 
         private static double ComputeRms(float[] mono, int start, int end)

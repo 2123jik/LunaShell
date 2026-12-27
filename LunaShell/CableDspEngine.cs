@@ -1,12 +1,12 @@
 using System;
 using NAudio.Dsp;
-using NAudio.Wave;
+using NWaves.Features;
+using NWaves.Signals;
 
 namespace LunaShell
 {
     internal sealed class CableDspEngine
     {
-        private static readonly Guid IeeeFloatSubFormat = new Guid("00000003-0000-0010-8000-00aa00389b71");
         private readonly int _sr;
         private readonly float[] _history;
         private int _histWrite;
@@ -27,13 +27,6 @@ namespace LunaShell
             _sr = sampleRate;
             _history = new float[Math.Max(512, (int)(sampleRate * 0.08))];
             ResetFilters();
-        }
-
-        public static bool IsIeeeFloat(WaveFormat wf)
-        {
-            if (wf.Encoding == WaveFormatEncoding.IeeeFloat) return true;
-            if (wf is WaveFormatExtensible wfe) return wfe.SubFormat == IeeeFloatSubFormat;
-            return wf.BitsPerSample == 32;
         }
 
         public static double GoertzelRatio(float[] x, float freqHz, int sr, out double rms)
@@ -148,16 +141,14 @@ namespace LunaShell
             int maxLag = Math.Min(len / 2, sr / 95);
             int fallback = Math.Clamp(sr / 260, minLag, Math.Max(minLag, len / 2));
             if (maxLag <= minLag) return fallback;
-            double best = -1; int bestLag = fallback;
-            for (int lag = minLag; lag <= maxLag; lag++)
+            try
             {
-                double c = 0, e1 = 0, e2 = 0;
-                int lim = len - lag;
-                for (int i = 0; i < lim; i++) { float a = donor[i], b = donor[i + lag]; c += a * b; e1 += a * a; e2 += b * b; }
-                double norm = c / (Math.Sqrt(e1 * e2) + 1e-9);
-                if (norm > best) { best = norm; bestLag = lag; }
+                float f0 = Pitch.FromYin(new DiscreteSignal(sr, donor), 0, len, 95f, 520f);
+                if (float.IsFinite(f0) && f0 >= 80f)
+                    return Math.Clamp((int)Math.Round(sr / f0), minLag, maxLag);
             }
-            return bestLag;
+            catch { }
+            return fallback;
         }
     }
 }

@@ -202,6 +202,7 @@ namespace LunaShell
             try { _wbWin?.ForceClose(); } catch { }
             try { _dictWin?.ForceClose(); } catch { }
             try { _hook?.Dispose(); } catch { }
+            try { AppLog.Flush(); } catch { }
             try { Application.Current.Shutdown(); } catch { }
             Environment.Exit(0);
         }

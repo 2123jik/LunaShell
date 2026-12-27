@@ -8,8 +8,10 @@ namespace LunaShell
 {
     public sealed class GameAudioCapture : IDisposable
     {
-        private static readonly Guid IeeeFloatSubFormat = new Guid("00000003-0000-0010-8000-00aa00389b71");
         private WasapiLoopbackCapture _cap;
+        private BufferedWaveProvider _convBuf;
+        private ISampleProvider _convSample;
+        private float[] _readFloatBuf = Array.Empty<float>();
         private readonly object _lock = new object();
         private float[] _ring;
         private int _ringWrite;
@@ -29,13 +31,6 @@ namespace LunaShell
         public event Action<float[], int> OnMonoChunk;
         public string LastDiagnostic => $"格式={_formatDesc}, 峰值RMS={_capturePeakRms:F4}, 门限={_speechThreshold:F4}, 回调={_captureCallbacks}次";
 
-        private static bool IsIeeeFloat(WaveFormat wf)
-        {
-            if (wf.Encoding == WaveFormatEncoding.IeeeFloat) return true;
-            if (wf is WaveFormatExtensible wfe) return wfe.SubFormat == IeeeFloatSubFormat;
-            return wf.BitsPerSample == 32;
-        }
-
         public void Start()
         {
             if (_cap != null) return;
@@ -44,7 +39,9 @@ namespace LunaShell
                 _cap = new WasapiLoopbackCapture();
                 var wf = _cap.WaveFormat;
                 _sampleRate = wf.SampleRate;
-                _formatDesc = $"{wf.SampleRate}Hz/{wf.Channels}ch/{wf.BitsPerSample}bit/{(IsIeeeFloat(wf) ? "Float" : "PCM")}";
+                _formatDesc = $"{wf.SampleRate}Hz/{wf.Channels}ch/{wf.BitsPerSample}bit";
+                _convBuf = new BufferedWaveProvider(wf) { DiscardOnBufferOverflow = true, ReadFully = false };
+                _convSample = _convBuf.ToSampleProvider();
                 _ring = new float[_sampleRate]; // 1000ms 预录环形缓冲
                 _ringWrite = 0;
                 _ringCount = 0;
@@ -62,37 +59,36 @@ namespace LunaShell
         private void OnData(object sender, WaveInEventArgs e)
         {
             var cap = _cap;
-            if (e.BytesRecorded <= 0 || cap == null) return;
+            var convBuf = _convBuf;
+            var convSample = _convSample;
+            if (e.BytesRecorded <= 0 || cap == null || convBuf == null || convSample == null) return;
             WaveFormat wf;
             try { wf = cap.WaveFormat; }
             catch { return; }
-            if (wf == null) return;
-            int ch = wf.Channels;
-            int bps = wf.BitsPerSample / 8;
-            int frameBytes = ch * bps;
-            if (frameBytes <= 0) return;
+            if (wf == null || wf.BlockAlign <= 0) return;
 
-            int frameCount = e.BytesRecorded / frameBytes;
-            bool isFloat = IsIeeeFloat(wf);
+            int ch = wf.Channels;
+            int estSamples = (e.BytesRecorded / wf.BlockAlign) * ch;
+            if (estSamples <= 0) return;
+            if (_readFloatBuf.Length < estSamples) _readFloatBuf = new float[estSamples];
+
+            convBuf.AddSamples(e.Buffer, 0, e.BytesRecorded);
+            int read = convSample.Read(_readFloatBuf, 0, estSamples);
+            int frameCount = read / ch;
+            if (frameCount <= 0) return;
+
             var monoChunk = new float[frameCount];
             double sqSum = 0;
-
             for (int f = 0; f < frameCount; f++)
             {
-                int baseOff = f * frameBytes;
                 float sum = 0;
-                for (int c = 0; c < ch; c++)
-                {
-                    int off = baseOff + c * bps;
-                    if (isFloat && bps == 4) sum += BitConverter.ToSingle(e.Buffer, off);
-                    else if (bps == 4) sum += BitConverter.ToInt32(e.Buffer, off) / 2147483648f;
-                    else if (bps == 2) sum += BitConverter.ToInt16(e.Buffer, off) / 32768f;
-                }
+                int baseOff = f * ch;
+                for (int c = 0; c < ch; c++) sum += _readFloatBuf[baseOff + c];
                 float m = sum / ch;
                 monoChunk[f] = m;
                 sqSum += m * m;
             }
-            double rms = Math.Sqrt(sqSum / Math.Max(1, frameCount));
+            double rms = Math.Sqrt(sqSum / frameCount);
 
             TaskCompletionSource<(float[], int)> finishTcs = null;
             float[] finishSamples = null;
@@ -218,6 +214,8 @@ namespace LunaShell
             {
                 cap = _cap;
                 _cap = null;
+                _convBuf = null;
+                _convSample = null;
             }
             try { cap?.StopRecording(); } catch { }
             try { cap?.Dispose(); } catch { }

@@ -24,6 +24,9 @@ namespace LunaShell
         private MMDevice _renDev;
         private WasapiCapture _cap;
         private WasapiOut _out;
+        private BufferedWaveProvider _convBuf;
+        private ISampleProvider _convSample;
+        private float[] _readFloatBuf = Array.Empty<float>();
         private BufferedWaveProvider _outBuf;
         private CableDspEngine _dsp;
         private readonly Queue<Block> _lookahead = new Queue<Block>();
@@ -127,6 +130,8 @@ namespace LunaShell
                 _cap = new WasapiCapture(capDev, false, 20);
                 var wf = _cap.WaveFormat;
                 _sr = wf.SampleRate;
+                _convBuf = new BufferedWaveProvider(wf) { DiscardOnBufferOverflow = true, ReadFully = false };
+                _convSample = _convBuf.ToSampleProvider();
                 _blockSize = Math.Max(128, _sr / 100); // 10ms 帧块
                 _dsp = new CableDspEngine(_sr);
                 _lookahead.Clear(); _accL.Clear(); _accR.Clear(); _inBeep = false; ReplacedCount = 0;
@@ -159,24 +164,30 @@ namespace LunaShell
         private void OnCaptureData(object sender, WaveInEventArgs e)
         {
             var cap = _cap;
-            if (e.BytesRecorded <= 0 || cap == null) return;
+            var convBuf = _convBuf;
+            var convSample = _convSample;
+            if (e.BytesRecorded <= 0 || cap == null || convBuf == null || convSample == null) return;
             WaveFormat wf;
             try { wf = cap.WaveFormat; }
             catch { return; }
-            if (wf == null) return;
-            int ch = wf.Channels, bps = wf.BitsPerSample / 8, frameBytes = ch * bps;
-            if (frameBytes <= 0) return;
-            bool isFloat = CableDspEngine.IsIeeeFloat(wf);
-            int frames = e.BytesRecorded / frameBytes;
+            if (wf == null || wf.BlockAlign <= 0) return;
+
+            int ch = wf.Channels;
+            int estSamples = (e.BytesRecorded / wf.BlockAlign) * ch;
+            if (estSamples <= 0) return;
 
             lock (_lock)
             {
-                if (_cap == null) return;
+                if (_cap == null || _convBuf == null || _convSample == null) return;
+                if (_readFloatBuf.Length < estSamples) _readFloatBuf = new float[estSamples];
+                _convBuf.AddSamples(e.Buffer, 0, e.BytesRecorded);
+                int read = _convSample.Read(_readFloatBuf, 0, estSamples);
+                int frames = read / ch;
                 for (int f = 0; f < frames; f++)
                 {
-                    int off0 = f * frameBytes;
-                    float l = ReadSample(e.Buffer, off0, bps, isFloat);
-                    float r = ch > 1 ? ReadSample(e.Buffer, off0 + bps, bps, isFloat) : l;
+                    int off0 = f * ch;
+                    float l = _readFloatBuf[off0];
+                    float r = ch > 1 ? _readFloatBuf[off0 + 1] : l;
                     _accL.Add(l); _accR.Add(r);
                 }
 
@@ -252,14 +263,6 @@ namespace LunaShell
             _outBuf?.AddSamples(_writeBytes, 0, bytes);
         }
 
-        private static float ReadSample(byte[] buf, int off, int bps, bool isFloat)
-        {
-            if (isFloat && bps == 4) return BitConverter.ToSingle(buf, off);
-            if (bps == 4) return BitConverter.ToInt32(buf, off) / 2147483648f;
-            if (bps == 2) return BitConverter.ToInt16(buf, off) / 32768f;
-            return 0f;
-        }
-
         public void Stop()
         {
             WasapiCapture cap;
@@ -271,6 +274,7 @@ namespace LunaShell
                 outDev = _out; _out = null;
                 capDev = _capDev; _capDev = null;
                 renDev = _renDev; _renDev = null;
+                _convBuf = null; _convSample = null;
                 _outBuf = null;
                 _lookahead.Clear();
             }

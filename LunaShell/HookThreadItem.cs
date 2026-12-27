@@ -1,13 +1,19 @@
 using System;
-using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LunaShell
 {
-    public class HookThreadItem : INotifyPropertyChanged
+    public partial class HookThreadItem : ObservableObject
     {
+        [ObservableProperty]
         private bool _selected;
+
+        [ObservableProperty]
         private bool _isNameThread;
+
+        [ObservableProperty]
         private string _latestText = "";
+
         private readonly Action<HookThreadItem> _onChanged;
 
         public HookThreadEventArgs Info { get; }
@@ -15,60 +21,26 @@ namespace LunaShell
         public string HookName => Info.HookName;
         public string HookCode => Info.HookCode;
 
-        public bool Selected
-        {
-            get => _selected;
-            set
-            {
-                if (_selected == value) return;
-                _selected = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Selected)));
-                _onChanged?.Invoke(this);
-            }
-        }
-
-        public bool IsNameThread
-        {
-            get => _isNameThread;
-            set
-            {
-                if (_isNameThread == value) return;
-                _isNameThread = value;
-                if (value && !_selected)
-                {
-                    _selected = true;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Selected)));
-                }
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNameThread)));
-                _onChanged?.Invoke(this);
-            }
-        }
-
-        public string LatestText
-        {
-            get => _latestText;
-            set
-            {
-                if (_latestText == value) return;
-                _latestText = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LatestText)));
-            }
-        }
-
         public HookThreadItem(HookThreadEventArgs info, Action<HookThreadItem> onChanged)
         {
             Info = info;
             _onChanged = onChanged;
         }
 
+        partial void OnSelectedChanged(bool value) => _onChanged?.Invoke(this);
+
+        partial void OnIsNameThreadChanged(bool value)
+        {
+            if (value && !Selected) Selected = true;
+            _onChanged?.Invoke(this);
+        }
+
         public void RestoreState(bool selected, bool isNameThread)
         {
             _isNameThread = isNameThread;
             _selected = selected || isNameThread;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Selected)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNameThread)));
+            OnPropertyChanged(nameof(Selected));
+            OnPropertyChanged(nameof(IsNameThread));
         }
-
-        public event PropertyChangedEventHandler PropertyChanged;
     }
 }

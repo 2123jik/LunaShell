@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
-using NAudio.Dsp;
 using NAudio.Vorbis;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
+using NWaves.Transforms;
+using NWaves.Windows;
 
 namespace LunaShell
 {
@@ -18,16 +20,27 @@ namespace LunaShell
                 ISampleProvider sp = (ISampleProvider)stream;
                 int sr = sp.WaveFormat.SampleRate;
                 int ch = sp.WaveFormat.Channels;
+                if (ch == 2)
+                    sp = new StereoToMonoSampleProvider(sp) { LeftVolume = 0.5f, RightVolume = 0.5f };
+
                 var list = new List<float>(sr * 4);
-                float[] buf = new float[sr * ch];
+                int readCh = ch == 2 ? 1 : ch;
+                float[] buf = new float[sr * readCh];
                 int read;
                 while ((read = sp.Read(buf, 0, buf.Length)) > 0)
                 {
-                    for (int i = 0; i < read; i += ch)
+                    if (readCh == 1)
                     {
-                        float sum = 0;
-                        for (int c = 0; c < ch; c++) sum += buf[i + c];
-                        list.Add(sum / ch);
+                        for (int i = 0; i < read; i++) list.Add(buf[i]);
+                    }
+                    else
+                    {
+                        for (int i = 0; i < read; i += readCh)
+                        {
+                            float sum = 0;
+                            for (int c = 0; c < readCh; c++) sum += buf[i + c];
+                            list.Add(sum / readCh);
+                        }
                     }
                 }
                 return (list.ToArray(), sr);
@@ -41,8 +54,10 @@ namespace LunaShell
             diagnostics = "";
             if (mono == null || mono.Length < fftSize) return new List<CensoredSpan>();
 
-            int m = (int)Math.Log2(fftSize);
-            var fftBuf = new Complex[fftSize];
+            var rfft = new RealFft(fftSize);
+            var hann = Window.OfType(WindowType.Hann, fftSize);
+            var frame = new float[fftSize];
+            var spectrum = new float[fftSize];
             double hopMs = (double)hopSize / sampleRate * 1000.0;
             double totalMs = mono.Length * 1000.0 / sampleRate;
 
@@ -58,23 +73,20 @@ namespace LunaShell
                 {
                     float s = mono[offset + i];
                     sqSum += s * s;
-                    double hann = 0.5 * (1.0 - Math.Cos(2.0 * Math.PI * i / (fftSize - 1)));
-                    fftBuf[i].X = (float)(s * hann);
-                    fftBuf[i].Y = 0;
+                    frame[i] = s * hann[i];
                 }
                 double rms = Math.Sqrt(sqSum / fftSize);
                 if (rms > maxRms) maxRms = rms;
                 double tMs = (double)offset / sampleRate * 1000.0;
                 frameRms.Add((tMs, rms));
 
-                FastFourierTransform.FFT(true, m, fftBuf);
+                rfft.PowerSpectrum(frame, spectrum);
                 double totalE = 0, maxE = 0;
                 int maxBin = 0, half = fftSize / 2;
-                var mags = new double[half];
                 for (int k = 1; k < half; k++)
                 {
-                    double mag = fftBuf[k].X * fftBuf[k].X + fftBuf[k].Y * fftBuf[k].Y;
-                    mags[k] = mag; totalE += mag;
+                    double mag = spectrum[k];
+                    totalE += mag;
                     if (mag > maxE) { maxE = mag; maxBin = k; }
                 }
 
@@ -82,16 +94,16 @@ namespace LunaShell
                 double refinedBin = maxBin;
                 if (maxBin > 1 && maxBin < half - 1)
                 {
-                    double a = Math.Sqrt(mags[maxBin - 1]);
-                    double b = Math.Sqrt(mags[maxBin]);
-                    double c = Math.Sqrt(mags[maxBin + 1]);
+                    double a = Math.Sqrt(spectrum[maxBin - 1]);
+                    double b = Math.Sqrt(spectrum[maxBin]);
+                    double c = Math.Sqrt(spectrum[maxBin + 1]);
                     double denom = a - 2.0 * b + c;
                     if (Math.Abs(denom) > 1e-12) refinedBin = maxBin + Math.Clamp(0.5 * (a - c) / denom, -0.5, 0.5);
                 }
 
                 double bandE = 0;
                 for (int k = Math.Max(1, maxBin - 1); k <= Math.Min(half - 1, maxBin + 1); k++)
-                    bandE += mags[k];
+                    bandE += spectrum[k];
 
                 float peakFreq = (float)(refinedBin * sampleRate / fftSize);
                 double ratio = bandE / (totalE + 1e-9);

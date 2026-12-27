@@ -1,18 +1,16 @@
 using System;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LunaShell
 {
-    public class GameRecord : INotifyPropertyChanged
+    public partial class GameRecord : ObservableObject
     {
         private string _cachedCoverPath;
         private BitmapSource _cachedCoverImage;
-
-        public event PropertyChangedEventHandler PropertyChanged;
 
         public long Id { get; set; }
         public string Title { get; set; } = "";
@@ -59,8 +57,8 @@ namespace LunaShell
 
         public void NotifyCardSizeChanged()
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EffectiveCoverWidth)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EffectiveCoverHeight)));
+            OnPropertyChanged(nameof(EffectiveCoverWidth));
+            OnPropertyChanged(nameof(EffectiveCoverHeight));
         }
 
         public ImageSource CoverImage

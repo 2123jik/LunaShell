@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -25,6 +26,7 @@ namespace LunaShell
         private HwndSource _source;
         private IntPtr _hwnd;
         private readonly Dictionary<int, Action> _handlers = new Dictionary<int, Action>();
+        private readonly List<(string shortcut, Action cb, string label)> _registered = new List<(string, Action, string)>();
         private int _nextId = 9000;
 
         public void Attach(Window window)
@@ -96,29 +98,58 @@ namespace LunaShell
 
         public bool Register(string shortcut, Action callback, string label)
         {
+            if (!RegisterInternal(shortcut, callback, label, logResult: true)) return false;
+            _registered.Add((shortcut, callback, label));
+            return true;
+        }
+
+        private bool RegisterInternal(string shortcut, Action callback, string label, bool logResult)
+        {
             if (_hwnd == IntPtr.Zero || string.IsNullOrWhiteSpace(shortcut)) return false;
             if (!TryParseShortcut(shortcut, out uint mods, out uint vk))
             {
-                AppLog.Write($"[警告] 无效快捷键格式: {shortcut} ({label})");
+                if (logResult) AppLog.Write($"[警告] 无效快捷键格式: {shortcut} ({label})");
                 return false;
             }
             int id = _nextId++;
             if (RegisterHotKey(_hwnd, id, mods | MOD_NOREPEAT, vk))
             {
                 _handlers[id] = callback;
-                AppLog.Write($"已注册热键 {shortcut} -> {label}");
+                if (logResult) AppLog.Write($"已注册热键 {shortcut} -> {label}");
                 return true;
             }
-            AppLog.Write($"[警告] 热键 {shortcut} 注册失败（可能被占用）-> {label}");
+            if (logResult) AppLog.Write($"[警告] 热键 {shortcut} 注册失败（可能被占用）-> {label}");
             return false;
         }
 
         public void UnregisterAll()
         {
+            UnregisterHandlesOnly();
+            _registered.Clear();
+        }
+
+        private void UnregisterHandlesOnly()
+        {
             if (_hwnd == IntPtr.Zero) return;
             foreach (var id in _handlers.Keys)
                 UnregisterHotKey(_hwnd, id);
             _handlers.Clear();
+        }
+
+        public async Task SuspendAllDuringAsync(Func<Task> work)
+        {
+            var snapshot = _registered.ToArray();
+            UnregisterHandlesOnly();
+            try
+            {
+                if (work != null) await work();
+                await Task.Delay(35);
+            }
+            finally
+            {
+                foreach (var item in snapshot)
+                    RegisterInternal(item.shortcut, item.cb, item.label, logResult: false);
+            }
         }
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)

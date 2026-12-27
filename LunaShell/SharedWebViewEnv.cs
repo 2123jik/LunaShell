@@ -38,6 +38,14 @@ namespace LunaShell
                     if (!_cfg.Hotkeys.ContainsKey(kv.Key))
                         _cfg.Hotkeys[kv.Key] = kv.Value;
                 }
+                if (_cfg.ConfigVersion < 2)
+                {
+                    _cfg.VoiceRepairEnabled = true;
+                    if (_cfg.ScreenshotSendKey == "Alt+Shift+S")
+                        _cfg.ScreenshotSendKey = "Win+Shift+S";
+                    _cfg.ConfigVersion = 2;
+                    SaveConfig();
+                }
                 return _cfg;
             }
         }

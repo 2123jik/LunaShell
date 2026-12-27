@@ -153,7 +153,20 @@ namespace LunaShell
             if (dlg.ShowDialog(this) != true) return;
             try
             {
+                string prevId = _yomitanId;
                 _yomitanId = await SharedWebViewEnv.LoadYomitanFromDirAsync(YomitanView.CoreWebView2.Profile, Path.GetDirectoryName(dlg.FileName));
+                if (!string.IsNullOrEmpty(prevId) && prevId != _yomitanId)
+                {
+                    try
+                    {
+                        var exts = await YomitanView.CoreWebView2.Profile.GetBrowserExtensionsAsync();
+                        foreach (var ext in exts)
+                        {
+                            if (ext.Id == prevId) await ext.RemoveAsync();
+                        }
+                    }
+                    catch { }
+                }
                 OnYomitanChanged?.Invoke();
                 AppLog.Write($"已加载 Yomitan 拓展: {_yomitanId}");
                 string url = string.IsNullOrEmpty(_currentWord)

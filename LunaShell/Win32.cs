@@ -28,6 +28,7 @@ namespace LunaShell
         private const int GWL_EXSTYLE = -20;
         private const long WS_EX_TRANSPARENT = 0x00000020L;
         private const long WS_EX_LAYERED = 0x00080000L;
+        private const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
         private const uint KEYEVENTF_KEYUP = 0x0002;
         private const byte VK_MENU = 0x12;
         private const byte VK_CONTROL = 0x11;
@@ -58,6 +59,10 @@ namespace LunaShell
         private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
         [DllImport("user32.dll")]
         private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+        [DllImport("user32.dll")]
+        private static extern uint MapVirtualKeyW(uint uCode, uint uMapType);
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
         internal static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
         [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
@@ -107,22 +112,38 @@ namespace LunaShell
 
         public static void SendShortcut(string shortcut) => Task.Run(() => SendShortcutSync(shortcut, 50));
 
+        private static bool IsExtendedKey(uint vk) =>
+            vk is 0x21 or 0x22 or 0x23 or 0x24 or 0x25 or 0x26 or 0x27 or 0x28 or 0x2C or 0x2D or 0x2E or 0x5B or 0x5C or 0xA3 or 0xA5;
+
+        private static void SendKeyVk(byte vk, bool up)
+        {
+            byte scan = (byte)MapVirtualKeyW(vk, 0);
+            uint flags = (IsExtendedKey(vk) ? KEYEVENTF_EXTENDEDKEY : 0u) | (up ? KEYEVENTF_KEYUP : 0u);
+            keybd_event(vk, scan, flags, UIntPtr.Zero);
+        }
+
         public static void SendShortcutSync(string shortcut, int holdMs = 60)
         {
             if (!GlobalHotkeyHelper.TryParseShortcut(shortcut, out uint mods, out uint vk))
                 return;
+
+            if ((mods & 2) == 0 && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) SendKeyVk(VK_CONTROL, true);
+            if ((mods & 1) == 0 && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0) SendKeyVk(VK_MENU, true);
+            if ((mods & 4) == 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0) SendKeyVk(VK_SHIFT, true);
+            if ((mods & 8) == 0 && (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0) SendKeyVk(VK_LWIN, true);
+
             var pressed = new List<byte>();
             if ((mods & 2) != 0) pressed.Add(VK_CONTROL);
             if ((mods & 1) != 0) pressed.Add(VK_MENU);
             if ((mods & 4) != 0) pressed.Add(VK_SHIFT);
             if ((mods & 8) != 0) pressed.Add(VK_LWIN);
 
-            foreach (byte b in pressed) keybd_event(b, 0, 0, UIntPtr.Zero);
-            keybd_event((byte)vk, 0, 0, UIntPtr.Zero);
+            foreach (byte b in pressed) SendKeyVk(b, false);
+            SendKeyVk((byte)vk, false);
             Thread.Sleep(holdMs);
-            keybd_event((byte)vk, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+            SendKeyVk((byte)vk, true);
             for (int i = pressed.Count - 1; i >= 0; i--)
-                keybd_event(pressed[i], 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                SendKeyVk(pressed[i], true);
         }
 
         public static void SendAltShiftS() => SendShortcut(SharedWebViewEnv.Config.ScreenshotSendKey);

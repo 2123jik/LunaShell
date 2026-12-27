@@ -10,6 +10,7 @@ namespace LunaShell
         private uint _targetPid;
         private DateTime _armedUntil = DateTime.MinValue;
         private DateTime _mutedAt = DateTime.MinValue;
+        private DateTime _muteHoldUntil = DateTime.MinValue;
         private bool _isMuted;
         private int _hitStreak;
         private AudioSessionControl _cachedSession;
@@ -47,16 +48,20 @@ namespace LunaShell
                 if (_targetPid == 0) return;
 
                 var now = DateTime.UtcNow;
-                if (_isMuted && (now - _mutedAt).TotalMilliseconds > 650)
-                {
-                    SetMutedLocked(false);
-                    _hitStreak = 0;
-                }
-
                 if (now > _armedUntil)
                 {
                     if (_isMuted) SetMutedLocked(false);
                     _hitStreak = 0;
+                    return;
+                }
+
+                if (_isMuted)
+                {
+                    if (now >= _muteHoldUntil || (now - _mutedAt).TotalMilliseconds > 450)
+                    {
+                        SetMutedLocked(false);
+                        _hitStreak = 0;
+                    }
                     return;
                 }
 
@@ -68,14 +73,15 @@ namespace LunaShell
                 if (rms > 0.0015 && ratio >= 0.78)
                 {
                     _hitStreak++;
-                    if (!_isMuted && _hitStreak >= 2)
+                    if (_hitStreak >= 2)
+                    {
+                        _muteHoldUntil = now.AddMilliseconds(280);
                         SetMutedLocked(true);
+                    }
                 }
                 else
                 {
                     _hitStreak = 0;
-                    if (_isMuted && ratio < 0.45)
-                        SetMutedLocked(false);
                 }
             }
         }
@@ -120,7 +126,15 @@ namespace LunaShell
 
         private AudioSessionControl EnsureSessionLocked()
         {
-            if (_cachedSession != null) return _cachedSession;
+            if (_cachedSession != null)
+            {
+                try
+                {
+                    if ((int)_cachedSession.State != 2) return _cachedSession;
+                }
+                catch { }
+                ReleaseSessionLocked();
+            }
             if (_targetPid == 0) return null;
             using var enumerator = new MMDeviceEnumerator();
             using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);

@@ -46,12 +46,14 @@ CREATE TABLE IF NOT EXISTS lines (
     game_id INTEGER NOT NULL DEFAULT 0, game_title TEXT NOT NULL DEFAULT '',
     time_utc TEXT NOT NULL, speaker TEXT NOT NULL DEFAULT '',
     text TEXT NOT NULL, raw_text TEXT NOT NULL DEFAULT '',
-    hook_code TEXT NOT NULL DEFAULT '', hook_name TEXT NOT NULL DEFAULT ''
+    hook_code TEXT NOT NULL DEFAULT '', hook_name TEXT NOT NULL DEFAULT '',
+    speaker_hint TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);";
                 cmd.ExecuteNonQuery();
                 EnsureColumn(conn, "games", "custom_width", "INTEGER NOT NULL DEFAULT 0");
                 EnsureColumn(conn, "games", "custom_height", "INTEGER NOT NULL DEFAULT 0");
+                EnsureColumn(conn, "lines", "speaker_hint", "TEXT NOT NULL DEFAULT ''");
                 _inited = true;
             }
         }

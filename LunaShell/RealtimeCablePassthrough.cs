@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -19,6 +20,8 @@ namespace LunaShell
         }
 
         private readonly object _lock = new object();
+        private MMDevice _capDev;
+        private MMDevice _renDev;
         private WasapiCapture _cap;
         private WasapiOut _out;
         private BufferedWaveProvider _outBuf;
@@ -59,17 +62,67 @@ namespace LunaShell
             try
             {
                 using var en = new MMDeviceEnumerator();
-                var capDev = !string.IsNullOrEmpty(captureId) ? en.GetDevice(captureId)
-                    : en.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active)
-                        .FirstOrDefault(d => d.FriendlyName.IndexOf("CABLE Output", StringComparison.OrdinalIgnoreCase) >= 0);
+                MMDevice capDev = null;
+                if (!string.IsNullOrEmpty(captureId))
+                {
+                    try
+                    {
+                        var d = en.GetDevice(captureId);
+                        if (d.State == DeviceState.Active) capDev = d;
+                        else d.Dispose();
+                    }
+                    catch { }
+                }
+                if (capDev == null)
+                {
+                    foreach (var d in en.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
+                    {
+                        if (capDev == null && d.FriendlyName.IndexOf("CABLE Output", StringComparison.OrdinalIgnoreCase) >= 0)
+                            capDev = d;
+                        else
+                            d.Dispose();
+                    }
+                }
                 if (capDev == null) { message = "未找到 CABLE Output 输入设备，请确认 VB-Cable 已安装并启用"; return false; }
+                _capDev = capDev;
 
-                var renDev = !string.IsNullOrEmpty(renderId) ? en.GetDevice(renderId)
-                    : en.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active)
-                        .FirstOrDefault(d => d.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0);
-                if (renDev == null) { message = "未找到可用的真实扬声器/耳机输出设备"; return false; }
-                if (renDev.FriendlyName.IndexOf("CABLE Input", StringComparison.OrdinalIgnoreCase) >= 0)
-                { message = "输出设备不能选 CABLE Input（会形成死循环啸叫），请选择真实耳机或扬声器"; return false; }
+                MMDevice renDev = null;
+                if (!string.IsNullOrEmpty(renderId))
+                {
+                    try
+                    {
+                        var d = en.GetDevice(renderId);
+                        if (d.State == DeviceState.Active && d.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0)
+                            renDev = d;
+                        else
+                            d.Dispose();
+                    }
+                    catch { }
+                }
+                if (renDev == null)
+                {
+                    try
+                    {
+                        var def = en.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+                        if (def.State == DeviceState.Active && def.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0)
+                            renDev = def;
+                        else
+                            def.Dispose();
+                    }
+                    catch { }
+                }
+                if (renDev == null)
+                {
+                    foreach (var d in en.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
+                    {
+                        if (renDev == null && d.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0)
+                            renDev = d;
+                        else
+                            d.Dispose();
+                    }
+                }
+                if (renDev == null) { Stop(); message = "未找到可用的真实扬声器/耳机输出设备"; return false; }
+                _renDev = renDev;
 
                 _cap = new WasapiCapture(capDev, false, 20);
                 var wf = _cap.WaveFormat;
@@ -185,10 +238,11 @@ namespace LunaShell
 
             int bytes = _blockSize * 2 * 4;
             if (_writeBytes.Length < bytes) _writeBytes = new byte[bytes];
+            var floatSpan = MemoryMarshal.Cast<byte, float>(_writeBytes.AsSpan(0, bytes));
             for (int i = 0; i < _blockSize; i++)
             {
-                Buffer.BlockCopy(BitConverter.GetBytes(outL[i]), 0, _writeBytes, i * 8, 4);
-                Buffer.BlockCopy(BitConverter.GetBytes(outR[i]), 0, _writeBytes, i * 8 + 4, 4);
+                floatSpan[i * 2] = outL[i];
+                floatSpan[i * 2 + 1] = outR[i];
             }
             _outBuf?.AddSamples(_writeBytes, 0, bytes);
         }
@@ -209,7 +263,9 @@ namespace LunaShell
                 try { _cap?.Dispose(); } catch { }
                 try { _out?.Stop(); } catch { }
                 try { _out?.Dispose(); } catch { }
-                _cap = null; _out = null; _outBuf = null; _lookahead.Clear();
+                try { _capDev?.Dispose(); } catch { }
+                try { _renDev?.Dispose(); } catch { }
+                _cap = null; _out = null; _capDev = null; _renDev = null; _outBuf = null; _lookahead.Clear();
             }
         }
 

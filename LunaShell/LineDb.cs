@@ -23,11 +23,12 @@ namespace LunaShell
                 Text = r.GetString(5),
                 RawText = r.GetString(6),
                 HookCode = r.GetString(7),
-                HookName = r.GetString(8)
+                HookName = r.GetString(8),
+                SpeakerHint = r.FieldCount > 9 ? r.GetString(9) : ""
             };
         }
 
-        public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName)
+        public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             GameDb.Init();
             lock (GameDb.SyncRoot)
@@ -36,8 +37,8 @@ namespace LunaShell
                 conn.Open();
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = @"
-INSERT INTO lines (game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name)
-VALUES ($gid, $gt, $t, $sp, $tx, $raw, $hc, $hn);
+INSERT INTO lines (game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint)
+VALUES ($gid, $gt, $t, $sp, $tx, $raw, $hc, $hn, $sh);
 SELECT last_insert_rowid();";
                 cmd.Parameters.AddWithValue("$gid", gameId);
                 cmd.Parameters.AddWithValue("$gt", gameTitle ?? "");
@@ -47,6 +48,7 @@ SELECT last_insert_rowid();";
                 cmd.Parameters.AddWithValue("$raw", rawText ?? "");
                 cmd.Parameters.AddWithValue("$hc", hookCode ?? "");
                 cmd.Parameters.AddWithValue("$hn", hookName ?? "");
+                cmd.Parameters.AddWithValue("$sh", speakerHint ?? "");
                 return Convert.ToInt64(cmd.ExecuteScalar());
             }
         }
@@ -61,7 +63,7 @@ SELECT last_insert_rowid();";
                 using var conn = new SqliteConnection(GameDb.ConnStr);
                 conn.Open();
                 using var cmd = conn.CreateCommand();
-                var sb = new StringBuilder("SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name FROM lines WHERE 1=1");
+                var sb = new StringBuilder("SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE 1=1");
                 if (gameId.HasValue && gameId.Value > 0)
                 {
                     sb.Append(" AND game_id = $gid");
@@ -122,7 +124,7 @@ SELECT last_insert_rowid();";
                 using var conn = new SqliteConnection(GameDb.ConnStr);
                 conn.Open();
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name FROM lines WHERE game_id = $gid ORDER BY id ASC;";
+                cmd.CommandText = "SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE game_id = $gid ORDER BY id ASC;";
                 cmd.Parameters.AddWithValue("$gid", gameId);
                 using var r = cmd.ExecuteReader();
                 while (r.Read()) list.Add(ReadLine(r));

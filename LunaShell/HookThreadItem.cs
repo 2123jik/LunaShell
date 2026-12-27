@@ -61,6 +61,14 @@ namespace LunaShell
             _onChanged = onChanged;
         }
 
+        public void RestoreState(bool selected, bool isNameThread)
+        {
+            _isNameThread = isNameThread;
+            _selected = selected || isNameThread;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Selected)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNameThread)));
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
     }
 }

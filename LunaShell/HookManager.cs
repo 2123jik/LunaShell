@@ -62,7 +62,7 @@ namespace LunaShell
             {
                 LunaHostNative.EnsureResolver(_hookDir);
                 _onConn = pid => { lock (_pids) _pids.Add(pid); Log($"进程 {pid} 已连接"); OnConnected?.Invoke(pid); };
-                _onDisc = pid => { lock (_pids) _pids.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); };
+                _onDisc = pid => { lock (_pids) _pids.Remove(pid); lock (_pidArch) _pidArch.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); };
                 _onCreate = (hc, hn, tp, _) => OnThreadCreated?.Invoke(MakeArgs(hc, hn, tp));
                 _onDestroy = (hc, hn, tp) => OnThreadRemoved?.Invoke(MakeArgs(hc, hn, tp));
                 _onOutput = (hc, hn, tp, text) => OnOutput?.Invoke(MakeArgs(hc, hn, tp), LunaHostNative.Uni(text));
@@ -140,11 +140,22 @@ namespace LunaShell
                 LunaHostNative.Luna_SyncThread(t.Tp, sync);
         }
 
+        public void DetachProcess(uint pid)
+        {
+            if (!_host64Ready || pid == 0) return;
+            lock (_pids) _pids.Remove(pid);
+            LunaHostNative.Luna_DetachProcess(pid);
+        }
+
         public void DetachAll()
         {
             if (!_host64Ready) return;
             uint[] list;
-            lock (_pids) list = _pids.ToArray();
+            lock (_pids)
+            {
+                list = _pids.ToArray();
+                _pids.Clear();
+            }
             foreach (var p in list)
                 LunaHostNative.Luna_DetachProcess(p);
         }

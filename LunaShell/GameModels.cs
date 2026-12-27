@@ -106,5 +106,6 @@ namespace LunaShell
         public string RawText { get; set; } = "";
         public string HookCode { get; set; } = "";
         public string HookName { get; set; } = "";
+        public string SpeakerHint { get; set; } = "";
     }
 }

@@ -156,10 +156,13 @@ namespace LunaShell
                 log?.Invoke($"直接启动游戏: {Path.GetFileName(exe)}");
             }
 
-            var existingPids = new HashSet<uint>(
-                Process.GetProcessesByName(exeNameNoExt).Select(p => (uint)p.Id));
+            var existingPids = new HashSet<uint>();
+            foreach (var ep in Process.GetProcessesByName(exeNameNoExt))
+            {
+                using (ep) existingPids.Add((uint)ep.Id);
+            }
 
-            Process.Start(psi);
+            Process.Start(psi)?.Dispose();
             GameDb.UpdateLastPlayed(game.Id);
 
             if (!SharedWebViewEnv.Config.AutoAttachLaunchedGame) return;
@@ -172,15 +175,22 @@ namespace LunaShell
                     try
                     {
                         var procs = Process.GetProcessesByName(exeNameNoExt);
-                        foreach (var p in procs)
+                        try
                         {
-                            uint pid = (uint)p.Id;
-                            if (existingPids.Contains(pid)) continue;
-                            long hwnd = Win32.FindWindowByPid(pid);
-                            if (hwnd == 0) continue;
-                            bool is64 = NativeInjector.IsProcess64Bit(pid);
-                            onReadyToAttach?.Invoke(pid, hwnd, is64);
-                            return;
+                            foreach (var p in procs)
+                            {
+                                uint pid = (uint)p.Id;
+                                if (existingPids.Contains(pid)) continue;
+                                long hwnd = Win32.FindWindowByPid(pid);
+                                if (hwnd == 0) continue;
+                                bool is64 = NativeInjector.IsProcess64Bit(pid);
+                                onReadyToAttach?.Invoke(pid, hwnd, is64);
+                                return;
+                            }
+                        }
+                        finally
+                        {
+                            foreach (var p in procs) p.Dispose();
                         }
                     }
                     catch { }

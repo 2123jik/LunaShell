@@ -28,10 +28,22 @@ namespace LunaShell
             _hIcon = CreateAppIconHandle();
             var menu = new Forms.ContextMenuStrip();
             menu.Items.Add("打开 LunaShell 工作台", null, (_, __) => onOpenWorkbench?.Invoke());
-            menu.Items.Add("显示 / 隐藏悬浮窗 (Alt+Shift+D)", null, (_, __) => onToggleOverlay?.Invoke());
-            menu.Items.Add("Search Everywhere (Alt+Shift+K)", null, (_, __) => onOpenPalette?.Invoke());
-            menu.Items.Add("打开查词浏览器 (Alt+Shift+B)", null, (_, __) => onOpenDict?.Invoke());
-            menu.Items.Add("截图 (Alt+Shift+S)", null, (_, __) => onScreenshot?.Invoke());
+            var itemToggleOverlay = menu.Items.Add("显示 / 隐藏悬浮窗", null, (_, __) => onToggleOverlay?.Invoke());
+            var itemPalette = menu.Items.Add("Search Everywhere", null, (_, __) => onOpenPalette?.Invoke());
+            var itemDict = menu.Items.Add("打开查词浏览器", null, (_, __) => onOpenDict?.Invoke());
+            var itemShot = menu.Items.Add("截图", null, (_, __) => onScreenshot?.Invoke());
+            menu.Opening += (_, __) =>
+            {
+                static string Fmt(string title, string action)
+                {
+                    string hk = SharedWebViewEnv.GetHotkey(action);
+                    return string.IsNullOrWhiteSpace(hk) ? title : $"{title} ({hk})";
+                }
+                itemToggleOverlay.Text = Fmt("显示 / 隐藏悬浮窗", "toggle_overlay");
+                itemPalette.Text = Fmt("Search Everywhere", "open_palette");
+                itemDict.Text = Fmt("打开查词浏览器", "toggle_dict");
+                itemShot.Text = Fmt("截图", "screenshot");
+            };
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("设置...", null, (_, __) => onOpenSettings?.Invoke());
             menu.Items.Add("重置悬浮窗位置", null, (_, __) => onResetPos?.Invoke());

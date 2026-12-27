@@ -8,59 +8,95 @@ namespace LunaShell
 <style>
   * { box-sizing: border-box; }
   html { margin: 0; padding: 0; background: transparent; overflow: hidden; }
-  body { margin: 0; padding: 0; width: max-content; min-width: 100%; background: transparent; overflow: hidden; font-family: 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif; }
-  #root { display: inline-flex; width: max-content; align-items: flex-start; gap: 5px; padding: 3px; position: relative; }
+  body {
+    margin: 0; padding: 0; width: max-content; min-width: 100%;
+    background: transparent; overflow: hidden;
+    font-family: 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+  #root { display: inline-flex; width: max-content; align-items: flex-start; gap: 6px; padding: 4px; position: relative; }
   #bar {
     display: flex; flex-direction: column; gap: 2px; width: 28px; padding: 3px 2px;
-    background: rgba(30, 31, 34, 0.86); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 7px; flex-shrink: 0; user-select: none;
+    background: rgba(24, 25, 29, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 7px; flex-shrink: 0; user-select: none; cursor: move;
     transition: opacity 0.16s ease;
   }
   body.autohide #bar { opacity: 0.12; }
   body.autohide #root:hover #bar { opacity: 1; }
   body.passthrough #bar { opacity: 0.18; }
   .btn { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #dfe1e5; border-radius: 4px; cursor: pointer; }
-  .btn:hover { background: rgba(53,116,240,0.45); color: #fff; }
-  #bar { cursor: move; }
+  .btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
   #drag { cursor: move; }
   #close:hover { background: rgba(201,79,79,0.9); color: #fff; }
-  #content-col { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-  #speaker {
-    display: none; padding: 2px 10px; border-radius: 5px;
-    background: rgba(53, 116, 240, 0.88); border: 1px solid rgba(255,255,255,0.16);
-    color: #fff; font-size: 14px; font-weight: 700; line-height: 1.3;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.75); user-select: text;
-  }
   #text-wrap { position: relative; }
-  #text {
-    display: inline-block; min-width: 140px; max-width: 960px; padding: 6px 13px;
-    border-radius: 7px; background: rgba(30,31,34,0.78);
+  #text-box {
+    display: inline-block; min-width: 140px; max-width: 960px; padding: 7px 15px 8px;
+    border-radius: 8px;
+    background: rgba(24, 25, 29, 0.78);
+    backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid rgba(255,255,255,0.08);
-    color: #fff; font-size: 28px; font-weight: 700; line-height: 1.38;
-    white-space: pre-wrap; word-break: break-word;
-    -webkit-text-stroke: 1.2px #000; paint-order: stroke fill; user-select: text;
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.42;
+    letter-spacing: 0.015em;
+    font-feature-settings: 'palt' 1;
+    line-break: strict;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    white-space: pre-wrap;
+    -webkit-text-stroke: 1.2px #000;
+    paint-order: stroke fill;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.92), 0 2px 10px rgba(0,0,0,0.52);
+    user-select: text;
+  }
+  #speaker {
+    display: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+  #speaker.has-sep {
+    padding-right: 0.42em;
+    margin-right: 0.42em;
+    border-right: 1.5px solid rgba(255,255,255,0.34);
+  }
+  #text {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
   }
   #hist-badge {
-    display: none; position: absolute; right: 6px; top: 4px;
+    display: none; position: absolute; right: 7px; top: 5px;
     padding: 1px 6px; font-size: 10px; border-radius: 4px;
-    background: rgba(53,116,240,0.85); color: #fff; pointer-events: none;
+    background: rgba(255,255,255,0.16); color: #fff; pointer-events: none;
+    backdrop-filter: blur(6px);
   }
-
   #toast {
-    display: none; position: absolute; left: 36px; bottom: 4px;
+    display: none; position: absolute; left: 10px; bottom: -22px;
     padding: 2px 8px; font-size: 11px; border-radius: 4px;
-    background: rgba(43,45,48,0.95); border: 1px solid #3574F0; color: #dfe1e5;
-    pointer-events: none;
+    background: rgba(28,30,34,0.92); border: 1px solid rgba(255,255,255,0.22); color: #f2f3f5;
+    pointer-events: none; white-space: nowrap;
   }
   .tw-ch { transition: none; }
-  .tw-ch.tw-fade { transition: opacity 0.14s ease-out; }
+  .tw-ch.tw-fade { transition: opacity 0.13s ease-out; }
   .tw-ch.tw-wait { opacity: 0; }
   .tw-ch.tw-show { opacity: 1; }
 </style></head>
 <body>
 <div id='root'>
   <div id='bar'>
-    <div id='drag' class='btn' title='拖动悬浮窗'>⠿</div>
+    <div id='drag' class='btn' title='拖动悬浮窗（也可 Alt+左键 拖动字幕）'>⠿</div>
     <div id='pal' class='btn' title='命令面板'>⌘</div>
     <div id='wb' class='btn' title='工作台 (游戏库/Hook/台词库/设置)'>▤</div>
     <div id='magpie' class='btn' title='Magpie 缩放游戏'>⛶</div>
@@ -69,17 +105,15 @@ namespace LunaShell
     <div id='copy' class='btn' title='复制当前台词'>⧉</div>
     <div id='close' class='btn' title='退出 LunaShell'>✕</div>
   </div>
-  <div id='content-col'>
-    <div id='speaker'></div>
-    <div id='text-wrap'>
-      <div id='text'>LunaShell 已就绪 · 点 ▤ 启动或附加游戏</div>
-      <div id='hist-badge'></div>
-      <div id='toast'></div>
-    </div>
+  <div id='text-wrap'>
+    <div id='text-box'><span id='speaker'></span><span id='text'>LunaShell 已就绪 · 点 ▤ 启动或附加游戏</span></div>
+    <div id='hist-badge'></div>
+    <div id='toast'></div>
   </div>
 </div>
 <script>
   const send = obj => window.chrome.webview.postMessage(obj);
+  const textBox = document.getElementById('text-box');
   const speakerEl = document.getElementById('speaker');
   const textEl = document.getElementById('text');
   const rootEl = document.getElementById('root');
@@ -95,6 +129,21 @@ namespace LunaShell
     toastTimer = setTimeout(() => toast.style.display = 'none', 1600);
   }
 
+  function applyInlineSpeaker(sp, tx) {
+    sp = (sp || '').trim();
+    tx = (tx || '').trimStart();
+    if (!sp) {
+      speakerEl.textContent = '';
+      speakerEl.style.display = 'none';
+      speakerEl.classList.remove('has-sep');
+      return;
+    }
+    speakerEl.textContent = sp;
+    speakerEl.style.display = 'inline';
+    const startsWithBracket = /^[「『（(【\[]/.test(tx);
+    speakerEl.classList.toggle('has-sep', !startsWithBracket && tx.length > 0);
+  }
+
   function startNativeDrag(e) {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -104,7 +153,7 @@ namespace LunaShell
   document.getElementById('bar').addEventListener('mousedown', e => {
     if (e.target.id === 'bar') startNativeDrag(e);
   });
-  textEl.addEventListener('mousedown', e => {
+  textBox.addEventListener('mousedown', e => {
     if (e.altKey && e.button === 0) { startNativeDrag(e); return; }
     if (window.LunaAnim && window.LunaAnim.stop) window.LunaAnim.stop(true);
   });
@@ -157,19 +206,18 @@ namespace LunaShell
       const isHist = !!e.data.badge;
       if (isHist) { badge.textContent = e.data.badge; badge.style.display = 'block'; }
       else { badge.style.display = 'none'; }
+      const sp = e.data.speaker || '';
+      const tx = e.data.text || '';
       const cfg = isHist ? Object.assign({}, styleCfg, { typewriterEnabled: false }) : styleCfg;
       if (window.LunaAnim && typeof window.LunaAnim.renderLine === 'function') {
-        window.LunaAnim.renderLine(speakerEl, textEl, { speaker: e.data.speaker || '', text: e.data.text || '' }, cfg);
+        window.LunaAnim.renderLine(speakerEl, textEl, { speaker: sp, text: tx }, cfg);
+      } else if (window.LunaAnim && typeof window.LunaAnim.render === 'function') {
+        window.LunaAnim.render(textEl, tx, cfg);
       } else {
-        const sp = (e.data.speaker || '').trim();
-        speakerEl.textContent = sp;
-        speakerEl.style.display = sp ? 'inline-block' : 'none';
-        if (window.LunaAnim && typeof window.LunaAnim.render === 'function') {
-          window.LunaAnim.render(textEl, e.data.text || '', cfg);
-        } else {
-          textEl.textContent = e.data.text || '';
-        }
+        textEl.textContent = tx;
       }
+      // 统一收口同行白字人名样式（兼容磁盘上旧的 overlay_anim.js）
+      applyInlineSpeaker(sp, tx);
     } else if (e.data.type === 'skip_anim') {
       if (window.LunaAnim && window.LunaAnim.stop) window.LunaAnim.stop(true);
     } else if (e.data.type === 'passthrough') {
@@ -180,21 +228,19 @@ namespace LunaShell
       const safeFf = ff.replace(/['\x22\\]/g, '');
       const stack = safeFf ? `'${safeFf}', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif` : `'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif`;
       document.body.style.fontFamily = stack;
-      textEl.style.fontFamily = stack;
-      speakerEl.style.fontFamily = stack;
-      textEl.style.fontSize = e.data.fontSize + 'px';
-      textEl.style.fontWeight = String(e.data.fontWeight || 700);
-      textEl.style.lineHeight = String(e.data.lineHeight || 1.38);
-      textEl.style.color = e.data.textColor || '#FFFFFF';
-      textEl.style.webkitTextStroke = e.data.strokeWidth + 'px ' + (e.data.strokeColor || '#000000');
-      textEl.style.textShadow = e.data.textShadow ? '0 2px 6px rgba(0,0,0,0.85)' : 'none';
+      textBox.style.fontFamily = stack;
+      textBox.style.fontSize = e.data.fontSize + 'px';
+      textBox.style.fontWeight = String(e.data.fontWeight || 700);
+      textBox.style.lineHeight = String(e.data.lineHeight || 1.42);
+      textBox.style.color = e.data.textColor || '#FFFFFF';
+      textBox.style.webkitTextStroke = e.data.strokeWidth + 'px ' + (e.data.strokeColor || '#000000');
+      textBox.style.textShadow = e.data.textShadow ? '0 1px 2px rgba(0,0,0,0.92), 0 2px 10px rgba(0,0,0,0.52)' : 'none';
       const screenCap = Math.max(320, (window.screen && window.screen.availWidth ? window.screen.availWidth : 1920) - 80);
-      textEl.style.maxWidth = Math.min(Number(e.data.maxWidth) || 960, screenCap) + 'px';
-      speakerEl.style.fontSize = Math.max(12, Math.round(e.data.fontSize * 0.54)) + 'px';
-      speakerEl.style.color = e.data.speakerColor || '#FFFFFF';
-      if (e.data.speakerBgColor) speakerEl.style.background = e.data.speakerBgColor;
-      textEl.style.background = `rgba(30,31,34,${e.data.bgOpacity})`;
-      textEl.style.borderColor = e.data.bgOpacity > 0.05 ? 'rgba(255,255,255,0.08)' : 'transparent';
+      textBox.style.maxWidth = Math.min(Number(e.data.maxWidth) || 960, screenCap) + 'px';
+      const op = Number(e.data.bgOpacity);
+      textBox.style.background = `rgba(24,25,29,${op})`;
+      textBox.style.borderColor = op > 0.05 ? 'rgba(255,255,255,0.08)' : 'transparent';
+      textBox.style.backdropFilter = op > 0.05 ? 'blur(12px) saturate(1.15)' : 'none';
       document.body.classList.toggle('autohide', !!e.data.autoHideBar);
     } else if (e.data.type === 'toast') {
       showToast(e.data.msg);

@@ -24,14 +24,17 @@ window.LunaAnim = {
 
   renderLine(speakerEl, textEl, payload, cfg) {
     const sp = (payload && payload.speaker ? String(payload.speaker) : '').trim();
+    const tx = payload && payload.text ? String(payload.text) : '';
     if (sp) {
       speakerEl.textContent = sp;
-      speakerEl.style.display = 'inline-block';
+      speakerEl.style.display = 'inline';
+      speakerEl.classList.toggle('has-sep', !/^[「『（(【\[]/.test(tx.trimStart()) && tx.length > 0);
     } else {
       speakerEl.textContent = '';
       speakerEl.style.display = 'none';
+      speakerEl.classList.remove('has-sep');
     }
-    this.render(textEl, payload && payload.text ? String(payload.text) : '', cfg);
+    this.render(textEl, tx, cfg);
   },
 
   render(textEl, rawText, cfg) {

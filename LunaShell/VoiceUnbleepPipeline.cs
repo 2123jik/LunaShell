@@ -46,7 +46,8 @@ namespace LunaShell
                 return res;
             }
 
-            if (AudioSplicer.TryNotchFilter(mono, sampleRate, spans, out var notched))
+            bool anyNotchRecovered = AudioSplicer.TryNotchFilter(mono, sampleRate, spans, out var notched, out var remainingSpans);
+            if (remainingSpans.Count == 0)
             {
                 AudioSplicer.WriteWav16(outPath, notched, sampleRate);
                 res.Success = true;
@@ -62,7 +63,7 @@ namespace LunaShell
             bool usedBank = false;
             string bankWord = "";
 
-            foreach (var sp in spans)
+            foreach (var sp in remainingSpans)
             {
                 // 纯振荡器哔声起止边界利落，少外扩以保留完整「ま」尾音与「こ」起音
                 double spanPad = sp.IsPureMute ? pad : Math.Min(pad, 6);
@@ -86,11 +87,11 @@ namespace LunaShell
 
             AudioSplicer.WriteWav16(outPath, finalOut, sampleRate);
             res.Success = true;
-            res.Method = usedBank ? "VoiceBank" : "Nasal-DSP";
+            res.Method = anyNotchRecovered ? "Hybrid-DSP" : (usedBank ? "VoiceBank" : "Nasal-DSP");
             res.OutputWavPath = outPath;
             res.Message = usedBank
-                ? $"已用样本库「{bankWord}」替换整词 ({spans.Count} 处)"
-                : $"已用纯 C# 鼻音基频延拓补全「ん」({spans.Count} 处)";
+                ? $"已用样本库「{bankWord}」替换整词 ({remainingSpans.Count}/{spans.Count} 处)"
+                : $"已用纯 C# 鼻音基频延拓补全「ん」({remainingSpans.Count}/{spans.Count} 处)";
             return res;
         }
     }

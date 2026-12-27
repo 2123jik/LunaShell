@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using NAudio.Dsp;
 using NAudio.Wave;
@@ -31,17 +32,29 @@ namespace LunaShell
 
     public static class AudioSplicer
     {
-        public static bool TryNotchFilter(float[] mono, int sampleRate, List<CensoredSpan> spans, out float[] filtered)
+        private static readonly object _playLock = new object();
+        private static CancellationTokenSource _playCts;
+
+        public static bool TryNotchFilter(float[] mono, int sampleRate, List<CensoredSpan> spans, out float[] filtered, out List<CensoredSpan> remainingSpans)
         {
             filtered = (float[])mono.Clone();
+            remainingSpans = new List<CensoredSpan>();
             bool anyAdditiveRecovered = false;
 
             foreach (var sp in spans)
             {
-                if (sp.IsPureMute || sp.DominantFreqHz <= 0) continue;
+                if (sp.IsPureMute || sp.DominantFreqHz <= 0)
+                {
+                    remainingSpans.Add(sp);
+                    continue;
+                }
                 int sIdx = Math.Clamp((int)((sp.StartMs - 10) / 1000.0 * sampleRate), 0, filtered.Length);
                 int eIdx = Math.Clamp((int)((sp.EndMs + 10) / 1000.0 * sampleRate), sIdx, filtered.Length);
-                if (eIdx - sIdx < 64) continue;
+                if (eIdx - sIdx < 64)
+                {
+                    remainingSpans.Add(sp);
+                    continue;
+                }
 
                 var notch1 = BiQuadFilter.NotchFilter(sampleRate, sp.DominantFreqHz, 8f);
                 var notch2 = sp.DominantFreqHz * 2f < sampleRate * 0.48f
@@ -60,6 +73,8 @@ namespace LunaShell
                 double neighborRms = ComputeNeighborRms(mono, sampleRate, sIdx, eIdx);
                 if (neighborRms > 0.008 && spanRms > neighborRms * 0.25)
                     anyAdditiveRecovered = true;
+                else
+                    remainingSpans.Add(sp);
             }
             return anyAdditiveRecovered;
         }
@@ -127,6 +142,13 @@ namespace LunaShell
 
         public static void PlayWavAsync(string path)
         {
+            CancellationToken ct;
+            lock (_playLock)
+            {
+                try { _playCts?.Cancel(); _playCts?.Dispose(); } catch { }
+                _playCts = new CancellationTokenSource();
+                ct = _playCts.Token;
+            }
             Task.Run(async () =>
             {
                 try
@@ -135,8 +157,9 @@ namespace LunaShell
                     using var wo = new WaveOutEvent();
                     wo.Init(reader);
                     wo.Play();
-                    while (wo.PlaybackState == PlaybackState.Playing)
-                        await Task.Delay(50);
+                    while (wo.PlaybackState == PlaybackState.Playing && !ct.IsCancellationRequested)
+                        await Task.Delay(40, ct);
+                    if (ct.IsCancellationRequested) wo.Stop();
                 }
                 catch { }
             });

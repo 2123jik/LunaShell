@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>LunaShell</AssemblyName>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
+  <Target Name="CopyLunaAssets" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\..\out\LunaHook')">
+    <ItemGroup>
+      <_LunaHookDlls Include="$(MSBuildProjectDirectory)\..\out\LunaHook\*.dll" />
+      <_BridgeFiles Include="$(MSBuildProjectDirectory)\..\out\LunaHookBridge32.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_LunaHookDlls)" DestinationFolder="$(TargetDir)LunaHook" SkipUnchangedFiles="true" Condition="'$(TargetDir)' != '$(MSBuildProjectDirectory)\..\out\'" />
+    <Copy SourceFiles="@(_BridgeFiles)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'$(TargetDir)' != '$(MSBuildProjectDirectory)\..\out\'" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\out\config.json" DestinationFolder="$(TargetDir)" Condition="!Exists('$(TargetDir)config.json') And Exists('$(MSBuildProjectDirectory)\..\out\config.json')" />
+  </Target>
+</Project>

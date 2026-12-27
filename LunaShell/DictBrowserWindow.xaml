@@ -1,0 +1,91 @@
+<Window x:Class="LunaShell.DictBrowserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="LunaShell 零AI查词浏览器"
+        WindowStyle="None" ResizeMode="CanResize"
+        Width="1280" Height="780" MinWidth="760" MinHeight="460"
+        Background="{StaticResource JbBgBase}"
+        WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+    <Border x:Name="RootBorder" BorderBrush="{StaticResource JbBorder}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38" />
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 自定义暗色标题栏 -->
+            <DockPanel Grid.Row="0" Background="{StaticResource JbBgHeader}">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Content="—" Style="{StaticResource JbWinCtrlBtn}" Click="Min_Click" />
+                    <Button Content="□" Style="{StaticResource JbWinCtrlBtn}" Click="Max_Click" />
+                    <Button Content="✕" Style="{StaticResource JbWinCloseBtn}" Click="BackGameBtn_Click" ToolTip="返回游戏 (Esc)" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Border Background="{StaticResource JbAccent}" CornerRadius="5" Width="20" Height="20" Margin="0,0,8,0">
+                        <TextBlock Text="L" Foreground="#FFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Button Content="◀ 返回游戏 (Esc)" Style="{StaticResource JbPrimaryBtn}" Padding="10,3" FontSize="12" Click="BackGameBtn_Click" />
+                    <TextBlock x:Name="DictWordBadge" Text="" Foreground="{StaticResource JbTextMuted}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 导航与引擎切换栏 -->
+            <DockPanel Grid.Row="1" Background="#232529" Margin="0" LastChildFill="True">
+                <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource JbBorder}" />
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="8,4,6,4" VerticalAlignment="Center">
+                    <Button Content="←" Style="{StaticResource JbIconBtn}" Click="NavBack_Click" ToolTip="后退" />
+                    <Button Content="→" Style="{StaticResource JbIconBtn}" Click="NavFwd_Click" ToolTip="前进" />
+                    <Button Content="↻" Style="{StaticResource JbIconBtn}" Click="NavReload_Click" ToolTip="刷新" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,4,8,4" VerticalAlignment="Center">
+                    <Button x:Name="EngGoogle" Content="Google纯网页" Tag="google" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
+                    <Button x:Name="EngKotobank" Content="Kotobank" Tag="kotobank" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
+                    <Button x:Name="EngWeblio" Content="Weblio" Tag="weblio" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
+                    <Button x:Name="EngPixiv" Content="Pixiv百科" Tag="pixiv" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
+                    <Button x:Name="EngWiki" Content="Wiki" Tag="wiki" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
+                    <Button x:Name="EngCustom" Content="自定义" Tag="custom" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,8,0" Click="EngineBtn_Click" />
+                    <Button Content="⌘" Style="{StaticResource JbIconBtn}" Click="Palette_Click" ToolTip="Search Everywhere (Ctrl+K)" />
+                </StackPanel>
+                <TextBox x:Name="SearchBox" Style="{StaticResource JbTextBox}" Margin="0,4"
+                         KeyDown="SearchBox_KeyDown" ToolTip="输入查词内容或直接粘贴网址 (Ctrl+L)" />
+            </DockPanel>
+
+            <!-- 双栏主体 -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="LeftCol" Width="460" MinWidth="260" />
+                    <ColumnDefinition Width="4" />
+                    <ColumnDefinition Width="*" MinWidth="300" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左栏：Yomitan 原生视图 + 迷你控制条 -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="28" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Background="#25272B">
+                        <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource JbBorder}" />
+                        <TextBlock Text="Yomitan 词典" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="搜索页" Style="{StaticResource JbBtn}" Padding="6,1" FontSize="11" Margin="0,2,4,2" Click="YomiSearch_Click" />
+                            <Button Content="词典设置" Style="{StaticResource JbBtn}" Padding="6,1" FontSize="11" Margin="0,2,4,2" Click="YomiSettings_Click" />
+                            <Button Content="重选拓展" Style="{StaticResource JbBtn}" Padding="6,1" FontSize="11" Margin="0,2,6,2" Click="LoadYomitanBtn_Click" />
+                        </StackPanel>
+                    </DockPanel>
+                    <wv2:WebView2 x:Name="YomitanView" Grid.Row="1" />
+                </Grid>
+
+                <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" Background="{StaticResource JbBorder}" />
+
+                <!-- 右栏：零 AI 网页参考 -->
+                <wv2:WebView2 x:Name="WebPane" Grid.Column="2" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

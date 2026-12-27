@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LunaHookBridge32/LunaHookBridge32.csproj" />
+  <Project Path="LunaShell/LunaShell.csproj" />
+</Solution>

@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+out/webview_data/
+out/logs/
+out/config.json
+out/*.exe
+out/*.dll
+out/*.pdb
+out/*.json

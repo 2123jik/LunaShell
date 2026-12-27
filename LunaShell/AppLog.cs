@@ -44,13 +44,28 @@ namespace LunaShell
 
         public static void Write(string msg)
         {
+            WriteCore(msg, false);
+        }
+
+        public static void WriteFatal(string msg)
+        {
+            WriteCore(msg, true);
+        }
+
+        private static void WriteCore(string msg, bool fatal)
+        {
             string line = $"[{DateTime.Now:HH:mm:ss.fff}] {msg}";
             lock (_lock)
             {
                 _lines.Add(line);
                 if (_lines.Count > 600) _lines.RemoveAt(0);
             }
-            try { _fileLogger?.Information("{Line}", line); } catch { }
+            try
+            {
+                if (fatal) _fileLogger?.Fatal("{Line}", line);
+                else _fileLogger?.Information("{Line}", line);
+            }
+            catch { }
             OnLine?.Invoke(line);
         }
 

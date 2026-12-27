@@ -19,7 +19,14 @@ namespace LunaShell
             };
             AppDomain.CurrentDomain.UnhandledException += (s, e) =>
             {
-                AppLog.Write($"[后台致命异常 IsTerminating={e.IsTerminating}] {e.ExceptionObject}");
+                try
+                {
+                    AppLog.WriteFatal($"[后台致命异常 IsTerminating={e.IsTerminating}] {e.ExceptionObject}");
+                }
+                finally
+                {
+                    AppLog.Flush();
+                }
             };
             TaskScheduler.UnobservedTaskException += (s, e) =>
             {
@@ -42,6 +49,7 @@ namespace LunaShell
 
         protected override void OnExit(ExitEventArgs e)
         {
+            AppLog.Flush();
             try { _mutex?.ReleaseMutex(); _mutex?.Dispose(); } catch { }
             base.OnExit(e);
         }

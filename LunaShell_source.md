@@ -1,80 +1,83 @@
 # Project Source Export: LunaShell
-Generated: 2026-12-27 17:29:56
-Files: 72
+Generated: 2026-12-27 18:59:09
+Files: 75
 
 ## File Index
-- LunaHookBridge32/LunaHookBridge32.csproj (10 lines)
+- LunaHookBridge32/LunaHookBridge32.csproj (15 lines)
 - LunaHookBridge32/LunaHookNative.cs (112 lines)
 - LunaHookBridge32/NativeInjector.cs (127 lines)
 - LunaHookBridge32/Program.cs (47 lines)
 - LunaShell.slnx (4 lines)
 - LunaShell/app.manifest (9 lines)
 - LunaShell/App.xaml (12 lines)
-- LunaShell/App.xaml.cs (39 lines)
-- LunaShell/AppAudioRouter.cs (142 lines)
-- LunaShell/AppConfig.cs (98 lines)
+- LunaShell/App.xaml.cs (49 lines)
+- LunaShell/AppAudioRouter.cs (38 lines)
+- LunaShell/AppConfig.cs (105 lines)
 - LunaShell/AppLog.cs (39 lines)
 - LunaShell/AudioSplicer.cs (168 lines)
 - LunaShell/BleepDetector.cs (199 lines)
 - LunaShell/CableDspEngine.cs (163 lines)
 - LunaShell/CommandPaletteWindow.xaml (44 lines)
 - LunaShell/CommandPaletteWindow.xaml.cs (111 lines)
-- LunaShell/DictBrowserWindow.Commands.cs (149 lines)
-- LunaShell/DictBrowserWindow.xaml (91 lines)
-- LunaShell/DictBrowserWindow.xaml.cs (197 lines)
-- LunaShell/GameAudioCapture.cs (219 lines)
-- LunaShell/GameDb.cs (199 lines)
-- LunaShell/GameLauncher.cs (202 lines)
-- LunaShell/GameModels.cs (111 lines)
-- LunaShell/GlobalHotkeyHelper.cs (171 lines)
+- LunaShell/DictBrowserWindow.Commands.cs (157 lines)
+- LunaShell/DictBrowserWindow.xaml (96 lines)
+- LunaShell/DictBrowserWindow.xaml.cs (369 lines)
+- LunaShell/GameAudioCapture.cs (228 lines)
+- LunaShell/GameDb.cs (173 lines)
+- LunaShell/GameLauncher.cs (199 lines)
+- LunaShell/GameModels.cs (110 lines)
+- LunaShell/GlobalHotkeyHelper.cs (312 lines)
 - LunaShell/HistoryStore.cs (132 lines)
-- LunaShell/HookManager.cs (169 lines)
+- LunaShell/HookManager.cs (181 lines)
 - LunaShell/HookThreadItem.cs (74 lines)
 - LunaShell/JetBrainsTheme.xaml (467 lines)
-- LunaShell/LineDb.cs (169 lines)
+- LunaShell/LineDb.cs (104 lines)
 - LunaShell/LunaBridge32Client.cs (69 lines)
 - LunaShell/LunaHookNative.cs (112 lines)
-- LunaShell/LunaShell.csproj (30 lines)
+- LunaShell/LunaShell.csproj (33 lines)
 - LunaShell/MagpieInterop.cs (132 lines)
 - LunaShell/NasalInpainter.cs (157 lines)
 - LunaShell/NativeInjector.cs (127 lines)
 - LunaShell/OverlayDefaultAnim.cs (100 lines)
-- LunaShell/OverlayHtmlTemplate.cs (196 lines)
-- LunaShell/OverlayWindow.Anim.cs (125 lines)
-- LunaShell/OverlayWindow.Hotkeys.cs (208 lines)
+- LunaShell/OverlayHtmlTemplate.cs (198 lines)
+- LunaShell/OverlayWindow.Anim.cs (138 lines)
+- LunaShell/OverlayWindow.Hotkeys.cs (209 lines)
 - LunaShell/OverlayWindow.Magpie.cs (88 lines)
-- LunaShell/OverlayWindow.Messages.cs (83 lines)
+- LunaShell/OverlayWindow.Messages.cs (85 lines)
 - LunaShell/OverlayWindow.xaml (16 lines)
-- LunaShell/OverlayWindow.xaml.cs (188 lines)
-- LunaShell/RealtimeBeepGuard.cs (170 lines)
-- LunaShell/RealtimeCablePassthrough.cs (274 lines)
-- LunaShell/SharedWebViewEnv.cs (133 lines)
+- LunaShell/OverlayWindow.xaml.cs (215 lines)
+- LunaShell/RealtimeBeepGuard.cs (171 lines)
+- LunaShell/RealtimeCablePassthrough.cs (287 lines)
+- LunaShell/SharedWebViewEnv.cs (159 lines)
 - LunaShell/TextScriptEngine.cs (209 lines)
 - LunaShell/TextScriptModels.cs (158 lines)
 - LunaShell/TextScriptSandbox.cs (88 lines)
-- LunaShell/TrayIconHelper.cs (101 lines)
-- LunaShell/VndbClient.cs (159 lines)
+- LunaShell/TrayIconHelper.cs (95 lines)
+- LunaShell/VndbClient.cs (126 lines)
 - LunaShell/VndbSearchWindow.xaml (74 lines)
 - LunaShell/VndbSearchWindow.xaml.cs (90 lines)
 - LunaShell/VoiceModels.cs (72 lines)
 - LunaShell/VoiceUnbleepPipeline.cs (98 lines)
+- LunaShell/WebBrowserWindow.xaml (99 lines)
+- LunaShell/WebBrowserWindow.xaml.cs (514 lines)
+- LunaShell/WebContentFilter.cs (412 lines)
 - LunaShell/Win32.cs (183 lines)
 - LunaShell/WorkbenchWindow.Appearance.cs (131 lines)
-- LunaShell/WorkbenchWindow.Cable.cs (82 lines)
+- LunaShell/WorkbenchWindow.Cable.cs (77 lines)
 - LunaShell/WorkbenchWindow.Commands.cs (60 lines)
 - LunaShell/WorkbenchWindow.GameDetail.cs (187 lines)
 - LunaShell/WorkbenchWindow.Games.cs (178 lines)
 - LunaShell/WorkbenchWindow.History.cs (86 lines)
 - LunaShell/WorkbenchWindow.Hook.cs (170 lines)
 - LunaShell/WorkbenchWindow.Scripts.cs (208 lines)
-- LunaShell/WorkbenchWindow.Settings.cs (123 lines)
-- LunaShell/WorkbenchWindow.ToolSettings.cs (176 lines)
-- LunaShell/WorkbenchWindow.Vndb.cs (89 lines)
-- LunaShell/WorkbenchWindow.Voice.cs (281 lines)
-- LunaShell/WorkbenchWindow.xaml (818 lines)
-- LunaShell/WorkbenchWindow.xaml.cs (196 lines)
+- LunaShell/WorkbenchWindow.Settings.cs (147 lines)
+- LunaShell/WorkbenchWindow.ToolSettings.cs (268 lines)
+- LunaShell/WorkbenchWindow.Vndb.cs (91 lines)
+- LunaShell/WorkbenchWindow.Voice.cs (239 lines)
+- LunaShell/WorkbenchWindow.xaml (853 lines)
+- LunaShell/WorkbenchWindow.xaml.cs (198 lines)
 - tools/PatchShip/PatchShip.csproj (13 lines)
-- tools/PatchShip/Program.cs (1200 lines)
+- tools/PatchShip/Program.cs (1255 lines)
 
 ## LunaHookBridge32/LunaHookBridge32.csproj
 ```xml
@@ -87,6 +90,11 @@ Files: 72
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>LunaHookBridge32</AssemblyName>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="LunaHookNative.cs;NativeInjector.cs" />
+    <Compile Include="..\LunaShell\LunaHookNative.cs" Link="LunaHookNative.cs" />
+    <Compile Include="..\LunaShell\NativeInjector.cs" Link="NativeInjector.cs" />
+  </ItemGroup>
 </Project>
 ```
 
@@ -429,6 +437,7 @@ namespace LunaHookBridge32
 ```csharp
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace LunaShell
@@ -441,9 +450,18 @@ namespace LunaShell
         {
             DispatcherUnhandledException += (s, e) =>
             {
-                AppLog.Write($"[未捕获异常] {e.Exception}");
+                AppLog.Write($"[UI未捕获异常] {e.Exception}");
                 MessageBox.Show(e.Exception.ToString(), "LunaShell 错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 e.Handled = true;
+            };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            {
+                AppLog.Write($"[后台致命异常 IsTerminating={e.IsTerminating}] {e.ExceptionObject}");
+            };
+            TaskScheduler.UnobservedTaskException += (s, e) =>
+            {
+                AppLog.Write($"[后台Task未观察异常] {e.Exception}");
+                e.SetObserved();
             };
         }
 
@@ -471,30 +489,12 @@ namespace LunaShell
 ## LunaShell/AppAudioRouter.cs
 ```csharp
 using System;
-using System.Runtime.InteropServices;
-using System.Threading;
 using NAudio.CoreAudioApi;
 
 namespace LunaShell
 {
     internal static class AppAudioRouter
     {
-        private static readonly Guid IidWin11 = new Guid("ab3d4648-e242-459f-b02f-541c70306324");
-        private static readonly Guid IidWin10 = new Guid("2a59116d-6c4f-45e0-a74f-707e3fef9258");
-
-        [DllImport("combase.dll", ExactSpelling = true)]
-        private static extern int RoGetActivationFactory(IntPtr activatableClassId, ref Guid iid, out IntPtr factory);
-
-        [DllImport("combase.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-        private static extern int WindowsCreateString(string sourceString, uint length, out IntPtr hstring);
-
-        [DllImport("combase.dll", ExactSpelling = true)]
-        private static extern int WindowsDeleteString(IntPtr hstring);
-
-        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-        private delegate int SetPersistedDefaultAudioEndpointDelegate(
-            IntPtr thisPtr, uint processId, int flow, int role, IntPtr deviceIdHString);
-
         public static bool TryGetVbCableDevices(out string cableInputRenderId, out string cableOutputCaptureId)
         {
             cableInputRenderId = "";
@@ -524,92 +524,6 @@ namespace LunaShell
             catch { }
             return !string.IsNullOrEmpty(cableInputRenderId) && !string.IsNullOrEmpty(cableOutputCaptureId);
         }
-
-        public static bool TrySetAppRenderEndpoint(uint pid, string renderDeviceId, out string error)
-        {
-            error = "";
-            if (pid == 0) { error = "无效 PID"; return false; }
-
-            bool ok = false;
-            string errLocal = "";
-            var thread = new Thread(() =>
-            {
-                IntPtr cls = IntPtr.Zero;
-                IntPtr factory = IntPtr.Zero;
-                try
-                {
-                    const string clsName = "Windows.Media.Internal.AudioPolicyConfig";
-                    int hr = WindowsCreateString(clsName, (uint)clsName.Length, out cls);
-                    if (hr != 0 || cls == IntPtr.Zero)
-                    {
-                        errLocal = $"WindowsCreateString 失败 (0x{hr:X8})";
-                        return;
-                    }
-
-                    int slot = 25;
-                    var iid = IidWin11;
-                    hr = RoGetActivationFactory(cls, ref iid, out factory);
-                    if (hr != 0 || factory == IntPtr.Zero)
-                    {
-                        slot = 19;
-                        iid = IidWin10;
-                        hr = RoGetActivationFactory(cls, ref iid, out factory);
-                    }
-                    if (hr != 0 || factory == IntPtr.Zero)
-                    {
-                        errLocal = $"无法获取 AudioPolicyConfig (0x{hr:X8})";
-                        return;
-                    }
-
-                    IntPtr vtbl = Marshal.ReadIntPtr(factory);
-                    IntPtr fnPtr = Marshal.ReadIntPtr(vtbl, slot * IntPtr.Size);
-                    var setFn = Marshal.GetDelegateForFunctionPointer<SetPersistedDefaultAudioEndpointDelegate>(fnPtr);
-
-                    IntPtr hDev = IntPtr.Zero;
-                    try
-                    {
-                        if (!string.IsNullOrEmpty(renderDeviceId))
-                        {
-                            string swd = $@"\\?\SWD#MMDEVAPI#{renderDeviceId}#{{e6327cad-dcec-4949-ae8a-991e976a79d2}}";
-                            hr = WindowsCreateString(swd, (uint)swd.Length, out hDev);
-                            if (hr != 0)
-                            {
-                                errLocal = $"创建设备 HSTRING 失败 (0x{hr:X8})";
-                                return;
-                            }
-                        }
-
-                        int hr0 = setFn(factory, pid, 0, 0, hDev);
-                        int hr1 = setFn(factory, pid, 0, 1, hDev);
-                        if (hr0 != 0 && hr1 != 0)
-                        {
-                            errLocal = $"SetPersistedDefaultAudioEndpoint 失败 (0x{hr0:X8} / 0x{hr1:X8})";
-                            return;
-                        }
-                        ok = true;
-                    }
-                    finally
-                    {
-                        if (hDev != IntPtr.Zero) WindowsDeleteString(hDev);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    errLocal = ex.Message;
-                }
-                finally
-                {
-                    if (factory != IntPtr.Zero) Marshal.Release(factory);
-                    if (cls != IntPtr.Zero) WindowsDeleteString(cls);
-                }
-            });
-            thread.SetApartmentState(ApartmentState.MTA);
-            thread.Start();
-            thread.Join();
-
-            error = errLocal;
-            return ok;
-        }
     }
 }
 ```
@@ -626,6 +540,7 @@ namespace LunaShell
         public string YomitanId { get; set; } = "";
         public string DefaultEngine { get; set; } = "google";
         public string CustomSearchUrl { get; set; } = "https://www.google.co.jp/search?q={q}&udm=14";
+        public string WebViewDataDir { get; set; } = "";
         public int Codepage { get; set; } = 932;
         public int FlushDelay { get; set; } = 80;
         public double OverlayLeft { get; set; } = 120;
@@ -661,11 +576,17 @@ namespace LunaShell
         public string DefaultLeProfile { get; set; } = "";
         public string DefaultLaunchTemplate { get; set; } = "";
         public bool AutoAttachLaunchedGame { get; set; } = true;
-        public string ScreenshotSendKey { get; set; } = "Win+Shift+S";
+        public string ScreenshotSendKey { get; set; } = "Alt+Shift+S";
         public string ScriptEditorCmd { get; set; } = "";
-        public double DictWidth { get; set; } = 1280;
-        public double DictHeight { get; set; } = 780;
-        public double DictSplitWidth { get; set; } = 460;
+        public double DictWidth { get; set; } = 1040;
+        public double DictHeight { get; set; } = 640;
+        public double DictSplitWidth { get; set; } = 420;
+        public double BrowserWidth { get; set; } = 0;
+        public double BrowserHeight { get; set; } = 0;
+        public bool BrowserMaximized { get; set; } = false;
+        public string BrowserSearchEngine { get; set; } = "google";
+        public bool WebBlockAdsAndAi { get; set; } = true;
+        public string WebBlockedDomains { get; set; } = WebContentFilter.DefaultBlockedDomains;
         public double WorkbenchWidth { get; set; } = 1120;
         public double WorkbenchHeight { get; set; } = 700;
         public int ConfigVersion { get; set; } = 0;
@@ -1563,8 +1484,8 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
                 "weblio" => $"https://www.weblio.jp/content/{q}",
                 "pixiv" => $"https://dic.pixiv.net/a/{q}",
                 "wiki" => $"https://ja.wikipedia.org/wiki/{q}",
-                "custom" => (SharedWebViewEnv.Config.CustomSearchUrl ?? "https://www.google.co.jp/search?q={q}&udm=14").Replace("{q}", q),
-                _ => $"https://www.google.co.jp/search?q={q}&udm=14",
+                "custom" => WebContentFilter.BuildSearchUrl("custom", word),
+                _ => WebContentFilter.BuildSearchUrl("google", word),
             };
         }
 
@@ -1600,6 +1521,14 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
                 SelectEngine(eng);
         }
 
+        private void OpenVndbHome_Click(object sender, RoutedEventArgs e)
+        {
+            string url = string.IsNullOrEmpty(_currentWord) || _currentWord.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                ? "https://vndb.org/"
+                : $"https://vndb.org/v?sq={Uri.EscapeDataString(_currentWord)}";
+            WebBrowserWindow.OpenUrl(url);
+        }
+
         private void YomiSearch_Click(object sender, RoutedEventArgs e)
         {
             if (!string.IsNullOrEmpty(_yomitanId) && YomitanView.CoreWebView2 != null)
@@ -1625,7 +1554,7 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="LunaShell 零AI查词浏览器"
         WindowStyle="None" ResizeMode="CanResize"
-        Width="1280" Height="780" MinWidth="760" MinHeight="460"
+        Width="1040" Height="640" MinWidth="680" MinHeight="420"
         Background="{StaticResource JbBgBase}"
         WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>
@@ -1669,7 +1598,8 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
                     <Button x:Name="EngWeblio" Content="Weblio" Tag="weblio" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
                     <Button x:Name="EngPixiv" Content="Pixiv百科" Tag="pixiv" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
                     <Button x:Name="EngWiki" Content="Wiki" Tag="wiki" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
-                    <Button x:Name="EngCustom" Content="自定义" Tag="custom" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,8,0" Click="EngineBtn_Click" />
+                    <Button x:Name="EngCustom" Content="自定义" Tag="custom" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="EngineBtn_Click" />
+                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="OpenVndbHome_Click" ToolTip="在内置浏览器中打开 VNDB" />
                     <Button Content="⌘" Style="{StaticResource JbIconBtn}" Click="Palette_Click" ToolTip="Search Everywhere (Ctrl+K)" />
                 </StackPanel>
                 <TextBox x:Name="SearchBox" Style="{StaticResource JbTextBox}" Margin="0,4"
@@ -1699,13 +1629,17 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
                             <Button Content="重选拓展" Style="{StaticResource JbBtn}" Padding="6,1" FontSize="11" Margin="0,2,6,2" Click="LoadYomitanBtn_Click" />
                         </StackPanel>
                     </DockPanel>
-                    <wv2:WebView2 x:Name="YomitanView" Grid.Row="1" />
+                    <Grid Grid.Row="1" Background="{StaticResource JbBgBase}">
+                        <wv2:WebView2 x:Name="YomitanView" Visibility="Hidden" />
+                    </Grid>
                 </Grid>
 
                 <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" Background="{StaticResource JbBorder}" />
 
                 <!-- 右栏：零 AI 网页参考 -->
-                <wv2:WebView2 x:Name="WebPane" Grid.Column="2" />
+                <Grid Grid.Column="2" Background="{StaticResource JbBgBase}">
+                    <wv2:WebView2 x:Name="WebPane" Visibility="Hidden" />
+                </Grid>
             </Grid>
         </Grid>
     </Border>
@@ -1742,11 +1676,28 @@ namespace LunaShell
         public DictBrowserWindow(Action onOpenPalette)
         {
             InitializeComponent();
+            var bg = System.Drawing.Color.FromArgb(255, 30, 31, 34);
+            YomitanView.DefaultBackgroundColor = bg;
+            WebPane.DefaultBackgroundColor = bg;
+            SourceInitialized += (_, __) =>
+            {
+                var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+                if (src?.CompositionTarget != null)
+                    src.CompositionTarget.BackgroundColor = System.Windows.Media.Color.FromRgb(30, 31, 34);
+            };
             _onOpenPalette = onOpenPalette;
             _currentEngine = SharedWebViewEnv.Config.DefaultEngine ?? "google";
-            if (SharedWebViewEnv.Config.DictWidth >= 760) Width = SharedWebViewEnv.Config.DictWidth;
-            if (SharedWebViewEnv.Config.DictHeight >= 460) Height = SharedWebViewEnv.Config.DictHeight;
-            if (SharedWebViewEnv.Config.DictSplitWidth >= 260) LeftCol.Width = new GridLength(SharedWebViewEnv.Config.DictSplitWidth);
+            var wa = SystemParameters.WorkArea;
+            double cfgW = SharedWebViewEnv.Config.DictWidth;
+            double cfgH = SharedWebViewEnv.Config.DictHeight;
+            double targetW = (cfgW >= 680 && cfgW != 1280) ? cfgW : Math.Round(Math.Clamp(wa.Width * 0.80, 680, 1200));
+            double targetH = (cfgH >= 420 && cfgH != 780) ? cfgH : Math.Round(Math.Clamp(wa.Height * 0.82, 420, 760));
+            Width = Math.Min(targetW, Math.Max(MinWidth, wa.Width - 24));
+            Height = Math.Min(targetH, Math.Max(MinHeight, wa.Height - 24));
+            Left = wa.Left + Math.Max(0, (wa.Width - Width) / 2);
+            Top = wa.Top + Math.Max(0, (wa.Height - Height) / 2);
+            if (SharedWebViewEnv.Config.DictSplitWidth >= 240)
+                LeftCol.Width = new GridLength(Math.Min(SharedWebViewEnv.Config.DictSplitWidth, Width * 0.55));
             UpdateEngineHighlight();
 
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
@@ -1796,6 +1747,106 @@ namespace LunaShell
             return tcs.Task;
         }
 
+        private const string VndbFullSizeCoversScript = """
+            (function () {
+                'use strict';
+                if (location.hostname !== 'vndb.org' && !location.hostname.endsWith('.vndb.org')) return;
+
+                const THUMB_RE = /((?:https?:)?\/\/t\.vndb\.org\/)(cv)\.t(\/)/g;
+                const SELECTOR = 'img[src*="cv.t/"], img[srcset*="cv.t/"], [style*="cv.t/"]';
+
+                function upgradeUrl(str) {
+                    return str.replace(THUMB_RE, '$1$2$3');
+                }
+
+                function upgradeImg(img) {
+                    const attrSrc = img.getAttribute('src');
+                    if (attrSrc) {
+                        if (!(img.dataset.vndbFallback && attrSrc === img.dataset.vndbOrigSrc)) {
+                            const nextSrc = upgradeUrl(attrSrc);
+                            if (nextSrc !== attrSrc) {
+                                delete img.dataset.vndbFallback;
+                                img.dataset.vndbOrigSrc = attrSrc;
+                                if (!img.dataset.vndbErrBound) {
+                                    img.dataset.vndbErrBound = '1';
+                                    img.addEventListener('error', () => {
+                                        if (img.dataset.vndbOrigSrc && img.getAttribute('src') !== img.dataset.vndbOrigSrc) {
+                                            img.dataset.vndbFallback = '1';
+                                            img.setAttribute('src', img.dataset.vndbOrigSrc);
+                                        }
+                                    });
+                                }
+                                img.setAttribute('src', nextSrc);
+                            }
+                        }
+                    }
+
+                    const attrSrcset = img.getAttribute('srcset');
+                    if (attrSrcset) {
+                        const nextSrcset = upgradeUrl(attrSrcset);
+                        if (nextSrcset !== attrSrcset) {
+                            img.setAttribute('srcset', nextSrcset);
+                        }
+                    }
+                }
+
+                function upgradeStyleBg(el) {
+                    const bg = el.style && el.style.backgroundImage;
+                    if (!bg) return;
+                    const nextBg = upgradeUrl(bg);
+                    if (nextBg !== bg) {
+                        el.style.backgroundImage = nextBg;
+                    }
+                }
+
+                function processElement(el) {
+                    if (!(el instanceof Element)) return;
+                    if (el.tagName === 'IMG') {
+                        upgradeImg(el);
+                    }
+                    upgradeStyleBg(el);
+                }
+
+                function processTree(root) {
+                    if (!(root instanceof Element)) return;
+                    processElement(root);
+                    const targets = root.querySelectorAll(SELECTOR);
+                    for (const el of targets) {
+                        processElement(el);
+                    }
+                }
+
+                const observer = new MutationObserver((mutations) => {
+                    for (const m of mutations) {
+                        if (m.type === 'attributes') {
+                            processElement(m.target);
+                        } else if (m.type === 'childList') {
+                            for (const node of m.addedNodes) {
+                                if (node.nodeType === Node.ELEMENT_NODE) {
+                                    processTree(node);
+                                }
+                            }
+                        }
+                    }
+                });
+
+                observer.observe(document, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['src', 'srcset', 'style']
+                });
+
+                if (document.documentElement) {
+                    processTree(document.documentElement);
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    processTree(document.documentElement);
+                }, { once: true });
+            })();
+            """;
+
         private async Task InitAsync()
         {
             await WaitLoadedAsync();
@@ -1805,18 +1856,73 @@ namespace LunaShell
             var env = await SharedWebViewEnv.GetAsync();
             await YomitanView.EnsureCoreWebView2Async(env);
             await WebPane.EnsureCoreWebView2Async(env);
-            WebPane.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; WebPane.CoreWebView2.Navigate(e.Uri); };
+
+            try
+            {
+                YomitanView.CoreWebView2.Profile.PreferredColorScheme = Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark;
+            }
+            catch { }
+
+            WebPane.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
+            WebPane.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
+            YomitanView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
+            YomitanView.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
+            await YomitanView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(WebContentFilter.NoWhiteFlashScript);
+            await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
+
+            await WebContentFilter.AttachAsync(WebPane.CoreWebView2);
+            WebPane.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; WebBrowserWindow.OpenUrl(e.Uri); };
             WebPane.CoreWebView2.NavigationCompleted += (s, e) =>
             {
                 if (WebPane.Source != null && !SearchBox.IsKeyboardFocused)
+                {
                     DictWordBadge.Text = WebPane.Source.Host;
+                    if (WebPane.Source.Host.Equals("vndb.org", StringComparison.OrdinalIgnoreCase) ||
+                        WebPane.Source.Host.EndsWith(".vndb.org", StringComparison.OrdinalIgnoreCase))
+                    {
+                        SearchBox.Text = WebPane.Source.AbsoluteUri;
+                    }
+                }
             };
             _yomitanId = await SharedWebViewEnv.EnsureYomitanAsync(YomitanView.CoreWebView2.Profile);
+
+            RevealAfterFirstPaint(YomitanView);
+            RevealAfterFirstPaint(WebPane);
+
             if (string.IsNullOrEmpty(_yomitanId))
                 ShowYomitanHint();
             else if (string.IsNullOrEmpty(_currentWord))
                 YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html");
+
+            if (string.IsNullOrEmpty(_currentWord))
+            {
+                WebPane.CoreWebView2.NavigateToString(
+                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅</div></body></html>");
+            }
             OnYomitanChanged?.Invoke();
+        }
+
+        private static void RevealAfterFirstPaint(Microsoft.Web.WebView2.Wpf.WebView2 wv)
+        {
+            if (wv.Visibility == Visibility.Visible) return;
+            bool revealed = false;
+            void Reveal()
+            {
+                if (revealed) return;
+                revealed = true;
+                wv.Visibility = Visibility.Visible;
+            }
+            if (wv.CoreWebView2 != null)
+            {
+                EventHandler<Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs> h = null;
+                h = (_, __) =>
+                {
+                    wv.CoreWebView2.NavigationCompleted -= h;
+                    Reveal();
+                };
+                wv.CoreWebView2.NavigationCompleted += h;
+            }
+            _ = Task.Delay(450).ContinueWith(_ => wv.Dispatcher.BeginInvoke(Reveal));
         }
 
         public async Task LookupAsync(string word, long gameHwnd)
@@ -1978,8 +2084,12 @@ namespace LunaShell
 
         private void OnData(object sender, WaveInEventArgs e)
         {
-            if (e.BytesRecorded <= 0 || _cap == null) return;
-            var wf = _cap.WaveFormat;
+            var cap = _cap;
+            if (e.BytesRecorded <= 0 || cap == null) return;
+            WaveFormat wf;
+            try { wf = cap.WaveFormat; }
+            catch { return; }
+            if (wf == null) return;
             int ch = wf.Channels;
             int bps = wf.BitsPerSample / 8;
             int frameBytes = ch * bps;
@@ -2126,9 +2236,14 @@ namespace LunaShell
 
         public void Stop()
         {
-            try { _cap?.StopRecording(); } catch { }
-            try { _cap?.Dispose(); } catch { }
-            _cap = null;
+            WasapiLoopbackCapture cap;
+            lock (_lock)
+            {
+                cap = _cap;
+                _cap = null;
+            }
+            try { cap?.StopRecording(); } catch { }
+            try { cap?.Dispose(); } catch { }
         }
 
         public void Dispose() => Stop();
@@ -2140,12 +2255,30 @@ namespace LunaShell
 ```csharp
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using Dapper;
 using Microsoft.Data.Sqlite;
 
 namespace LunaShell
 {
+    internal sealed class SqliteUtcDateTimeHandler : SqlMapper.TypeHandler<DateTime>
+    {
+        public override void SetValue(IDbDataParameter parameter, DateTime value)
+            => parameter.Value = value.ToUniversalTime().ToString("o");
+
+        public override DateTime Parse(object value)
+        {
+            if (value is DateTime dt)
+                return dt.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(dt, DateTimeKind.Utc) : dt;
+            return DateTime.TryParse(value?.ToString(), null, DateTimeStyles.RoundtripKind, out var parsed)
+                ? parsed
+                : DateTime.UtcNow;
+        }
+    }
+
     public static class GameDb
     {
         internal static readonly object SyncRoot = new object();
@@ -2156,17 +2289,24 @@ namespace LunaShell
         public static string DbPath => Path.Combine(DataDir, "lunashell.db");
         internal static string ConnStr => $"Data Source={DbPath}";
 
+        internal static SqliteConnection OpenConnection()
+        {
+            var conn = new SqliteConnection(ConnStr);
+            conn.Open();
+            return conn;
+        }
+
         public static void Init()
         {
             lock (SyncRoot)
             {
                 if (_inited) return;
+                DefaultTypeMap.MatchNamesWithUnderscores = true;
+                SqlMapper.AddTypeHandler(new SqliteUtcDateTimeHandler());
                 Directory.CreateDirectory(DataDir);
                 Directory.CreateDirectory(CoversDir);
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
+                using var conn = OpenConnection();
+                conn.Execute(@"
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS games (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -2189,8 +2329,7 @@ CREATE TABLE IF NOT EXISTS lines (
     hook_code TEXT NOT NULL DEFAULT '', hook_name TEXT NOT NULL DEFAULT '',
     speaker_hint TEXT NOT NULL DEFAULT ''
 );
-CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);";
-                cmd.ExecuteNonQuery();
+CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);");
                 EnsureColumn(conn, "games", "custom_width", "INTEGER NOT NULL DEFAULT 0");
                 EnsureColumn(conn, "games", "custom_height", "INTEGER NOT NULL DEFAULT 0");
                 EnsureColumn(conn, "lines", "speaker_hint", "TEXT NOT NULL DEFAULT ''");
@@ -2200,48 +2339,21 @@ CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);";
 
         private static void EnsureColumn(SqliteConnection conn, string table, string col, string defSql)
         {
-            try
-            {
-                using var c = conn.CreateCommand();
-                c.CommandText = $"ALTER TABLE {table} ADD COLUMN {col} {defSql};";
-                c.ExecuteNonQuery();
-            }
+            try { conn.Execute($"ALTER TABLE {table} ADD COLUMN {col} {defSql};"); }
             catch { }
         }
-
-        private static GameRecord ReadGame(SqliteDataReader r) => new GameRecord
-        {
-            Id = r.GetInt64(0), Title = r.GetString(1), AltTitle = r.GetString(2),
-            ExePath = r.GetString(3), ExeName = r.GetString(4), LaunchArgs = r.GetString(5),
-            UseLe = r.GetInt64(6) != 0, LeProfile = r.GetString(7), CustomLaunchCmd = r.GetString(8),
-            VndbId = r.GetString(9), Developer = r.GetString(10), Released = r.GetString(11),
-            CoverPath = r.GetString(12), Description = r.GetString(13), ScriptFile = r.GetString(14),
-            LastPlayedAt = r.GetString(15), CreatedAt = r.GetString(16),
-            CustomWidth = r.GetInt32(17), CustomHeight = r.GetInt32(18),
-            LineCount = r.FieldCount > 19 ? r.GetInt32(19) : 0
-        };
 
         public static List<GameRecord> ListGames()
         {
             Init();
-            var list = new List<GameRecord>();
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
-SELECT g.id, g.title, g.alt_title, g.exe_path, g.exe_name, g.launch_args,
-       g.use_le, g.le_profile, g.custom_launch_cmd, g.vndb_id, g.developer,
-       g.released, g.cover_path, g.description, g.script_file, g.last_played_at, g.created_at,
-       g.custom_width, g.custom_height,
-       (SELECT COUNT(*) FROM lines l WHERE l.game_id = g.id) AS line_count
+                using var conn = OpenConnection();
+                return conn.Query<GameRecord>(@"
+SELECT g.*, (SELECT COUNT(*) FROM lines l WHERE l.game_id = g.id) AS line_count
 FROM games g
-ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DESC, g.id DESC;";
-                using var r = cmd.ExecuteReader();
-                while (r.Read()) list.Add(ReadGame(r));
+ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DESC, g.id DESC;").AsList();
             }
-            return list;
         }
 
         public static GameRecord FindGameByExe(string exePath, string exeName)
@@ -2268,40 +2380,26 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
             if (string.IsNullOrWhiteSpace(g.CreatedAt))
                 g.CreatedAt = DateTime.UtcNow.ToString("o");
 
+            g.Title ??= ""; g.AltTitle ??= ""; g.ExePath ??= ""; g.ExeName ??= "";
+            g.LaunchArgs ??= ""; g.LeProfile ??= ""; g.CustomLaunchCmd ??= "";
+            g.VndbId ??= ""; g.Developer ??= ""; g.Released ??= "";
+            g.CoverPath ??= ""; g.Description ??= ""; g.ScriptFile ??= "";
+            g.LastPlayedAt ??= "";
+
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = g.Id <= 0
+                using var conn = OpenConnection();
+                string sql = g.Id <= 0
                     ? @"INSERT INTO games (title, alt_title, exe_path, exe_name, launch_args, use_le, le_profile, custom_launch_cmd,
                         vndb_id, developer, released, cover_path, description, script_file, last_played_at, created_at, custom_width, custom_height)
-                        VALUES ($title, $alt, $ep, $en, $la, $ule, $lep, $clc, $vid, $dev, $rel, $cp, $desc, $sf, $lpa, $ca, $cw, $ch);
+                        VALUES (@Title, @AltTitle, @ExePath, @ExeName, @LaunchArgs, @UseLe, @LeProfile, @CustomLaunchCmd,
+                        @VndbId, @Developer, @Released, @CoverPath, @Description, @ScriptFile, @LastPlayedAt, @CreatedAt, @CustomWidth, @CustomHeight);
                         SELECT last_insert_rowid();"
-                    : @"UPDATE games SET title=$title, alt_title=$alt, exe_path=$ep, exe_name=$en, launch_args=$la,
-                        use_le=$ule, le_profile=$lep, custom_launch_cmd=$clc, vndb_id=$vid, developer=$dev,
-                        released=$rel, cover_path=$cp, description=$desc, script_file=$sf, last_played_at=$lpa,
-                        custom_width=$cw, custom_height=$ch WHERE id=$id; SELECT $id;";
-                if (g.Id > 0) cmd.Parameters.AddWithValue("$id", g.Id);
-                cmd.Parameters.AddWithValue("$title", g.Title ?? "");
-                cmd.Parameters.AddWithValue("$alt", g.AltTitle ?? "");
-                cmd.Parameters.AddWithValue("$ep", g.ExePath ?? "");
-                cmd.Parameters.AddWithValue("$en", g.ExeName ?? "");
-                cmd.Parameters.AddWithValue("$la", g.LaunchArgs ?? "");
-                cmd.Parameters.AddWithValue("$ule", g.UseLe ? 1 : 0);
-                cmd.Parameters.AddWithValue("$lep", g.LeProfile ?? "");
-                cmd.Parameters.AddWithValue("$clc", g.CustomLaunchCmd ?? "");
-                cmd.Parameters.AddWithValue("$vid", g.VndbId ?? "");
-                cmd.Parameters.AddWithValue("$dev", g.Developer ?? "");
-                cmd.Parameters.AddWithValue("$rel", g.Released ?? "");
-                cmd.Parameters.AddWithValue("$cp", g.CoverPath ?? "");
-                cmd.Parameters.AddWithValue("$desc", g.Description ?? "");
-                cmd.Parameters.AddWithValue("$sf", g.ScriptFile ?? "");
-                cmd.Parameters.AddWithValue("$lpa", g.LastPlayedAt ?? "");
-                cmd.Parameters.AddWithValue("$ca", g.CreatedAt ?? "");
-                cmd.Parameters.AddWithValue("$cw", g.CustomWidth);
-                cmd.Parameters.AddWithValue("$ch", g.CustomHeight);
-                g.Id = Convert.ToInt64(cmd.ExecuteScalar());
+                    : @"UPDATE games SET title=@Title, alt_title=@AltTitle, exe_path=@ExePath, exe_name=@ExeName, launch_args=@LaunchArgs,
+                        use_le=@UseLe, le_profile=@LeProfile, custom_launch_cmd=@CustomLaunchCmd, vndb_id=@VndbId, developer=@Developer,
+                        released=@Released, cover_path=@CoverPath, description=@Description, script_file=@ScriptFile, last_played_at=@LastPlayedAt,
+                        custom_width=@CustomWidth, custom_height=@CustomHeight WHERE id=@Id; SELECT @Id;";
+                g.Id = conn.ExecuteScalar<long>(sql, g);
                 return g.Id;
             }
         }
@@ -2312,13 +2410,8 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
             Init();
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "UPDATE games SET last_played_at = $t WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.ToString("o"));
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = OpenConnection();
+                conn.Execute("UPDATE games SET last_played_at = @t WHERE id = @id;", new { t = DateTime.UtcNow.ToString("o"), id });
             }
         }
 
@@ -2327,12 +2420,8 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
             Init();
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "DELETE FROM games WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = OpenConnection();
+                conn.Execute("DELETE FROM games WHERE id = @id;", new { id });
             }
         }
     }
@@ -2387,11 +2476,8 @@ namespace LunaShell
         {
             try
             {
-                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-                if (shellType == null) return ("", "");
-                dynamic shell = Activator.CreateInstance(shellType);
-                dynamic sc = shell.CreateShortcut(lnkPath);
-                return (sc.TargetPath as string ?? "", sc.Arguments as string ?? "");
+                using var sc = WindowsShortcutFactory.WindowsShortcut.Load(lnkPath);
+                return (sc.Path ?? "", sc.Arguments ?? "");
             }
             catch { return ("", ""); }
         }
@@ -2626,7 +2712,6 @@ namespace LunaShell
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
                     bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                     bmp.UriSource = new Uri(full, UriKind.Absolute);
-                    bmp.DecodePixelWidth = 600;
                     bmp.EndInit();
                     bmp.Freeze();
                     _cachedCoverPath = full;
@@ -2668,96 +2753,59 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
+using NHotkey.Wpf;
 
 namespace LunaShell
 {
     public class GlobalHotkeyHelper : IDisposable
     {
-        private const int WM_HOTKEY = 0x0312;
-        private const uint MOD_ALT = 0x0001;
-        private const uint MOD_CONTROL = 0x0002;
-        private const uint MOD_SHIFT = 0x0004;
-        private const uint MOD_WIN = 0x0008;
-        private const uint MOD_NOREPEAT = 0x4000;
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-
-        private HwndSource _source;
-        private IntPtr _hwnd;
-        private readonly Dictionary<int, Action> _handlers = new Dictionary<int, Action>();
+        private readonly List<string> _activeNames = new List<string>();
         private readonly List<(string shortcut, Action cb, string label)> _registered = new List<(string, Action, string)>();
-        private int _nextId = 9000;
+        private int _regId;
 
-        public void Attach(Window window)
+        public void Attach(Window window) { }
+
+        public static bool TryParseWpfShortcut(string shortcut, out ModifierKeys mods, out Key key)
         {
-            _hwnd = new WindowInteropHelper(window).EnsureHandle();
-            _source = HwndSource.FromHwnd(_hwnd);
-            _source?.AddHook(WndProc);
+            mods = ModifierKeys.None;
+            key = Key.None;
+            if (string.IsNullOrWhiteSpace(shortcut)) return false;
+
+            string[] parts = shortcut.Split(new[] { '+' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string raw in parts)
+            {
+                string t = raw.Trim();
+                if (t.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) || t.Equals("Control", StringComparison.OrdinalIgnoreCase))
+                    mods |= ModifierKeys.Control;
+                else if (t.Equals("Alt", StringComparison.OrdinalIgnoreCase))
+                    mods |= ModifierKeys.Alt;
+                else if (t.Equals("Shift", StringComparison.OrdinalIgnoreCase))
+                    mods |= ModifierKeys.Shift;
+                else if (t.Equals("Win", StringComparison.OrdinalIgnoreCase))
+                    mods |= ModifierKeys.Windows;
+                else
+                {
+                    if (t.Length == 1 && char.IsDigit(t[0])) t = "D" + t;
+                    if (Enum.TryParse<Key>(t, true, out var k) && k != Key.None)
+                        key = k;
+                    else
+                        return false;
+                }
+            }
+            return key != Key.None && KeyInterop.VirtualKeyFromKey(key) > 0;
         }
 
         public static bool TryParseShortcut(string shortcut, out uint mods, out uint vk)
         {
             mods = 0;
             vk = 0;
-            if (string.IsNullOrWhiteSpace(shortcut)) return false;
-
-            string[] parts = shortcut.Split(new[] { '+' }, StringSplitOptions.RemoveEmptyEntries);
-            Key? mainKey = null;
-            foreach (string raw in parts)
-            {
-                string t = raw.Trim();
-                if (t.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) || t.Equals("Control", StringComparison.OrdinalIgnoreCase))
-                    mods |= MOD_CONTROL;
-                else if (t.Equals("Alt", StringComparison.OrdinalIgnoreCase))
-                    mods |= MOD_ALT;
-                else if (t.Equals("Shift", StringComparison.OrdinalIgnoreCase))
-                    mods |= MOD_SHIFT;
-                else if (t.Equals("Win", StringComparison.OrdinalIgnoreCase))
-                    mods |= MOD_WIN;
-                else
-                {
-                    if (t.Length == 1 && char.IsDigit(t[0]))
-                        t = "D" + t;
-                    if (Enum.TryParse<Key>(t, true, out var k) && k != Key.None)
-                        mainKey = k;
-                    else
-                        return false;
-                }
-            }
-
-            if (mainKey == null) return false;
-            int vki = KeyInterop.VirtualKeyFromKey(mainKey.Value);
-            if (vki <= 0) return false;
-            vk = (uint)vki;
-            return true;
-        }
-
-        public static string FormatKeyEvent(KeyEventArgs e)
-        {
-            Key k = e.Key == Key.System ? e.SystemKey : e.Key;
-            if (k == Key.LeftCtrl || k == Key.RightCtrl ||
-                k == Key.LeftAlt || k == Key.RightAlt ||
-                k == Key.LeftShift || k == Key.RightShift ||
-                k == Key.LWin || k == Key.RWin || k == Key.None)
-                return null;
-
-            var list = new List<string>();
-            var m = Keyboard.Modifiers;
-            if ((m & ModifierKeys.Control) != 0) list.Add("Ctrl");
-            if ((m & ModifierKeys.Alt) != 0) list.Add("Alt");
-            if ((m & ModifierKeys.Shift) != 0) list.Add("Shift");
-            if ((m & ModifierKeys.Windows) != 0) list.Add("Win");
-
-            string keyName = k.ToString();
-            if (keyName.Length == 2 && keyName[0] == 'D' && char.IsDigit(keyName[1]))
-                keyName = keyName.Substring(1);
-            list.Add(keyName);
-            return string.Join("+", list);
+            if (!TryParseWpfShortcut(shortcut, out var wpfMods, out var key)) return false;
+            if ((wpfMods & ModifierKeys.Alt) != 0) mods |= 0x0001;
+            if ((wpfMods & ModifierKeys.Control) != 0) mods |= 0x0002;
+            if ((wpfMods & ModifierKeys.Shift) != 0) mods |= 0x0004;
+            if ((wpfMods & ModifierKeys.Windows) != 0) mods |= 0x0008;
+            vk = (uint)KeyInterop.VirtualKeyFromKey(key);
+            return vk > 0;
         }
 
         public bool Register(string shortcut, Action callback, string label)
@@ -2769,21 +2817,25 @@ namespace LunaShell
 
         private bool RegisterInternal(string shortcut, Action callback, string label, bool logResult)
         {
-            if (_hwnd == IntPtr.Zero || string.IsNullOrWhiteSpace(shortcut)) return false;
-            if (!TryParseShortcut(shortcut, out uint mods, out uint vk))
+            if (string.IsNullOrWhiteSpace(shortcut)) return false;
+            if (!TryParseWpfShortcut(shortcut, out var mods, out var key))
             {
                 if (logResult) AppLog.Write($"[警告] 无效快捷键格式: {shortcut} ({label})");
                 return false;
             }
-            int id = _nextId++;
-            if (RegisterHotKey(_hwnd, id, mods | MOD_NOREPEAT, vk))
+            string name = $"LunaShell_{_regId++}_{label}";
+            try
             {
-                _handlers[id] = callback;
+                HotkeyManager.Current.AddOrReplace(name, key, mods, (_, e) => { e.Handled = true; callback?.Invoke(); });
+                _activeNames.Add(name);
                 if (logResult) AppLog.Write($"已注册热键 {shortcut} -> {label}");
                 return true;
             }
-            if (logResult) AppLog.Write($"[警告] 热键 {shortcut} 注册失败（可能被占用）-> {label}");
-            return false;
+            catch (Exception ex)
+            {
+                if (logResult) AppLog.Write($"[警告] 热键 {shortcut} 注册失败（{ex.Message}）-> {label}");
+                return false;
+            }
         }
 
         public void UnregisterAll()
@@ -2794,10 +2846,11 @@ namespace LunaShell
 
         private void UnregisterHandlesOnly()
         {
-            if (_hwnd == IntPtr.Zero) return;
-            foreach (var id in _handlers.Keys)
-                UnregisterHotKey(_hwnd, id);
-            _handlers.Clear();
+            foreach (var name in _activeNames)
+            {
+                try { HotkeyManager.Current.Remove(name); } catch { }
+            }
+            _activeNames.Clear();
         }
 
         public async Task SuspendAllDuringAsync(Func<Task> work)
@@ -2816,21 +2869,194 @@ namespace LunaShell
             }
         }
 
-        private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-        {
-            if (msg == WM_HOTKEY && _handlers.TryGetValue(wParam.ToInt32(), out var cb))
-            {
-                handled = true;
-                cb?.Invoke();
-            }
-            return IntPtr.Zero;
-        }
-
         public void Dispose()
         {
             try { UnregisterAll(); } catch { }
-            try { _source?.RemoveHook(WndProc); } catch { }
         }
+    }
+
+    public sealed class HotkeyRecorder : IDisposable
+    {
+        private const int WH_KEYBOARD_LL = 13;
+        private const int WM_KEYDOWN = 0x0100;
+        private const int WM_KEYUP = 0x0101;
+        private const int WM_SYSKEYDOWN = 0x0104;
+        private const int WM_SYSKEYUP = 0x0105;
+
+        private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr SetWindowsHookExW(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool UnhookWindowsHookEx(IntPtr hhk);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr GetModuleHandleW(string lpModuleName);
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
+
+        private IntPtr _hook;
+        private LowLevelKeyboardProc _proc;
+        private System.Windows.Controls.TextBox _target;
+        private string _originalText = "";
+        private bool _committed;
+        private Action<System.Windows.Controls.TextBox, string> _onCommit;
+        private Action<System.Windows.Controls.TextBox> _onClear;
+
+        private bool _lCtrl, _rCtrl, _lAlt, _rAlt, _lShift, _rShift, _lWin, _rWin;
+
+        public void Start(
+            System.Windows.Controls.TextBox tb,
+            Action<System.Windows.Controls.TextBox, string> onCommit,
+            Action<System.Windows.Controls.TextBox> onClear)
+        {
+            Stop();
+            if (tb == null) return;
+            _target = tb;
+            _originalText = tb.Text ?? "";
+            _committed = false;
+            _onCommit = onCommit;
+            _onClear = onClear;
+
+            _lCtrl = (GetAsyncKeyState(0xA2) & 0x8000) != 0;
+            _rCtrl = (GetAsyncKeyState(0xA3) & 0x8000) != 0;
+            _lAlt = (GetAsyncKeyState(0xA4) & 0x8000) != 0;
+            _rAlt = (GetAsyncKeyState(0xA5) & 0x8000) != 0;
+            _lShift = (GetAsyncKeyState(0xA0) & 0x8000) != 0;
+            _rShift = (GetAsyncKeyState(0xA1) & 0x8000) != 0;
+            _lWin = (GetAsyncKeyState(0x5B) & 0x8000) != 0;
+            _rWin = (GetAsyncKeyState(0x5C) & 0x8000) != 0;
+
+            InputMethod.SetIsInputMethodEnabled(tb, false);
+            _proc = HookProc;
+            _hook = SetWindowsHookExW(WH_KEYBOARD_LL, _proc, GetModuleHandleW(null), 0);
+        }
+
+        public void Stop()
+        {
+            if (_hook != IntPtr.Zero)
+            {
+                try { UnhookWindowsHookEx(_hook); } catch { }
+                _hook = IntPtr.Zero;
+            }
+            if (_target != null && !_committed)
+            {
+                try { _target.Text = _originalText; } catch { }
+            }
+            _target = null;
+            _lCtrl = _rCtrl = _lAlt = _rAlt = _lShift = _rShift = _lWin = _rWin = false;
+        }
+
+        private string FormatModifiers()
+        {
+            var list = new List<string>(4);
+            if (_lCtrl || _rCtrl) list.Add("Ctrl");
+            if (_lAlt || _rAlt) list.Add("Alt");
+            if (_lShift || _rShift) list.Add("Shift");
+            if (_lWin || _rWin) list.Add("Win");
+            return string.Join("+", list);
+        }
+
+        private bool IsAnyModDown => _lCtrl || _rCtrl || _lAlt || _rAlt || _lShift || _rShift || _lWin || _rWin;
+
+        private IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
+        {
+            if (nCode < 0 || _target == null)
+                return CallNextHookEx(_hook, nCode, wParam, lParam);
+
+            int msg = wParam.ToInt32();
+            bool isDown = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
+            bool isUp = msg == WM_KEYUP || msg == WM_SYSKEYUP;
+            if (!isDown && !isUp)
+                return CallNextHookEx(_hook, nCode, wParam, lParam);
+
+            uint vk = (uint)Marshal.ReadInt32(lParam);
+            bool wasAnyMod = IsAnyModDown;
+
+            bool isMod = true;
+            switch (vk)
+            {
+                case 0xA2: _lCtrl = isDown; break;
+                case 0xA3: _rCtrl = isDown; break;
+                case 0x11: _lCtrl = isDown; if (!isDown) _rCtrl = false; break;
+                case 0xA4: _lAlt = isDown; break;
+                case 0xA5: _rAlt = isDown; break;
+                case 0x12: _lAlt = isDown; if (!isDown) _rAlt = false; break;
+                case 0xA0: _lShift = isDown; break;
+                case 0xA1: _rShift = isDown; break;
+                case 0x10: _lShift = isDown; if (!isDown) _rShift = false; break;
+                case 0x5B: _lWin = isDown; break;
+                case 0x5C: _rWin = isDown; break;
+                default: isMod = false; break;
+            }
+
+            if (isMod)
+            {
+                if (isDown && !wasAnyMod) _committed = false;
+                if (!_committed)
+                {
+                    string m = FormatModifiers();
+                    _target.Text = string.IsNullOrEmpty(m) ? _originalText : $"{m} + ...";
+                }
+                return (IntPtr)1;
+            }
+
+            if (isUp) return (IntPtr)1;
+
+            bool hasMod = IsAnyModDown;
+            if (vk == 0x09 && (_lAlt || _rAlt))
+            {
+                Stop();
+                return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
+            }
+
+            if (!hasMod && vk == 0x1B)
+            {
+                _committed = true;
+                _target.Text = _originalText;
+                _target.Dispatcher.BeginInvoke(() => Keyboard.ClearFocus());
+                return (IntPtr)1;
+            }
+
+            if (!hasMod && (vk == 0x08 || vk == 0x2E))
+            {
+                _committed = true;
+                var tb = _target;
+                tb.Dispatcher.BeginInvoke(() =>
+                {
+                    _onClear?.Invoke(tb);
+                    _originalText = tb.Text ?? "";
+                });
+                return (IntPtr)1;
+            }
+
+            Key k = KeyInterop.KeyFromVirtualKey((int)vk);
+            if (k == Key.None) return (IntPtr)1;
+
+            string keyName = k.ToString();
+            if (keyName.Length == 2 && keyName[0] == 'D' && char.IsDigit(keyName[1]))
+                keyName = keyName.Substring(1);
+
+            string modStr = FormatModifiers();
+            string formatted = string.IsNullOrEmpty(modStr) ? keyName : $"{modStr}+{keyName}";
+
+            if (GlobalHotkeyHelper.TryParseShortcut(formatted, out _, out _))
+            {
+                _committed = true;
+                _originalText = formatted;
+                _target.Text = formatted;
+                var tb = _target;
+                tb.Dispatcher.BeginInvoke(() => _onCommit?.Invoke(tb, formatted));
+            }
+            return (IntPtr)1;
+        }
+
+        public void Dispose() => Stop();
     }
 }
 ```
@@ -3036,13 +3262,18 @@ namespace LunaShell
             try
             {
                 LunaHostNative.EnsureResolver(_hookDir);
-                _onConn = pid => { lock (_pids) _pids.Add(pid); Log($"进程 {pid} 已连接"); OnConnected?.Invoke(pid); };
-                _onDisc = pid => { lock (_pids) _pids.Remove(pid); lock (_pidArch) _pidArch.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); };
-                _onCreate = (hc, hn, tp, _) => OnThreadCreated?.Invoke(MakeArgs(hc, hn, tp));
-                _onDestroy = (hc, hn, tp) => OnThreadRemoved?.Invoke(MakeArgs(hc, hn, tp));
-                _onOutput = (hc, hn, tp, text) => OnOutput?.Invoke(MakeArgs(hc, hn, tp), LunaHostNative.Uni(text));
-                _onInfo = (_, log) => Log(LunaHostNative.Uni(log));
-                _onHookInsert = (pid, addr, hc) => Log($"[HookInsert] pid={pid} {addr:X} {LunaHostNative.Uni(hc)}");
+                void SafeCb(Action act)
+                {
+                    try { act(); }
+                    catch (Exception ex) { Log($"[Hook回调异常] {ex.Message}"); }
+                }
+                _onConn = pid => SafeCb(() => { lock (_pids) _pids.Add(pid); Log($"进程 {pid} 已连接"); OnConnected?.Invoke(pid); });
+                _onDisc = pid => SafeCb(() => { lock (_pids) _pids.Remove(pid); lock (_pidArch) _pidArch.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); });
+                _onCreate = (hc, hn, tp, _) => SafeCb(() => OnThreadCreated?.Invoke(MakeArgs(hc, hn, tp)));
+                _onDestroy = (hc, hn, tp) => SafeCb(() => OnThreadRemoved?.Invoke(MakeArgs(hc, hn, tp)));
+                _onOutput = (hc, hn, tp, text) => SafeCb(() => OnOutput?.Invoke(MakeArgs(hc, hn, tp), LunaHostNative.Uni(text)));
+                _onInfo = (_, log) => SafeCb(() => Log(LunaHostNative.Uni(log)));
+                _onHookInsert = (pid, addr, hc) => SafeCb(() => Log($"[HookInsert] pid={pid} {addr:X} {LunaHostNative.Uni(hc)}"));
                 _onEmbed = (_, __) => { };
                 _onI18n = _ => IntPtr.Zero;
                 _onEmu = (_, __, ___) => { };
@@ -3082,22 +3313,29 @@ namespace LunaShell
             lock (_pidArch) _pidArch[pid] = is64Bit;
             Task.Run(() =>
             {
-                LunaHostNative.Luna_ConnectProcess(pid);
-                if (!LunaHostNative.Luna_CheckIfNeedInject(pid))
+                try
                 {
-                    Log($"进程 {pid} 已注入过，直接连接");
-                    return;
+                    LunaHostNative.Luna_ConnectProcess(pid);
+                    if (!LunaHostNative.Luna_CheckIfNeedInject(pid))
+                    {
+                        Log($"进程 {pid} 已注入过，直接连接");
+                        return;
+                    }
+                    if (is64Bit)
+                    {
+                        string dll = Path.Combine(_hookDir, "LunaHook64.dll");
+                        var (_, msg) = NativeInjector.InjectDll(pid, dll);
+                        Log($"[x64注入] {msg}");
+                    }
+                    else
+                    {
+                        var (_, msg) = _bridge32.Inject(pid);
+                        Log($"[x86注入] {msg}");
+                    }
                 }
-                if (is64Bit)
+                catch (Exception ex)
                 {
-                    string dll = Path.Combine(_hookDir, "LunaHook64.dll");
-                    var (_, msg) = NativeInjector.InjectDll(pid, dll);
-                    Log($"[x64注入] {msg}");
-                }
-                else
-                {
-                    var (_, msg) = _bridge32.Inject(pid);
-                    Log($"[x86注入] {msg}");
+                    Log($"[附加失败 pid={pid}] {ex.Message}");
                 }
             });
         }
@@ -3697,87 +3935,47 @@ namespace LunaShell
 ```csharp
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Microsoft.Data.Sqlite;
+using Dapper;
 
 namespace LunaShell
 {
     public static class LineDb
     {
-        private static DbLine ReadLine(SqliteDataReader r)
-        {
-            DateTime.TryParse(r.GetString(3), null, DateTimeStyles.RoundtripKind, out var dt);
-            return new DbLine
-            {
-                Id = r.GetInt64(0),
-                GameId = r.GetInt64(1),
-                GameTitle = r.GetString(2),
-                TimeUtc = dt == default ? DateTime.UtcNow : dt,
-                Speaker = r.GetString(4),
-                Text = r.GetString(5),
-                RawText = r.GetString(6),
-                HookCode = r.GetString(7),
-                HookName = r.GetString(8),
-                SpeakerHint = r.FieldCount > 9 ? r.GetString(9) : ""
-            };
-        }
-
         public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
+                using var conn = GameDb.OpenConnection();
+                return conn.ExecuteScalar<long>(@"
 INSERT INTO lines (game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint)
-VALUES ($gid, $gt, $t, $sp, $tx, $raw, $hc, $hn, $sh);
-SELECT last_insert_rowid();";
-                cmd.Parameters.AddWithValue("$gid", gameId);
-                cmd.Parameters.AddWithValue("$gt", gameTitle ?? "");
-                cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.ToString("o"));
-                cmd.Parameters.AddWithValue("$sp", speaker ?? "");
-                cmd.Parameters.AddWithValue("$tx", text ?? "");
-                cmd.Parameters.AddWithValue("$raw", rawText ?? "");
-                cmd.Parameters.AddWithValue("$hc", hookCode ?? "");
-                cmd.Parameters.AddWithValue("$hn", hookName ?? "");
-                cmd.Parameters.AddWithValue("$sh", speakerHint ?? "");
-                return Convert.ToInt64(cmd.ExecuteScalar());
+VALUES (@gid, @gt, @t, @sp, @tx, @raw, @hc, @hn, @sh);
+SELECT last_insert_rowid();",
+                    new
+                    {
+                        gid = gameId, gt = gameTitle ?? "", t = DateTime.UtcNow,
+                        sp = speaker ?? "", tx = text ?? "", raw = rawText ?? "",
+                        hc = hookCode ?? "", hn = hookName ?? "", sh = speakerHint ?? ""
+                    });
             }
         }
 
         public static List<DbLine> QueryLines(long? gameId, string keyword, int limit = 1000)
         {
             GameDb.Init();
-            var list = new List<DbLine>();
             keyword = (keyword ?? "").Trim();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                var sb = new StringBuilder("SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE 1=1");
-                if (gameId.HasValue && gameId.Value > 0)
-                {
-                    sb.Append(" AND game_id = $gid");
-                    cmd.Parameters.AddWithValue("$gid", gameId.Value);
-                }
-                if (!string.IsNullOrEmpty(keyword))
-                {
-                    sb.Append(" AND (text LIKE $kw OR speaker LIKE $kw)");
-                    cmd.Parameters.AddWithValue("$kw", $"%{keyword}%");
-                }
-                sb.Append(" ORDER BY id DESC LIMIT $lim;");
-                cmd.Parameters.AddWithValue("$lim", limit);
-                cmd.CommandText = sb.ToString();
-                using var r = cmd.ExecuteReader();
-                while (r.Read()) list.Add(ReadLine(r));
+                using var conn = GameDb.OpenConnection();
+                var sb = new StringBuilder("SELECT * FROM lines WHERE 1=1");
+                if (gameId.HasValue && gameId.Value > 0) sb.Append(" AND game_id = @gid");
+                if (!string.IsNullOrEmpty(keyword)) sb.Append(" AND (text LIKE @kw OR speaker LIKE @kw)");
+                sb.Append(" ORDER BY id DESC LIMIT @lim;");
+                return conn.Query<DbLine>(sb.ToString(), new { gid = gameId ?? 0, kw = $"%{keyword}%", lim = limit }).AsList();
             }
-            return list;
         }
 
         public static void UpdateLine(long id, string speaker, string text)
@@ -3786,14 +3984,8 @@ SELECT last_insert_rowid();";
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "UPDATE lines SET speaker = $sp, text = $tx WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$sp", speaker ?? "");
-                cmd.Parameters.AddWithValue("$tx", text ?? "");
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = GameDb.OpenConnection();
+                conn.Execute("UPDATE lines SET speaker = @sp, text = @tx WHERE id = @id;", new { sp = speaker ?? "", tx = text ?? "", id });
             }
         }
 
@@ -3803,30 +3995,19 @@ SELECT last_insert_rowid();";
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "DELETE FROM lines WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = GameDb.OpenConnection();
+                conn.Execute("DELETE FROM lines WHERE id = @id;", new { id });
             }
         }
 
         public static List<DbLine> QueryLinesForGameAsc(long gameId)
         {
             GameDb.Init();
-            var list = new List<DbLine>();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE game_id = $gid ORDER BY id ASC;";
-                cmd.Parameters.AddWithValue("$gid", gameId);
-                using var r = cmd.ExecuteReader();
-                while (r.Read()) list.Add(ReadLine(r));
+                using var conn = GameDb.OpenConnection();
+                return conn.Query<DbLine>("SELECT * FROM lines WHERE game_id = @gid ORDER BY id ASC;", new { gid = gameId }).AsList();
             }
-            return list;
         }
 
         public static void ClearLines(long? gameId)
@@ -3834,19 +4015,11 @@ SELECT last_insert_rowid();";
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
+                using var conn = GameDb.OpenConnection();
                 if (gameId.HasValue && gameId.Value > 0)
-                {
-                    cmd.CommandText = "DELETE FROM lines WHERE game_id = $gid;";
-                    cmd.Parameters.AddWithValue("$gid", gameId.Value);
-                }
+                    conn.Execute("DELETE FROM lines WHERE game_id = @gid;", new { gid = gameId.Value });
                 else
-                {
-                    cmd.CommandText = "DELETE FROM lines;";
-                }
-                cmd.ExecuteNonQuery();
+                    conn.Execute("DELETE FROM lines;");
             }
         }
 
@@ -4067,15 +4240,18 @@ namespace LunaHookCore
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>LunaShell</AssemblyName>
-    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
     <PackageReference Include="Jint" Version="4.19.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
+    <PackageReference Include="NHotkey.Wpf" Version="4.0.0" />
+    <PackageReference Include="WindowsShortcutFactory" Version="1.2.0" />
   </ItemGroup>
   <Target Name="CopyLunaAssets" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\..\out\LunaHook')">
     <ItemGroup>
@@ -4669,12 +4845,7 @@ namespace LunaShell
     padding: 1px 6px; font-size: 10px; border-radius: 4px;
     background: rgba(53,116,240,0.85); color: #fff; pointer-events: none;
   }
-  #bubble {
-    display: none; position: absolute; right: 6px; bottom: 6px;
-    padding: 2px 9px; font-size: 12px; border-radius: 99px;
-    background: #3574F0; color: #fff; cursor: pointer; user-select: none;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-  }
+
   #toast {
     display: none; position: absolute; left: 36px; bottom: 4px;
     padding: 2px 8px; font-size: 11px; border-radius: 4px;
@@ -4703,7 +4874,6 @@ namespace LunaShell
     <div id='text-wrap'>
       <div id='text'>LunaShell 已就绪 · 点 ▤ 启动或附加游戏</div>
       <div id='hist-badge'></div>
-      <div id='bubble'>查</div>
       <div id='toast'></div>
     </div>
   </div>
@@ -4713,7 +4883,6 @@ namespace LunaShell
   const speakerEl = document.getElementById('speaker');
   const textEl = document.getElementById('text');
   const rootEl = document.getElementById('root');
-  const bubble = document.getElementById('bubble');
   const badge = document.getElementById('hist-badge');
   const toast = document.getElementById('toast');
   let toastTimer = null;
@@ -4742,10 +4911,20 @@ namespace LunaShell
   document.getElementById('close').onclick = () => send({ action: 'exit' });
 
   const currentSel = () => (window.getSelection()?.toString() || '').trim();
-  document.addEventListener('mouseup', () => { bubble.style.display = currentSel() ? 'block' : 'none'; });
-  bubble.addEventListener('click', e => { e.stopPropagation(); const sel = currentSel(); if (!sel) return; bubble.style.display = 'none'; send({ action: 'lookup', word: sel }); });
+  let lastCopyLookupAt = 0;
+  function lookupSelectionOnCopy() {
+    const sel = currentSel();
+    if (!sel) return;
+    const now = Date.now();
+    if (now - lastCopyLookupAt < 180) return;
+    lastCopyLookupAt = now;
+    send({ action: 'lookup', word: sel });
+  }
+  document.addEventListener('copy', () => setTimeout(lookupSelectionOnCopy, 0));
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.key.toLowerCase() === 'c') { const sel = currentSel(); if (sel) send({ action: 'lookup', word: sel }); }
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'c') {
+      if (currentSel()) setTimeout(lookupSelectionOnCopy, 30);
+    }
     if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); send({ action: 'open_palette' }); }
     if (e.key === 'PageUp' || (e.key === 'ArrowUp' && !currentSel())) { e.preventDefault(); send({ action: 'wheel', delta: 1 }); }
     if (e.key === 'PageDown' || (e.key === 'ArrowDown' && !currentSel())) { e.preventDefault(); send({ action: 'wheel', delta: -1 }); }
@@ -4768,7 +4947,6 @@ namespace LunaShell
   window.chrome.webview.addEventListener('message', e => {
     if (!e.data) return;
     if (e.data.type === 'text') {
-      bubble.style.display = 'none';
       const isHist = !!e.data.badge;
       if (isHist) { badge.textContent = e.data.badge; badge.style.display = 'block'; }
       else { badge.style.display = 'none'; }
@@ -4871,10 +5049,15 @@ namespace LunaShell
                 };
                 FileSystemEventHandler onChanged = (_, __) =>
                 {
-                    _animReloadTimer?.Dispose();
-                    _animReloadTimer = new System.Threading.Timer(_ =>
-                        Dispatcher.BeginInvoke(async () => await LoadAnimScriptAsync(true)),
-                        null, 180, System.Threading.Timeout.Infinite);
+                    if (_exiting) return;
+                    var old = System.Threading.Interlocked.Exchange(
+                        ref _animReloadTimer,
+                        new System.Threading.Timer(_ =>
+                        {
+                            if (!_exiting)
+                                Dispatcher.BeginInvoke(async () => await LoadAnimScriptAsync(true));
+                        }, null, 180, System.Threading.Timeout.Infinite));
+                    try { old?.Dispose(); } catch { }
                 };
                 _animWatcher.Changed += onChanged;
                 _animWatcher.Created += onChanged;
@@ -4913,8 +5096,16 @@ namespace LunaShell
 
         private void PostJson(object obj)
         {
-            if (OverlayView.CoreWebView2 != null)
-                OverlayView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(obj));
+            if (_exiting) return;
+            try
+            {
+                if (OverlayView.CoreWebView2 != null)
+                    OverlayView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(obj));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[Overlay PostJson异常] {ex.Message}");
+            }
         }
 
         private void ShowToast(string msg) => PostJson(new { type = "toast", msg });
@@ -5006,6 +5197,7 @@ namespace LunaShell
             new PaletteCommand { Icon = "🔌", Title = "Hook 工作台（附加游戏 / 线程）", Subtitle = "管理进程注入与 HookCode", Keywords = "hook attach game", Run = () => _wbWin.SwitchPage("hook") },
             new PaletteCommand { Icon = "📜", Title = "台词数据库 (SQLite Backlog)", Subtitle = "搜索 / 导出 / 回看历史句", Keywords = "history backlog log db sqlite", Run = () => _wbWin.SwitchPage("history") },
             new PaletteCommand { Icon = "⛶", Title = "用 Magpie 缩放 / 切换全屏游戏", Subtitle = "启动 Magpie 并对游戏窗口触发缩放", Shortcut = SharedWebViewEnv.GetHotkey("toggle_magpie"), Keywords = "magpie scale fullscreen", Run = ToggleMagpieScaling },
+            new PaletteCommand { Icon = "🌐", Title = "打开多标签内置浏览器 (VNDB / Bangumi)", Subtitle = "新窗口浏览 VNDB / Bangumi（记住密码 + 高清原图）", Keywords = "browser web vndb bangumi tab", Run = () => WebBrowserWindow.OpenUrl("https://vndb.org/") },
             new PaletteCommand { Icon = "📖", Title = "打开零AI分屏查词浏览器", Subtitle = "Yomitan + Google纯网页", Shortcut = SharedWebViewEnv.GetHotkey("toggle_dict"), Keywords = "dict browser search yomitan", Run = () => _ = DoLookupAsync("") },
             new PaletteCommand { Icon = "⚙", Title = "打开设置中心（外观/动画/LE/快捷键）", Subtitle = "自定义全局快捷键与转区启动器", Keywords = "settings config font hotkey le", Run = () => _wbWin.SwitchPage("settings") },
             new PaletteCommand { Icon = "◫", Title = "显示 / 隐藏悬浮原文窗", Subtitle = "切换游戏内悬浮显示", Shortcut = SharedWebViewEnv.GetHotkey("toggle_overlay"), Keywords = "overlay toggle hide show", Run = ToggleOverlay },
@@ -5200,7 +5392,7 @@ namespace LunaShell
 
             if (MagpieInterop.WM_MAGPIE_SCALINGCHANGED != 0 && (uint)msg == MagpieInterop.WM_MAGPIE_SCALINGCHANGED)
             {
-                int state = wParam.ToInt32();
+                long state = wParam.ToInt64();
                 if (state == 1 || state == 2 || state == 3)
                 {
                     _magpieScalingActive = true;
@@ -5283,7 +5475,9 @@ namespace LunaShell
                 _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
             else
                 _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling();
-            if (!string.IsNullOrEmpty(word))
+            bool isUrl = word.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                         word.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(word) && !isUrl)
             {
                 try { Clipboard.SetText(word); } catch { }
                 if (SharedWebViewEnv.Config.AutoMinimizeOnLookup && !_wasMagpieScalingBeforeLookup)
@@ -5409,6 +5603,7 @@ namespace LunaShell
         public OverlayWindow()
         {
             InitializeComponent();
+            OverlayView.DefaultBackgroundColor = Color.Transparent;
             Topmost = SharedWebViewEnv.Config.Topmost;
             RestorePositionSafe();
             Loaded += async (_, __) => await InitAsync();
@@ -5416,23 +5611,42 @@ namespace LunaShell
 
         private async Task InitAsync()
         {
-            AppLog.Write("LunaShell Workbench v2 启动中...");
-            GameDb.Init();
-            TextScriptEngine.StartWatcher();
-
-            OverlayView.DefaultBackgroundColor = Color.Transparent;
-            var env = await SharedWebViewEnv.GetAsync();
-            await OverlayView.EnsureCoreWebView2Async(env);
-            await SharedWebViewEnv.EnsureYomitanAsync(OverlayView.CoreWebView2.Profile);
-            OverlayView.CoreWebView2.WebMessageReceived += OnWebMessage;
-
-            WatchAnimScript();
-            OverlayView.CoreWebView2.NavigationCompleted += async (_, __) =>
+            try
             {
-                await LoadAnimScriptAsync(false);
-                ApplyStyleToOverlay();
-            };
-            OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
+                AppLog.Write("LunaShell Workbench v2 启动中...");
+                GameDb.Init();
+                TextScriptEngine.StartWatcher();
+
+                OverlayView.DefaultBackgroundColor = Color.Transparent;
+                var env = await SharedWebViewEnv.GetAsync();
+                await OverlayView.EnsureCoreWebView2Async(env);
+                try
+                {
+                    OverlayView.CoreWebView2.Profile.PreferredColorScheme = Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark;
+                    await SharedWebViewEnv.EnsureYomitanAsync(OverlayView.CoreWebView2.Profile);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Write($"[警告] 启动预加载 Yomitan 失败（不影响悬浮窗）: {ex.Message}");
+                }
+                OverlayView.CoreWebView2.ProcessFailed += (_, e) =>
+                {
+                    AppLog.Write($"[WebView2进程异常] {e.ProcessFailedKind}");
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        if (!_exiting && OverlayView.CoreWebView2 != null)
+                            OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
+                    });
+                };
+                OverlayView.CoreWebView2.WebMessageReceived += OnWebMessage;
+
+                WatchAnimScript();
+                OverlayView.CoreWebView2.NavigationCompleted += async (_, __) =>
+                {
+                    await LoadAnimScriptAsync(false);
+                    ApplyStyleToOverlay();
+                };
+                OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
 
             _history = new HistoryStore();
             _history.LoadFromDb();
@@ -5468,12 +5682,19 @@ namespace LunaShell
             _magpieWatchTimer.Start();
 
             _hook.InitHost64();
-            if (SharedWebViewEnv.Config.ShowWorkbenchOnStart)
-            {
-                _wbWin.Show();
-                _wbWin.Activate();
+                if (SharedWebViewEnv.Config.ShowWorkbenchOnStart)
+                {
+                    _wbWin.Show();
+                    _wbWin.Activate();
+                }
+                AppLog.Write("LunaShell v2 就绪。");
             }
-            AppLog.Write("LunaShell v2 就绪。");
+            catch (Exception ex)
+            {
+                AppLog.Write($"[启动初始化失败] {ex}");
+                MessageBox.Show($"LunaShell 启动初始化失败：\n{ex.Message}\n\n详情已写入 logs/lunashell.log", "LunaShell 启动错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                ExitApp();
+            }
         }
 
         private WorkbenchWindow CreateWorkbenchWindow() => new WorkbenchWindow(
@@ -5704,6 +5925,7 @@ namespace LunaShell
                     _cachedSession = s;
                     return s;
                 }
+                s.Dispose();
             }
             return null;
         }
@@ -5889,8 +6111,12 @@ namespace LunaShell
 
         private void OnCaptureData(object sender, WaveInEventArgs e)
         {
-            if (e.BytesRecorded <= 0 || _cap == null) return;
-            var wf = _cap.WaveFormat;
+            var cap = _cap;
+            if (e.BytesRecorded <= 0 || cap == null) return;
+            WaveFormat wf;
+            try { wf = cap.WaveFormat; }
+            catch { return; }
+            if (wf == null) return;
             int ch = wf.Channels, bps = wf.BitsPerSample / 8, frameBytes = ch * bps;
             if (frameBytes <= 0) return;
             bool isFloat = CableDspEngine.IsIeeeFloat(wf);
@@ -5898,6 +6124,7 @@ namespace LunaShell
 
             lock (_lock)
             {
+                if (_cap == null) return;
                 for (int f = 0; f < frames; f++)
                 {
                     int off0 = f * frameBytes;
@@ -5988,16 +6215,24 @@ namespace LunaShell
 
         public void Stop()
         {
+            WasapiCapture cap;
+            WasapiOut outDev;
+            MMDevice capDev, renDev;
             lock (_lock)
             {
-                try { _cap?.StopRecording(); } catch { }
-                try { _cap?.Dispose(); } catch { }
-                try { _out?.Stop(); } catch { }
-                try { _out?.Dispose(); } catch { }
-                try { _capDev?.Dispose(); } catch { }
-                try { _renDev?.Dispose(); } catch { }
-                _cap = null; _out = null; _capDev = null; _renDev = null; _outBuf = null; _lookahead.Clear();
+                cap = _cap; _cap = null;
+                outDev = _out; _out = null;
+                capDev = _capDev; _capDev = null;
+                renDev = _renDev; _renDev = null;
+                _outBuf = null;
+                _lookahead.Clear();
             }
+            try { cap?.StopRecording(); } catch { }
+            try { cap?.Dispose(); } catch { }
+            try { outDev?.Stop(); } catch { }
+            try { outDev?.Dispose(); } catch { }
+            try { capDev?.Dispose(); } catch { }
+            try { renDev?.Dispose(); } catch { }
         }
 
         public void Dispose() => Stop();
@@ -6021,9 +6256,25 @@ namespace LunaShell
     {
         private static Task<CoreWebView2Environment> _envTask;
         private static AppConfig _cfg;
+        private static CoreWebView2Profile _lastProfile;
 
         public static string ConfigPath => Path.Combine(AppContext.BaseDirectory, "config.json");
-        public static string UserDataFolder => Path.Combine(AppContext.BaseDirectory, "webview_data");
+
+        public static string UserDataFolder
+        {
+            get
+            {
+                string envDir = Environment.GetEnvironmentVariable("LUNASHELL_WEBVIEW_DATA");
+                if (!string.IsNullOrWhiteSpace(envDir))
+                    return Path.GetFullPath(Environment.ExpandEnvironmentVariables(envDir.Trim()), AppContext.BaseDirectory);
+
+                string cfgDir = Config.WebViewDataDir;
+                if (!string.IsNullOrWhiteSpace(cfgDir))
+                    return Path.GetFullPath(Environment.ExpandEnvironmentVariables(cfgDir.Trim()), AppContext.BaseDirectory);
+
+                return Path.Combine(AppContext.BaseDirectory, "webview_data");
+            }
+        }
 
         public static Dictionary<string, string> DefaultHotkeys() => AppConfig.CreateDefaultHotkeys();
 
@@ -6047,12 +6298,12 @@ namespace LunaShell
                     if (!_cfg.Hotkeys.ContainsKey(kv.Key))
                         _cfg.Hotkeys[kv.Key] = kv.Value;
                 }
-                if (_cfg.ConfigVersion < 2)
+                if (_cfg.ConfigVersion < 3)
                 {
                     _cfg.VoiceRepairEnabled = true;
-                    if (_cfg.ScreenshotSendKey == "Alt+Shift+S")
-                        _cfg.ScreenshotSendKey = "Win+Shift+S";
-                    _cfg.ConfigVersion = 2;
+                    if (string.IsNullOrWhiteSpace(_cfg.ScreenshotSendKey) || _cfg.ScreenshotSendKey == "Win+Shift+S")
+                        _cfg.ScreenshotSendKey = "Alt+Shift+S";
+                    _cfg.ConfigVersion = 3;
                     SaveConfig();
                 }
                 return _cfg;
@@ -6098,8 +6349,18 @@ namespace LunaShell
             return await CoreWebView2Environment.CreateAsync(null, UserDataFolder, options);
         }
 
+        public static async Task ClearDiskCacheAsync()
+        {
+            if (_lastProfile == null) return;
+            await _lastProfile.ClearBrowsingDataAsync(
+                CoreWebView2BrowsingDataKinds.DiskCache |
+                CoreWebView2BrowsingDataKinds.BrowsingHistory |
+                CoreWebView2BrowsingDataKinds.DownloadHistory);
+        }
+
         public static async Task<string> EnsureYomitanAsync(CoreWebView2Profile profile)
         {
+            _lastProfile = profile;
             var exts = await profile.GetBrowserExtensionsAsync();
             var existing = exts.FirstOrDefault(e =>
                 (!string.IsNullOrEmpty(Config.YomitanId) && e.Id == Config.YomitanId) ||
@@ -6612,20 +6873,16 @@ namespace LunaShell
 ## LunaShell/TrayIconHelper.cs
 ```csharp
 using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
-using Forms = System.Windows.Forms;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using H.NotifyIcon;
 
 namespace LunaShell
 {
     public class TrayIconHelper : IDisposable
     {
-        [DllImport("user32.dll")]
-        private static extern bool DestroyIcon(IntPtr hIcon);
-
-        private readonly Forms.NotifyIcon _notify;
-        private readonly IntPtr _hIcon;
+        private readonly TaskbarIcon _tray;
         private bool _disposed;
 
         public TrayIconHelper(
@@ -6638,77 +6895,75 @@ namespace LunaShell
             Action onScreenshot,
             Action onExit)
         {
-            _hIcon = CreateAppIconHandle();
-            var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("打开 LunaShell 工作台", null, (_, __) => onOpenWorkbench?.Invoke());
-            var itemToggleOverlay = menu.Items.Add("显示 / 隐藏悬浮窗", null, (_, __) => onToggleOverlay?.Invoke());
-            var itemPalette = menu.Items.Add("Search Everywhere", null, (_, __) => onOpenPalette?.Invoke());
-            var itemDict = menu.Items.Add("打开查词浏览器", null, (_, __) => onOpenDict?.Invoke());
-            var itemShot = menu.Items.Add("截图", null, (_, __) => onScreenshot?.Invoke());
-            menu.Opening += (_, __) =>
+            var menu = new ContextMenu
+            {
+                Background = new SolidColorBrush(Color.FromRgb(43, 45, 48)),
+                Foreground = new SolidColorBrush(Color.FromRgb(223, 225, 229)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(57, 59, 64)),
+                BorderThickness = new Thickness(1)
+            };
+
+            static MenuItem Item(string title, Action cb)
+            {
+                var mi = new MenuItem
+                {
+                    Header = title,
+                    Foreground = new SolidColorBrush(Color.FromRgb(223, 225, 229))
+                };
+                mi.Click += (_, __) => cb?.Invoke();
+                return mi;
+            }
+
+            menu.Items.Add(Item("打开 LunaShell 工作台", onOpenWorkbench));
+            var itemToggleOverlay = Item("显示 / 隐藏悬浮窗", onToggleOverlay);
+            var itemPalette = Item("Search Everywhere", onOpenPalette);
+            var itemDict = Item("打开查词浏览器", onOpenDict);
+            var itemShot = Item("截图", onScreenshot);
+            menu.Items.Add(itemToggleOverlay);
+            menu.Items.Add(itemPalette);
+            menu.Items.Add(itemDict);
+            menu.Items.Add(itemShot);
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Item("设置...", onOpenSettings));
+            menu.Items.Add(Item("重置悬浮窗位置", onResetPos));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Item("退出 LunaShell", onExit));
+
+            menu.Opened += (_, __) =>
             {
                 static string Fmt(string title, string action)
                 {
                     string hk = SharedWebViewEnv.GetHotkey(action);
                     return string.IsNullOrWhiteSpace(hk) ? title : $"{title} ({hk})";
                 }
-                itemToggleOverlay.Text = Fmt("显示 / 隐藏悬浮窗", "toggle_overlay");
-                itemPalette.Text = Fmt("Search Everywhere", "open_palette");
-                itemDict.Text = Fmt("打开查词浏览器", "toggle_dict");
-                itemShot.Text = Fmt("截图", "screenshot");
+                itemToggleOverlay.Header = Fmt("显示 / 隐藏悬浮窗", "toggle_overlay");
+                itemPalette.Header = Fmt("Search Everywhere", "open_palette");
+                itemDict.Header = Fmt("打开查词浏览器", "toggle_dict");
+                itemShot.Header = Fmt("截图", "screenshot");
             };
-            menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("设置...", null, (_, __) => onOpenSettings?.Invoke());
-            menu.Items.Add("重置悬浮窗位置", null, (_, __) => onResetPos?.Invoke());
-            menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("退出 LunaShell", null, (_, __) => onExit?.Invoke());
 
-            _notify = new Forms.NotifyIcon
+            _tray = new TaskbarIcon
             {
-                Icon = Icon.FromHandle(_hIcon),
-                Text = "LunaShell Workbench",
-                ContextMenuStrip = menu,
-                Visible = true
+                ToolTipText = "LunaShell Workbench",
+                ContextMenu = menu,
+                IconSource = new GeneratedIconSource
+                {
+                    Text = "L",
+                    Foreground = Brushes.White,
+                    FontSize = 20,
+                    FontWeight = FontWeights.Bold,
+                    Background = new LinearGradientBrush(Color.FromRgb(53, 116, 240), Color.FromRgb(122, 86, 245), 45)
+                }
             };
-            _notify.MouseClick += (_, e) =>
-            {
-                if (e.Button == Forms.MouseButtons.Left)
-                    onOpenWorkbench?.Invoke();
-            };
-        }
-
-        private static IntPtr CreateAppIconHandle()
-        {
-            using var bmp = new Bitmap(32, 32);
-            using var g = Graphics.FromImage(bmp);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Color.Transparent);
-            using var path = new GraphicsPath();
-            path.AddArc(1, 1, 12, 12, 180, 90);
-            path.AddArc(19, 1, 12, 12, 270, 90);
-            path.AddArc(19, 19, 12, 12, 0, 90);
-            path.AddArc(1, 19, 12, 12, 90, 90);
-            path.CloseFigure();
-            using (var bg = new LinearGradientBrush(new Rectangle(0, 0, 32, 32), Color.FromArgb(53, 116, 240), Color.FromArgb(122, 86, 245), 45f))
-                g.FillPath(bg, path);
-            using (var font = new Font("Segoe UI", 17, FontStyle.Bold, GraphicsUnit.Pixel))
-            using (var fg = new SolidBrush(Color.White))
-            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString("L", font, fg, new RectangleF(0, 0, 32, 32), sf);
-            return bmp.GetHicon();
+            _tray.TrayLeftMouseDown += (_, __) => onOpenWorkbench?.Invoke();
+            _tray.ForceCreate(enablesEfficiencyMode: false);
         }
 
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
-            try
-            {
-                _notify.Visible = false;
-                _notify.Dispose();
-                if (_hIcon != IntPtr.Zero) DestroyIcon(_hIcon);
-            }
-            catch { }
+            try { _tray.Dispose(); } catch { }
         }
     }
 }
@@ -6721,8 +6976,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Text;
-using System.Text.Json;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -6743,12 +6998,21 @@ namespace LunaShell
 
     public static class VndbClient
     {
+        private sealed record VndbResponse([property: JsonPropertyName("results")] List<VndbItem> Results);
+        private sealed record VndbItem(
+            [property: JsonPropertyName("id")] string Id,
+            [property: JsonPropertyName("title")] string Title,
+            [property: JsonPropertyName("alttitle")] string AltTitle,
+            [property: JsonPropertyName("released")] string Released,
+            [property: JsonPropertyName("description")] string Description,
+            [property: JsonPropertyName("image")] VndbImage Image,
+            [property: JsonPropertyName("developers")] List<VndbDev> Developers);
+        private sealed record VndbImage([property: JsonPropertyName("url")] string Url);
+        private sealed record VndbDev([property: JsonPropertyName("name")] string Name);
+
         private static readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
 
-        static VndbClient()
-        {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("LunaShell/2.0");
-        }
+        static VndbClient() => _http.DefaultRequestHeaders.UserAgent.ParseAdd("LunaShell/2.0");
 
         public static string NormalizeVndbId(string input)
         {
@@ -6756,31 +7020,26 @@ namespace LunaShell
             if (string.IsNullOrEmpty(input)) return "";
             var m = Regex.Match(input, @"(?:https?://)?(?:www\.)?vndb\.org/(v\d+)", RegexOptions.IgnoreCase);
             if (m.Success) return m.Groups[1].Value.ToLowerInvariant();
-            if (Regex.IsMatch(input, @"^v\d+$", RegexOptions.IgnoreCase))
-                return input.ToLowerInvariant();
-            return "";
+            return Regex.IsMatch(input, @"^v\d+$", RegexOptions.IgnoreCase) ? input.ToLowerInvariant() : "";
         }
 
         public static string BuildVndbUrl(string inputOrId, string fallbackTitle = "")
         {
             string id = NormalizeVndbId(inputOrId);
-            if (!string.IsNullOrEmpty(id))
-                return $"https://vndb.org/{id}";
+            if (!string.IsNullOrEmpty(id)) return $"https://vndb.org/{id}";
             string raw = (inputOrId ?? "").Trim();
             if (raw.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                 raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 return raw;
-            if (!string.IsNullOrWhiteSpace(fallbackTitle))
-                return $"https://vndb.org/v?sq={Uri.EscapeDataString(fallbackTitle.Trim())}";
-            return "https://vndb.org/";
+            return !string.IsNullOrWhiteSpace(fallbackTitle)
+                ? $"https://vndb.org/v?sq={Uri.EscapeDataString(fallbackTitle.Trim())}"
+                : "https://vndb.org/";
         }
 
         public static async Task<VndbEntry> FetchDirectAsync(string inputOrUrl)
         {
             string id = NormalizeVndbId(inputOrUrl);
-            if (string.IsNullOrEmpty(id)) return null;
-            var list = await SearchAsync(id);
-            return list.FirstOrDefault();
+            return string.IsNullOrEmpty(id) ? null : (await SearchAsync(id)).FirstOrDefault();
         }
 
         public static async Task<List<VndbEntry>> SearchAsync(string query)
@@ -6789,65 +7048,28 @@ namespace LunaShell
             if (string.IsNullOrEmpty(query)) return new List<VndbEntry>();
 
             string vndbId = NormalizeVndbId(query);
-            object filters = !string.IsNullOrEmpty(vndbId)
-                ? new object[] { "id", "=", vndbId }
-                : new object[] { "search", "=", query };
-
             var payload = new
             {
-                filters,
+                filters = !string.IsNullOrEmpty(vndbId) ? new object[] { "id", "=", vndbId } : new object[] { "search", "=", query },
                 fields = "id, title, alttitle, released, image.url, developers{id, name}, description",
                 results = 12
             };
 
-            string json = JsonSerializer.Serialize(payload);
-            using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.vndb.org/kana/vn");
-            req.Content = new StringContent(json, Encoding.UTF8, "application/json");
-            using var resp = await _http.SendAsync(req);
+            using var resp = await _http.PostAsJsonAsync("https://api.vndb.org/kana/vn", payload);
             resp.EnsureSuccessStatusCode();
-            string body = await resp.Content.ReadAsStringAsync();
+            var data = await resp.Content.ReadFromJsonAsync<VndbResponse>();
+            if (data?.Results == null) return new List<VndbEntry>();
 
-            var list = new List<VndbEntry>();
-            using var doc = JsonDocument.Parse(body);
-            if (!doc.RootElement.TryGetProperty("results", out var results)) return list;
-
-            foreach (var item in results.EnumerateArray())
+            return data.Results.Select(x => new VndbEntry
             {
-                string id = item.TryGetProperty("id", out var pId) ? (pId.GetString() ?? "") : "";
-                string title = item.TryGetProperty("title", out var pT) ? (pT.GetString() ?? "") : "";
-                string alt = item.TryGetProperty("alttitle", out var pA) && pA.ValueKind == JsonValueKind.String ? (pA.GetString() ?? "") : "";
-                string rel = item.TryGetProperty("released", out var pR) && pR.ValueKind == JsonValueKind.String ? (pR.GetString() ?? "") : "";
-                string desc = item.TryGetProperty("description", out var pD) && pD.ValueKind == JsonValueKind.String ? (pD.GetString() ?? "") : "";
-                string img = "";
-                if (item.TryGetProperty("image", out var pImg) && pImg.ValueKind == JsonValueKind.Object &&
-                    pImg.TryGetProperty("url", out var pUrl) && pUrl.ValueKind == JsonValueKind.String)
-                {
-                    img = UpgradeCoverUrl(pUrl.GetString() ?? "");
-                }
-                string dev = "";
-                if (item.TryGetProperty("developers", out var pDevs) && pDevs.ValueKind == JsonValueKind.Array)
-                {
-                    var names = new List<string>();
-                    foreach (var d in pDevs.EnumerateArray())
-                    {
-                        if (d.TryGetProperty("name", out var dn) && dn.ValueKind == JsonValueKind.String)
-                            names.Add(dn.GetString());
-                    }
-                    dev = string.Join(", ", names);
-                }
-
-                list.Add(new VndbEntry
-                {
-                    Id = id,
-                    Title = title,
-                    AltTitle = alt,
-                    Released = rel,
-                    Developer = dev,
-                    ImageUrl = img,
-                    Description = Regex.Replace(desc, @"\[/?[a-z]+(=[^\]]+)?\]", "", RegexOptions.IgnoreCase)
-                });
-            }
-            return list;
+                Id = x.Id ?? "",
+                Title = x.Title ?? "",
+                AltTitle = x.AltTitle ?? "",
+                Released = x.Released ?? "",
+                Developer = x.Developers != null ? string.Join(", ", x.Developers.Select(d => d.Name).Where(n => !string.IsNullOrEmpty(n))) : "",
+                ImageUrl = UpgradeCoverUrl(x.Image?.Url),
+                Description = Regex.Replace(x.Description ?? "", @"\[/?[a-z]+(=[^\]]+)?\]", "", RegexOptions.IgnoreCase)
+            }).ToList();
         }
 
         public static string UpgradeCoverUrl(string url)
@@ -7022,7 +7244,7 @@ namespace LunaShell
                         var bmp = new BitmapImage();
                         bmp.BeginInit();
                         bmp.UriSource = new Uri(entry.ImageUrl, UriKind.Absolute);
-                        bmp.DecodePixelWidth = 240;
+                        bmp.DecodePixelWidth = 800;
                         bmp.EndInit();
                         bmp.DownloadFailed += (_, __) => PreviewCover.Visibility = Visibility.Collapsed;
                         PreviewCover.Source = bmp;
@@ -7222,6 +7444,1043 @@ namespace LunaShell
                 ? $"已用样本库「{bankWord}」替换整词 ({remainingSpans.Count}/{spans.Count} 处)"
                 : $"已用纯 C# 鼻音基频延拓补全「ん」({remainingSpans.Count}/{spans.Count} 处)";
             return res;
+        }
+    }
+}
+```
+
+## LunaShell/WebBrowserWindow.xaml
+```xml
+<Window x:Class="LunaShell.WebBrowserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LunaShell 内置浏览器"
+        WindowStyle="None" ResizeMode="CanResize"
+        Width="1040" Height="640" MinWidth="680" MinHeight="420"
+        Background="{StaticResource JbBgBase}"
+        WindowStartupLocation="Manual">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+    <Border x:Name="RootBorder" BorderBrush="{StaticResource JbBorder}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38" />
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 + 多标签页栏 -->
+            <DockPanel Grid.Row="0" Background="{StaticResource JbBgHeader}">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Content="新窗口" Style="{StaticResource JbBtn}" Padding="8,3" Margin="4,5,6,5" FontSize="11.5" Click="NewWindowBtn_Click" ToolTip="打开新浏览器窗口 (Ctrl+N)" />
+                    <Button Content="—" Style="{StaticResource JbWinCtrlBtn}" Click="Min_Click" />
+                    <Button Content="□" Style="{StaticResource JbWinCtrlBtn}" Click="Max_Click" />
+                    <Button Content="✕" Style="{StaticResource JbWinCloseBtn}" Click="CloseWin_Click" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,6,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Border Background="{StaticResource JbAccent}" CornerRadius="5" Width="20" Height="20" Margin="0,0,8,0">
+                        <TextBlock Text="W" Foreground="#FFF" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+                <DockPanel WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button DockPanel.Dock="Right" Content="+" Style="{StaticResource JbIconBtn}" Margin="2,5,6,5" Click="NewTabBtn_Click" ToolTip="新建标签页 (Ctrl+T)" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="TabsStrip">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="TabBd" CornerRadius="6,6,0,0" Padding="10,4,6,4" Margin="2,4,2,0"
+                                            Background="#232529" BorderBrush="{StaticResource JbBorder}" BorderThickness="1,1,1,0"
+                                            MaxWidth="210" MinWidth="95" Cursor="Hand"
+                                            MouseLeftButtonUp="TabItem_MouseLeftButtonUp"
+                                            MouseDown="TabItem_MouseDown">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="✕" Width="18" Height="18" FontSize="10"
+                                                    Margin="6,0,0,0" Padding="0" Style="{StaticResource JbIconBtn}"
+                                                    Tag="{Binding}" Click="CloseTabBtn_Click" ToolTip="关闭标签页 (Ctrl+W)" />
+                                            <TextBlock Text="{Binding Title}" Foreground="{StaticResource JbText}" FontSize="11.5"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter TargetName="TabBd" Property="Background" Value="{StaticResource JbBgBase}" />
+                                            <Setter TargetName="TabBd" Property="BorderBrush" Value="{StaticResource JbAccent}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </DockPanel>
+
+            <!-- 地址栏、引擎切换、去广告/AI 开关与快捷站点 -->
+            <DockPanel Grid.Row="1" Background="#232529" LastChildFill="True">
+                <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource JbBorder}" />
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="8,4,6,4" VerticalAlignment="Center">
+                    <Button Content="←" Style="{StaticResource JbIconBtn}" Click="NavBack_Click" ToolTip="后退 (Alt+Left)" />
+                    <Button Content="→" Style="{StaticResource JbIconBtn}" Click="NavFwd_Click" ToolTip="前进 (Alt+Right)" />
+                    <Button Content="↻" Style="{StaticResource JbIconBtn}" Click="NavReload_Click" ToolTip="刷新 (F5)" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,4,8,4" VerticalAlignment="Center">
+                    <ComboBox x:Name="EngineBox" Style="{StaticResource JbComboBox}" Width="128" Margin="0,0,6,0" SelectionChanged="EngineBox_SelectionChanged" ToolTip="地址栏搜词使用的搜索引擎">
+                        <ComboBoxItem Content="Google 无AI" Tag="google" />
+                        <ComboBoxItem Content="Google 纯词典" Tag="google_clean" />
+                        <ComboBoxItem Content="DuckDuckGo" Tag="ddg" />
+                        <ComboBoxItem Content="Startpage" Tag="startpage" />
+                        <ComboBoxItem Content="SearXNG" Tag="searx" />
+                        <ComboBoxItem Content="自定义引擎" Tag="custom" />
+                    </ComboBox>
+                    <Button x:Name="PurifyToggleBtn" Content="🛡 净化:开" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="PurifyToggleBtn_Click" ToolTip="开关广告拦截、AI摘要隐藏与垃圾站过滤" />
+                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="OpenVndbTab_Click" ToolTip="新标签页打开 VNDB" />
+                    <Button Content="Bangumi" Style="{StaticResource JbBtn}" Padding="8,3" Click="OpenBangumiTab_Click" ToolTip="新标签页打开 Bangumi" />
+                </StackPanel>
+                <TextBox x:Name="AddressBox" Style="{StaticResource JbTextBox}" Margin="0,4"
+                         KeyDown="AddressBox_KeyDown" ToolTip="输入网址或搜索词 (Ctrl+L)" />
+            </DockPanel>
+
+            <!-- 标签页 WebView2 容器 -->
+            <Grid x:Name="BrowserHost" Grid.Row="2" Background="{StaticResource JbBgBase}" />
+        </Grid>
+    </Border>
+</Window>
+```
+
+## LunaShell/WebBrowserWindow.xaml.cs
+```csharp
+using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using Microsoft.Web.WebView2.Wpf;
+
+namespace LunaShell
+{
+    public sealed class BrowserTab : INotifyPropertyChanged
+    {
+        private string _title = "加载中...";
+        private bool _isActive;
+
+        public WebView2 WebView { get; }
+        public Task InitTask { get; set; }
+        public bool IsReady { get; set; }
+
+        public string Title
+        {
+            get => _title;
+            set
+            {
+                string next = string.IsNullOrWhiteSpace(value) ? "新标签页" : value;
+                if (_title == next) return;
+                _title = next;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+            }
+        }
+
+        public bool IsActive
+        {
+            get => _isActive;
+            set
+            {
+                if (_isActive == value) return;
+                _isActive = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsActive)));
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public BrowserTab(WebView2 webView) => WebView = webView;
+    }
+
+    public partial class WebBrowserWindow : Window
+    {
+        private const string VndbFullSizeCoversScript = """
+            (function () {
+                'use strict';
+                if (location.hostname !== 'vndb.org' && !location.hostname.endsWith('.vndb.org')) return;
+
+                const THUMB_RE = /((?:https?:)?\/\/t\.vndb\.org\/)(cv)\.t(\/)/g;
+                const SELECTOR = 'img[src*="cv.t/"], img[srcset*="cv.t/"], [style*="cv.t/"]';
+
+                function upgradeUrl(str) {
+                    return str.replace(THUMB_RE, '$1$2$3');
+                }
+
+                function upgradeImg(img) {
+                    const attrSrc = img.getAttribute('src');
+                    if (attrSrc) {
+                        if (!(img.dataset.vndbFallback && attrSrc === img.dataset.vndbOrigSrc)) {
+                            const nextSrc = upgradeUrl(attrSrc);
+                            if (nextSrc !== attrSrc) {
+                                delete img.dataset.vndbFallback;
+                                img.dataset.vndbOrigSrc = attrSrc;
+                                if (!img.dataset.vndbErrBound) {
+                                    img.dataset.vndbErrBound = '1';
+                                    img.addEventListener('error', () => {
+                                        if (img.dataset.vndbOrigSrc && img.getAttribute('src') !== img.dataset.vndbOrigSrc) {
+                                            img.dataset.vndbFallback = '1';
+                                            img.setAttribute('src', img.dataset.vndbOrigSrc);
+                                        }
+                                    });
+                                }
+                                img.setAttribute('src', nextSrc);
+                            }
+                        }
+                    }
+
+                    const attrSrcset = img.getAttribute('srcset');
+                    if (attrSrcset) {
+                        const nextSrcset = upgradeUrl(attrSrcset);
+                        if (nextSrcset !== attrSrcset) {
+                            img.setAttribute('srcset', nextSrcset);
+                        }
+                    }
+                }
+
+                function upgradeStyleBg(el) {
+                    const bg = el.style && el.style.backgroundImage;
+                    if (!bg) return;
+                    const nextBg = upgradeUrl(bg);
+                    if (nextBg !== bg) {
+                        el.style.backgroundImage = nextBg;
+                    }
+                }
+
+                function processElement(el) {
+                    if (!(el instanceof Element)) return;
+                    if (el.tagName === 'IMG') {
+                        upgradeImg(el);
+                    }
+                    upgradeStyleBg(el);
+                }
+
+                function processTree(root) {
+                    if (!(root instanceof Element)) return;
+                    processElement(root);
+                    const targets = root.querySelectorAll(SELECTOR);
+                    for (const el of targets) {
+                        processElement(el);
+                    }
+                }
+
+                const observer = new MutationObserver((mutations) => {
+                    for (const m of mutations) {
+                        if (m.type === 'attributes') {
+                            processElement(m.target);
+                        } else if (m.type === 'childList') {
+                            for (const node of m.addedNodes) {
+                                if (node.nodeType === Node.ELEMENT_NODE) {
+                                    processTree(node);
+                                }
+                            }
+                        }
+                    }
+                });
+
+                observer.observe(document, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['src', 'srcset', 'style']
+                });
+
+                if (document.documentElement) {
+                    processTree(document.documentElement);
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    processTree(document.documentElement);
+                }, { once: true });
+            })();
+            """;
+
+        private static WebBrowserWindow _shared;
+
+        private readonly ObservableCollection<BrowserTab> _tabs = new ObservableCollection<BrowserTab>();
+        private BrowserTab _activeTab;
+        private bool _isClosed;
+        private bool _tempTopmostForMagpie;
+        private bool _uiReady;
+
+        public WebBrowserWindow()
+        {
+            InitializeComponent();
+            TabsStrip.ItemsSource = _tabs;
+            SourceInitialized += (_, __) =>
+            {
+                var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+                if (src?.CompositionTarget != null)
+                    src.CompositionTarget.BackgroundColor = System.Windows.Media.Color.FromRgb(30, 31, 34);
+            };
+            ApplyAdaptiveWindowSize();
+            LoadToolbarState();
+            StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+            PreviewKeyDown += Browser_PreviewKeyDown;
+            _uiReady = true;
+        }
+
+        private void ApplyAdaptiveWindowSize()
+        {
+            var wa = SystemParameters.WorkArea;
+            var cfg = SharedWebViewEnv.Config;
+            double targetW = cfg.BrowserWidth >= 680 ? cfg.BrowserWidth : Math.Round(Math.Clamp(wa.Width * 0.80, 680, 1260));
+            double targetH = cfg.BrowserHeight >= 420 ? cfg.BrowserHeight : Math.Round(Math.Clamp(wa.Height * 0.84, 420, 780));
+            Width = Math.Min(targetW, Math.Max(MinWidth, wa.Width - 24));
+            Height = Math.Min(targetH, Math.Max(MinHeight, wa.Height - 24));
+            Left = wa.Left + Math.Max(0, (wa.Width - Width) / 2);
+            Top = wa.Top + Math.Max(0, (wa.Height - Height) / 2);
+            if (cfg.BrowserMaximized)
+                WindowState = WindowState.Maximized;
+        }
+
+        private void LoadToolbarState()
+        {
+            string eng = SharedWebViewEnv.Config.BrowserSearchEngine ?? "google";
+            foreach (ComboBoxItem item in EngineBox.Items)
+            {
+                if (item.Tag?.ToString() == eng) { EngineBox.SelectedItem = item; break; }
+            }
+            if (EngineBox.SelectedItem == null && EngineBox.Items.Count > 0)
+                EngineBox.SelectedIndex = 0;
+            UpdatePurifyButtonVisual();
+        }
+
+        private void UpdatePurifyButtonVisual()
+        {
+            bool on = SharedWebViewEnv.Config.WebBlockAdsAndAi;
+            PurifyToggleBtn.Content = on ? "🛡 净化:开" : "🛡 净化:关";
+            PurifyToggleBtn.Opacity = on ? 1.0 : 0.65;
+        }
+
+        private void SaveWindowMetrics()
+        {
+            var cfg = SharedWebViewEnv.Config;
+            cfg.BrowserMaximized = WindowState == WindowState.Maximized;
+            if (WindowState == WindowState.Normal)
+            {
+                cfg.BrowserWidth = Width;
+                cfg.BrowserHeight = Height;
+            }
+            SharedWebViewEnv.SaveConfig();
+        }
+
+        public static void OpenUrl(string url, bool newWindow = false)
+        {
+            var disp = Application.Current?.Dispatcher;
+            if (disp == null) return;
+            disp.BeginInvoke(() =>
+            {
+                WebBrowserWindow win;
+                if (!newWindow && _shared != null && !_shared._isClosed)
+                {
+                    win = _shared;
+                }
+                else
+                {
+                    win = new WebBrowserWindow();
+                    if (!newWindow || _shared == null) _shared = win;
+                }
+                win.ShowAndFocus();
+                _ = win.OpenTabAsync(url);
+            });
+        }
+
+        public void ShowAndFocus()
+        {
+            if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove && MagpieInterop.IsMagpieScaling())
+            {
+                _tempTopmostForMagpie = true;
+                Topmost = true;
+            }
+            else if (_tempTopmostForMagpie)
+            {
+                _tempTopmostForMagpie = false;
+                Topmost = false;
+            }
+            Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
+            if (_tempTopmostForMagpie)
+                MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+        }
+
+        private Task WaitLoadedAsync()
+        {
+            if (IsLoaded) return Task.CompletedTask;
+            var tcs = new TaskCompletionSource<bool>();
+            RoutedEventHandler h = null;
+            h = (_, __) => { Loaded -= h; tcs.TrySetResult(true); };
+            Loaded += h;
+            return tcs.Task;
+        }
+
+        public async Task OpenTabAsync(string url)
+        {
+            await WaitLoadedAsync();
+            if (_isClosed) return;
+
+            string target = string.IsNullOrWhiteSpace(url) ? "https://vndb.org/" : url.Trim();
+            var wv = new WebView2
+            {
+                DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 30, 31, 34),
+                Visibility = Visibility.Hidden,
+                IsHitTestVisible = false
+            };
+            BrowserHost.Children.Add(wv);
+
+            var tab = new BrowserTab(wv) { Title = target };
+            _tabs.Add(tab);
+            SelectTab(tab);
+
+            try
+            {
+                var env = await SharedWebViewEnv.GetAsync();
+                await wv.EnsureCoreWebView2Async(env);
+                if (_isClosed || !_tabs.Contains(tab)) return;
+
+                wv.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
+                wv.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
+                await wv.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
+                await WebContentFilter.AttachAsync(wv.CoreWebView2);
+
+                void RevealTab()
+                {
+                    if (tab.IsReady || _isClosed || !_tabs.Contains(tab)) return;
+                    tab.IsReady = true;
+                    bool isActive = ReferenceEquals(_activeTab, tab);
+                    tab.WebView.Visibility = isActive ? Visibility.Visible : Visibility.Hidden;
+                    tab.WebView.IsHitTestVisible = isActive;
+                }
+
+                EventHandler<Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs> firstNav = null;
+                firstNav = (_, __) =>
+                {
+                    wv.CoreWebView2.NavigationCompleted -= firstNav;
+                    RevealTab();
+                };
+                wv.CoreWebView2.NavigationCompleted += firstNav;
+                _ = Task.Delay(450).ContinueWith(_ => Dispatcher.BeginInvoke(RevealTab));
+
+                wv.CoreWebView2.NewWindowRequested += (_, e) =>
+                {
+                    e.Handled = true;
+                    _ = OpenTabAsync(e.Uri);
+                };
+                wv.CoreWebView2.DocumentTitleChanged += (_, __) =>
+                {
+                    tab.Title = wv.CoreWebView2.DocumentTitle;
+                    if (ReferenceEquals(_activeTab, tab))
+                        Title = $"{tab.Title} - LunaShell 浏览器";
+                };
+                wv.CoreWebView2.SourceChanged += (_, __) =>
+                {
+                    if (ReferenceEquals(_activeTab, tab) && !AddressBox.IsKeyboardFocused)
+                        AddressBox.Text = wv.CoreWebView2.Source;
+                };
+                wv.CoreWebView2.NavigationCompleted += (_, __) =>
+                {
+                    if (string.IsNullOrWhiteSpace(wv.CoreWebView2.DocumentTitle) && wv.Source != null)
+                        tab.Title = wv.Source.Host;
+                    if (ReferenceEquals(_activeTab, tab) && !AddressBox.IsKeyboardFocused)
+                        AddressBox.Text = wv.CoreWebView2.Source;
+                };
+
+                wv.CoreWebView2.Navigate(target);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[BrowserTabError] {ex.Message}");
+                tab.Title = "加载失败";
+            }
+        }
+
+        private void SelectTab(BrowserTab tab)
+        {
+            if (tab == null || !_tabs.Contains(tab)) return;
+            _activeTab = tab;
+            foreach (var t in _tabs)
+            {
+                bool active = ReferenceEquals(t, tab);
+                t.IsActive = active;
+                bool show = active && t.IsReady;
+                t.WebView.Visibility = show ? Visibility.Visible : Visibility.Hidden;
+                t.WebView.IsHitTestVisible = show;
+            }
+            Title = $"{tab.Title} - LunaShell 浏览器";
+            if (!AddressBox.IsKeyboardFocused)
+                AddressBox.Text = tab.WebView.CoreWebView2?.Source ?? tab.WebView.Source?.AbsoluteUri ?? "";
+        }
+
+        private void CloseTab(BrowserTab tab)
+        {
+            if (tab == null) return;
+            int idx = _tabs.IndexOf(tab);
+            if (idx < 0) return;
+
+            _tabs.RemoveAt(idx);
+            BrowserHost.Children.Remove(tab.WebView);
+            try { tab.WebView.Dispose(); } catch { }
+
+            if (_tabs.Count == 0)
+            {
+                Close();
+                return;
+            }
+
+            if (ReferenceEquals(_activeTab, tab))
+                SelectTab(_tabs[Math.Clamp(idx, 0, _tabs.Count - 1)]);
+        }
+
+        private static string NormalizeInputToUrl(string input)
+        {
+            input = (input ?? "").Trim();
+            if (string.IsNullOrEmpty(input)) return "https://vndb.org/";
+            if (input.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                input.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                return input;
+            if (!input.Contains(' ') && input.Contains('.'))
+                return "https://" + input;
+            return WebContentFilter.BuildSearchUrl(SharedWebViewEnv.Config.BrowserSearchEngine ?? "google", input);
+        }
+
+        private void EngineBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_uiReady) return;
+            if (EngineBox.SelectedItem is ComboBoxItem item && item.Tag is string eng)
+            {
+                SharedWebViewEnv.Config.BrowserSearchEngine = eng;
+                SharedWebViewEnv.SaveConfig();
+            }
+        }
+
+        private async void PurifyToggleBtn_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.WebBlockAdsAndAi = !SharedWebViewEnv.Config.WebBlockAdsAndAi;
+            SharedWebViewEnv.SaveConfig();
+            UpdatePurifyButtonVisual();
+            foreach (var t in _tabs)
+            {
+                if (t.WebView.CoreWebView2 != null)
+                    await WebContentFilter.PushSettingsToPageAsync(t.WebView.CoreWebView2);
+            }
+        }
+
+        private void Browser_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                if (e.Key == Key.T) { e.Handled = true; _ = OpenTabAsync("https://vndb.org/"); }
+                else if (e.Key == Key.W) { e.Handled = true; CloseTab(_activeTab); }
+                else if (e.Key == Key.N) { e.Handled = true; OpenUrl(_activeTab?.WebView?.CoreWebView2?.Source ?? "https://vndb.org/", true); }
+                else if (e.Key == Key.L) { e.Handled = true; AddressBox.Focus(); AddressBox.SelectAll(); }
+                else if (e.Key == Key.R) { e.Handled = true; _activeTab?.WebView?.CoreWebView2?.Reload(); }
+                else if (e.Key == Key.Tab && _tabs.Count > 1)
+                {
+                    e.Handled = true;
+                    int next = (_tabs.IndexOf(_activeTab) + 1) % _tabs.Count;
+                    SelectTab(_tabs[next]);
+                }
+            }
+            else if (e.Key == Key.F5)
+            {
+                e.Handled = true;
+                _activeTab?.WebView?.CoreWebView2?.Reload();
+            }
+            else if (e.Key == Key.Left && Keyboard.Modifiers == ModifierKeys.Alt)
+            {
+                e.Handled = true;
+                if (_activeTab?.WebView?.CoreWebView2?.CanGoBack == true) _activeTab.WebView.CoreWebView2.GoBack();
+            }
+            else if (e.Key == Key.Right && Keyboard.Modifiers == ModifierKeys.Alt)
+            {
+                e.Handled = true;
+                if (_activeTab?.WebView?.CoreWebView2?.CanGoForward == true) _activeTab.WebView.CoreWebView2.GoForward();
+            }
+        }
+
+        private void TabItem_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.DataContext is BrowserTab tab)
+                SelectTab(tab);
+        }
+
+        private void TabItem_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Middle && sender is FrameworkElement fe && fe.DataContext is BrowserTab tab)
+            {
+                e.Handled = true;
+                CloseTab(tab);
+            }
+        }
+
+        private void CloseTabBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag is BrowserTab tab)
+                CloseTab(tab);
+        }
+
+        private void NewTabBtn_Click(object sender, RoutedEventArgs e) => _ = OpenTabAsync("https://vndb.org/");
+        private void NewWindowBtn_Click(object sender, RoutedEventArgs e) => OpenUrl(_activeTab?.WebView?.CoreWebView2?.Source ?? "https://vndb.org/", true);
+        private void OpenVndbTab_Click(object sender, RoutedEventArgs e) => _ = OpenTabAsync("https://vndb.org/");
+        private void OpenBangumiTab_Click(object sender, RoutedEventArgs e) => _ = OpenTabAsync("https://bgm.tv/");
+        private void NavBack_Click(object sender, RoutedEventArgs e) { if (_activeTab?.WebView?.CoreWebView2?.CanGoBack == true) _activeTab.WebView.CoreWebView2.GoBack(); }
+        private void NavFwd_Click(object sender, RoutedEventArgs e) { if (_activeTab?.WebView?.CoreWebView2?.CanGoForward == true) _activeTab.WebView.CoreWebView2.GoForward(); }
+        private void NavReload_Click(object sender, RoutedEventArgs e) => _activeTab?.WebView?.CoreWebView2?.Reload();
+        private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+        private void Max_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        private void CloseWin_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void AddressBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            string url = NormalizeInputToUrl(AddressBox.Text);
+            if (_activeTab?.WebView?.CoreWebView2 != null)
+                _activeTab.WebView.CoreWebView2.Navigate(url);
+            else
+                _ = OpenTabAsync(url);
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            SaveWindowMetrics();
+            _isClosed = true;
+            if (ReferenceEquals(_shared, this)) _shared = null;
+            foreach (var t in _tabs.ToList())
+            {
+                BrowserHost.Children.Remove(t.WebView);
+                try { t.WebView.Dispose(); } catch { }
+            }
+            _tabs.Clear();
+            base.OnClosing(e);
+        }
+    }
+}
+```
+
+## LunaShell/WebContentFilter.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+
+namespace LunaShell
+{
+    public static class WebContentFilter
+    {
+        public const string DefaultBlockedDomains =
+            "mayonez.jp\ntrans-suite.jp\nkurashi-no.jp\ntap-biz.jp\neigobu.jp\n" +
+            "meaning-book.com\nmeaning.jp\nkotonohaweb.net\nword-dictionary.jp\n" +
+            "chigai-allguide.com\nproverb-encyclopedia.com\ndomani.shogakukan.co.jp\n" +
+            "oggi.jp\nprecious.jp\ncancam.jp\ncareer-picks.com\nboxil.jp\n" +
+            "ferret-plus.com\npinterest.com\npinterest.jp";
+
+        private static readonly string[] AdNetworkHosts =
+        {
+            "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+            "adservice.google.com", "adservice.google.co.jp", "criteo.com", "criteo.net",
+            "taboola.com", "outbrain.com", "adnxs.com", "amazon-adsystem.com",
+            "microad.jp", "microad.net", "geniee.jp", "i-mobile.co.jp", "imobile.co.jp",
+            "nend.net", "fluct.jp", "adingo.jp", "popin.cc", "yads.c.yimg.jp",
+            "yads.yjtag.yahoo.co.jp", "logly.co.jp", "glossom.co.jp", "fout.jp",
+            "rubiconproject.com", "pubmatic.com", "openx.net", "casalemedia.com",
+            "scorecardresearch.com", "quantserve.com", "adsafeprotected.com"
+        };
+
+        public const string NoWhiteFlashScript = """
+            (function () {
+                'use strict';
+                if (window.__lunaNoWhiteFlash) return;
+                window.__lunaNoWhiteFlash = true;
+                if (!document.documentElement) return;
+
+                const st = document.createElement('style');
+                st.id = 'luna-no-white-flash';
+                st.textContent = 'html { background-color: #1E1F22 !important; color-scheme: dark; }';
+                document.documentElement.appendChild(st);
+
+                function settleCanvas() {
+                    if (!document.body) return;
+                    st.remove();
+                    try {
+                        const htmlBg = getComputedStyle(document.documentElement).backgroundColor;
+                        const bodyBg = getComputedStyle(document.body).backgroundColor;
+                        const isTrans = c => !c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)';
+                        if (isTrans(htmlBg) && isTrans(bodyBg)) {
+                            const bodyColor = getComputedStyle(document.body).color;
+                            const m = bodyColor && bodyColor.match(/\d+/g);
+                            if (m && m.length >= 3) {
+                                const lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
+                                if (lum > 140) {
+                                    document.documentElement.style.backgroundColor = '#1E1F22';
+                                }
+                            }
+                        }
+                    } catch {}
+                }
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', settleCanvas, { once: true });
+                    window.addEventListener('load', settleCanvas, { once: true });
+                } else {
+                    settleCanvas();
+                }
+            })();
+            """;
+
+        public static event Action BlockedDomainsChanged;
+
+        public static string BuildSearchUrl(string engine, string query)
+        {
+            string q = Uri.EscapeDataString((query ?? "").Trim());
+            switch (engine)
+            {
+                case "google_clean":
+                    return $"https://www.google.co.jp/search?q={q}+(site:kotobank.jp+OR+site:weblio.jp+OR+site:dic.pixiv.net+OR+site:ja.wikipedia.org+OR+site:ja.wiktionary.org+OR+site:detail.chiebukuro.yahoo.co.jp)&udm=14";
+                case "ddg":
+                    return $"https://html.duckduckgo.com/html/?q={q}";
+                case "startpage":
+                    return $"https://www.startpage.com/sp/search?query={q}";
+                case "searx":
+                    return $"https://searx.be/search?q={q}";
+                case "custom":
+                {
+                    string tpl = (SharedWebViewEnv.Config.CustomSearchUrl ?? "").Trim();
+                    if (string.IsNullOrEmpty(tpl))
+                        return $"https://www.google.co.jp/search?q={q}&udm=14&hl=ja";
+                    return tpl.Contains("{q}", StringComparison.Ordinal) ? tpl.Replace("{q}", q) : tpl + q;
+                }
+                default:
+                    return $"https://www.google.co.jp/search?q={q}&udm=14&hl=ja";
+            }
+        }
+
+        public static List<string> GetBlockedDomainList()
+        {
+            string raw = SharedWebViewEnv.Config.WebBlockedDomains ?? "";
+            return raw.Split(new[] { '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim().TrimStart('.').ToLowerInvariant())
+                .Where(x => !string.IsNullOrWhiteSpace(x) && !x.StartsWith("#"))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        public static void AddBlockedDomain(string domain)
+        {
+            domain = (domain ?? "").Trim().TrimStart('.').ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(domain)) return;
+            var list = GetBlockedDomainList();
+            if (list.Contains(domain, StringComparer.OrdinalIgnoreCase)) return;
+            list.Add(domain);
+            SharedWebViewEnv.Config.WebBlockedDomains = string.Join(Environment.NewLine, list);
+            SharedWebViewEnv.SaveConfig();
+            AppLog.Write($"[网页净化] 已拉黑域名: {domain}");
+            BlockedDomainsChanged?.Invoke();
+        }
+
+        private static bool HostMatches(string host, string pattern) =>
+            host.Equals(pattern, StringComparison.OrdinalIgnoreCase) ||
+            host.EndsWith("." + pattern, StringComparison.OrdinalIgnoreCase);
+
+        public static async System.Threading.Tasks.Task AttachAsync(CoreWebView2 webView)
+        {
+            if (webView == null) return;
+            try { webView.Profile.PreferredColorScheme = CoreWebView2PreferredColorScheme.Dark; } catch { }
+            await webView.AddScriptToExecuteOnDocumentCreatedAsync(NoWhiteFlashScript);
+            webView.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+            webView.WebResourceRequested += (_, e) =>
+            {
+                if (!SharedWebViewEnv.Config.WebBlockAdsAndAi) return;
+                if (!Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)) return;
+                if (uri.Scheme != "http" && uri.Scheme != "https") return;
+                string host = uri.Host;
+
+                bool block = false;
+                if (e.ResourceContext != CoreWebView2WebResourceContext.Document)
+                {
+                    foreach (var ad in AdNetworkHosts)
+                    {
+                        if (HostMatches(host, ad)) { block = true; break; }
+                    }
+                }
+                if (!block)
+                {
+                    foreach (var bad in GetBlockedDomainList())
+                    {
+                        if (HostMatches(host, bad)) { block = true; break; }
+                    }
+                }
+                if (block)
+                {
+                    try { e.Response = webView.Environment.CreateWebResourceResponse(Stream.Null, 204, "Blocked", ""); }
+                    catch { }
+                }
+            };
+
+            webView.WebMessageReceived += (_, e) =>
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(e.WebMessageAsJson);
+                    var root = doc.RootElement;
+                    if (root.TryGetProperty("action", out var act) && act.GetString() == "block_domain" &&
+                        root.TryGetProperty("domain", out var dom))
+                    {
+                        AddBlockedDomain(dom.GetString());
+                    }
+                }
+                catch { }
+            };
+
+            await webView.AddScriptToExecuteOnDocumentCreatedAsync(BuildPurifyScript());
+            webView.NavigationCompleted += async (_, __) => await PushSettingsToPageAsync(webView);
+        }
+
+        public static async System.Threading.Tasks.Task PushSettingsToPageAsync(CoreWebView2 webView)
+        {
+            if (webView == null) return;
+            try
+            {
+                string enabled = SharedWebViewEnv.Config.WebBlockAdsAndAi ? "true" : "false";
+                string domainsJson = JsonSerializer.Serialize(GetBlockedDomainList());
+                await webView.ExecuteScriptAsync($"window.__lunaSetPurify && window.__lunaSetPurify({enabled}, {domainsJson});");
+            }
+            catch { }
+        }
+
+        private static string BuildPurifyScript()
+        {
+            string enabled = SharedWebViewEnv.Config.WebBlockAdsAndAi ? "true" : "false";
+            string domainsJson = JsonSerializer.Serialize(GetBlockedDomainList());
+            return """
+                (function () {
+                    'use strict';
+                    if (window.__lunaPurifyInstalled) return;
+                    window.__lunaPurifyInstalled = true;
+
+                    let enabled = __ENABLED__;
+                    let blocked = __DOMAINS__;
+                    let timer = null;
+
+                    const AD_CSS = `
+                        ins.adsbygoogle,
+                        iframe[id^="google_ads_"],
+                        div[id^="div-gpt-ad"],
+                        div[id^="google_ads_"],
+                        .adsbygoogle,
+                        [data-ad-slot],
+                        [data-text-ad],
+                        #tads, #tadsb, #bottomads,
+                        .commercial-unit-desktop-top,
+                        .commercial-unit-desktop-rhs,
+                        .pla-unit-container {
+                            display: none !important;
+                        }
+                        .luna-block-btn {
+                            display: inline-block;
+                            margin-left: 8px;
+                            padding: 0 6px;
+                            font-size: 11px;
+                            line-height: 17px;
+                            border-radius: 4px;
+                            border: 1px solid rgba(140,145,155,0.45);
+                            color: #9aa0a6;
+                            background: rgba(30,31,34,0.65);
+                            cursor: pointer;
+                            user-select: none;
+                            vertical-align: middle;
+                        }
+                        .luna-block-btn:hover {
+                            background: #c94f4f;
+                            color: #fff;
+                            border-color: #c94f4f;
+                        }
+                        #luna-purify-badge {
+                            position: fixed;
+                            right: 12px;
+                            bottom: 12px;
+                            z-index: 2147483647;
+                            padding: 4px 10px;
+                            border-radius: 6px;
+                            font-size: 11.5px;
+                            background: rgba(30,31,34,0.9);
+                            color: #dfe1e5;
+                            border: 1px solid #3574f0;
+                            pointer-events: none;
+                        }
+                    `;
+
+                    function ensureStyle() {
+                        let st = document.getElementById('luna-purify-style');
+                        if (enabled) {
+                            if (!st) {
+                                st = document.createElement('style');
+                                st.id = 'luna-purify-style';
+                                st.textContent = AD_CSS;
+                                (document.head || document.documentElement).appendChild(st);
+                            }
+                        } else if (st) {
+                            st.remove();
+                        }
+                    }
+
+                    function isBlockedHost(host) {
+                        host = (host || '').toLowerCase();
+                        if (!host) return false;
+                        for (const d of blocked) {
+                            if (host === d || host.endsWith('.' + d)) return true;
+                        }
+                        return false;
+                    }
+
+                    function isSearchPage() {
+                        const h = location.hostname.toLowerCase();
+                        return h.includes('google.') || h.includes('duckduckgo.com') || h.includes('startpage.com') || h.includes('bing.com');
+                    }
+
+                    function runPurify() {
+                        ensureStyle();
+                        if (!document.body) return;
+                        if (!enabled) {
+                            document.querySelectorAll('[data-luna-hidden="1"]').forEach(el => {
+                                el.style.display = '';
+                                delete el.dataset.lunaHidden;
+                            });
+                            const oldBadge = document.getElementById('luna-purify-badge');
+                            if (oldBadge) oldBadge.remove();
+                            return;
+                        }
+
+                        if (!isSearchPage()) return;
+
+                        let hiddenCount = 0;
+                        const host = location.hostname.toLowerCase();
+
+                        // 屏蔽 Google AI 摘要块（不误伤正常搜索结果容器）
+                        if (host.includes('google.')) {
+                            document.querySelectorAll('div[data-mcpr], div[data-attrid*="ai_overview"]').forEach(el => {
+                                if (!el.querySelector('#rso') && !el.querySelector('#search')) {
+                                    el.style.display = 'none';
+                                    el.dataset.lunaHidden = '1';
+                                    hiddenCount++;
+                                }
+                            });
+                            document.querySelectorAll('#rcnt strong, #rcnt span, #rcnt h1, #rcnt h2').forEach(lbl => {
+                                const t = (lbl.textContent || '').trim();
+                                if (t === 'AI による概要' || t === 'AI Overview') {
+                                    let box = lbl.closest('div[data-hveid]');
+                                    while (box && box.parentElement && !box.parentElement.matches('#center_col, #rcnt, #rso')) {
+                                        box = box.parentElement;
+                                    }
+                                    if (box && !box.querySelector('#rso') && !box.querySelector('#search')) {
+                                        box.style.display = 'none';
+                                        box.dataset.lunaHidden = '1';
+                                        hiddenCount++;
+                                    }
+                                }
+                            });
+                        }
+
+                        const selectors = host.includes('google.')
+                            ? '#rso .MjjYud, #rso .g'
+                            : host.includes('duckduckgo.com')
+                                ? '.result, .web-result'
+                                : host.includes('startpage.com')
+                                    ? '.w-gl__result'
+                                    : '#b_results > li.b_algo';
+
+                        document.querySelectorAll(selectors).forEach(card => {
+                            if (card.querySelector('#rso')) return;
+                            const links = card.querySelectorAll('a[href^="http"]');
+                            let targetUrl = null;
+                            for (const a of links) {
+                                try {
+                                    const u = new URL(a.href);
+                                    if (u.hostname.includes('google.') && u.pathname.startsWith('/search')) continue;
+                                    if (u.hostname.includes('webcache.googleusercontent.com')) continue;
+                                    targetUrl = u;
+                                    break;
+                                } catch {}
+                            }
+                            if (!targetUrl) return;
+                            const rHost = targetUrl.hostname.replace(/^www\./i, '').toLowerCase();
+                            if (isBlockedHost(rHost)) {
+                                card.style.display = 'none';
+                                card.dataset.lunaHidden = '1';
+                                hiddenCount++;
+                                return;
+                            }
+                            if (card.dataset.lunaHidden === '1') {
+                                card.style.display = '';
+                                delete card.dataset.lunaHidden;
+                            }
+                            if (!card.querySelector('.luna-block-btn')) {
+                                const h3 = card.querySelector('h2, h3, .result__title');
+                                if (h3 && h3.parentElement) {
+                                    const btn = document.createElement('span');
+                                    btn.className = 'luna-block-btn';
+                                    btn.textContent = '屏蔽 ' + rHost;
+                                    btn.title = '永久拉黑此域名 (' + rHost + ')';
+                                    btn.addEventListener('click', ev => {
+                                        ev.preventDefault();
+                                        ev.stopPropagation();
+                                        if (!isBlockedHost(rHost)) blocked.push(rHost);
+                                        if (window.chrome && window.chrome.webview) {
+                                            window.chrome.webview.postMessage({ action: 'block_domain', domain: rHost });
+                                        }
+                                        runPurify();
+                                    });
+                                    h3.parentElement.appendChild(btn);
+                                }
+                            }
+                        });
+
+                        let badge = document.getElementById('luna-purify-badge');
+                        if (hiddenCount > 0) {
+                            if (!badge) {
+                                badge = document.createElement('div');
+                                badge.id = 'luna-purify-badge';
+                                document.body.appendChild(badge);
+                            }
+                            badge.textContent = '🛡 已过滤 ' + hiddenCount + ' 条商业/AI/垃圾站结果';
+                        } else if (badge) {
+                            badge.remove();
+                        }
+                    }
+
+                    window.__lunaSetPurify = function (en, list) {
+                        enabled = !!en;
+                        if (Array.isArray(list)) blocked = list;
+                        runPurify();
+                    };
+
+                    const obs = new MutationObserver(() => {
+                        clearTimeout(timer);
+                        timer = setTimeout(runPurify, 120);
+                    });
+
+                    if (document.documentElement) {
+                        ensureStyle();
+                        obs.observe(document.documentElement, { childList: true, subtree: true });
+                    }
+                    document.addEventListener('DOMContentLoaded', runPurify);
+                })();
+                """.Replace("__ENABLED__", enabled).Replace("__DOMAINS__", domainsJson);
         }
     }
 }
@@ -7601,17 +8860,12 @@ namespace LunaShell
         {
             if (_cable.IsRunning)
             {
-                _cableUserDisabled = true;
-                _cableAutoStarted = false;
                 _cable.Stop();
                 CableToggleBtn.Content = "▶ 启动实时直通 (0ms漏哔)";
                 CableStatusText.Text = "已停止 VB-Cable 实时直通";
-                RestoreAutoRoutedGameAudio();
                 SyncVoiceCaptureState();
                 return;
             }
-            _cableUserDisabled = false;
-            _cableAutoStarted = false;
             var inDev = CableInputBox.SelectedItem as AudioDeviceItem;
             var outDev = CableOutputBox.SelectedItem as AudioDeviceItem;
             _cable.AlwaysGuard = CableAlwaysGuardBox.IsChecked == true;
@@ -8572,13 +9826,20 @@ namespace LunaShell
             var c = SharedWebViewEnv.Config;
             if (FontFamilyBox.Items.Count == 0)
             {
-                var fontNames = Fonts.SystemFontFamilies
-                    .Select(f => f.FamilyNames.Values.FirstOrDefault() ?? f.Source)
-                    .Where(n => !string.IsNullOrWhiteSpace(n))
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-                foreach (var fn in fontNames) FontFamilyBox.Items.Add(fn);
+                try
+                {
+                    var fontNames = Fonts.SystemFontFamilies
+                        .Select(f => f.FamilyNames.Values.FirstOrDefault() ?? f.Source)
+                        .Where(n => !string.IsNullOrWhiteSpace(n))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    foreach (var fn in fontNames) FontFamilyBox.Items.Add(fn);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Write($"[字体枚举警告] {ex.Message}");
+                }
             }
             FontFamilyBox.Text = string.IsNullOrWhiteSpace(c.FontFamily) ? "Yu Gothic UI" : c.FontFamily;
             foreach (ComboBoxItem item in FontWeightBox.Items)
@@ -8624,6 +9885,20 @@ namespace LunaShell
             MagpieRestoreBackBox.IsChecked = c.MagpieRestoreOnBack;
 
             CustomUrlBox.Text = c.CustomSearchUrl ?? "";
+            if (BrowserEngineDefaultBox != null)
+            {
+                string bEng = string.IsNullOrWhiteSpace(c.BrowserSearchEngine) ? "google" : c.BrowserSearchEngine;
+                foreach (ComboBoxItem item in BrowserEngineDefaultBox.Items)
+                {
+                    if (item.Tag?.ToString() == bEng) { BrowserEngineDefaultBox.SelectedItem = item; break; }
+                }
+            }
+            if (WebBlockAdsAndAiBox != null)
+                WebBlockAdsAndAiBox.IsChecked = c.WebBlockAdsAndAi;
+            if (WebBlockedDomainsBox != null)
+                WebBlockedDomainsBox.Text = c.WebBlockedDomains ?? "";
+            if (WebViewDataDirBox != null)
+                WebViewDataDirBox.Text = c.WebViewDataDir ?? "";
             ScriptEditorCmdBox.Text = c.ScriptEditorCmd ?? "";
             RefreshLeProfilePresets();
 
@@ -8655,10 +9930,13 @@ namespace LunaShell
             };
             foreach (var b in boxes)
             {
+                AttachHotkeyRecorder(b);
                 if (b.Tag is string act)
                     b.Text = SharedWebViewEnv.GetHotkey(act);
             }
-            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Alt+Shift+S";
+            AttachHotkeyRecorder(MagpieHotkeyBox);
+            AttachHotkeyRecorder(ScreenshotSendBox);
+            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Win+Shift+S";
         }
 
         private void UpdateSettingLabels()
@@ -8714,22 +9992,67 @@ namespace LunaShell
             }
         }
 
-        private void MagpieHotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        private readonly HotkeyRecorder _hotkeyRecorder = new HotkeyRecorder();
+        private readonly System.Collections.Generic.HashSet<TextBox> _boundHotkeyBoxes = new System.Collections.Generic.HashSet<TextBox>();
+
+        private void AttachHotkeyRecorder(TextBox tb)
         {
-            e.Handled = true;
-            if (e.Key == Key.Back || e.Key == Key.Delete)
+            if (tb == null || !_boundHotkeyBoxes.Add(tb)) return;
+            tb.GotKeyboardFocus += (s, _) =>
+            {
+                if (s is TextBox box)
+                    _hotkeyRecorder.Start(box, CommitRecordedHotkey, ClearRecordedHotkey);
+            };
+            tb.LostKeyboardFocus += (_, __) => _hotkeyRecorder.Stop();
+        }
+
+        private void CommitRecordedHotkey(TextBox tb, string formatted)
+        {
+            if (ReferenceEquals(tb, MagpieHotkeyBox))
+            {
+                MagpieHotkeyBox.Text = formatted;
+                SharedWebViewEnv.Config.MagpieHotkey = formatted;
+                SharedWebViewEnv.SaveConfig();
+            }
+            else if (ReferenceEquals(tb, ScreenshotSendBox))
+            {
+                ScreenshotSendBox.Text = formatted;
+                SharedWebViewEnv.Config.ScreenshotSendKey = formatted;
+                SharedWebViewEnv.SaveConfig();
+            }
+            else if (tb.Tag is string action)
+            {
+                tb.Text = formatted;
+                SharedWebViewEnv.Config.Hotkeys[action] = formatted;
+                SharedWebViewEnv.SaveConfig();
+                _onHotkeySettingChanged?.Invoke();
+            }
+        }
+
+        private void ClearRecordedHotkey(TextBox tb)
+        {
+            if (ReferenceEquals(tb, MagpieHotkeyBox))
             {
                 MagpieHotkeyBox.Text = "Win+Shift+A";
                 SharedWebViewEnv.Config.MagpieHotkey = "Win+Shift+A";
                 SharedWebViewEnv.SaveConfig();
-                return;
             }
-            string formatted = GlobalHotkeyHelper.FormatKeyEvent(e);
-            if (string.IsNullOrEmpty(formatted)) return;
-            MagpieHotkeyBox.Text = formatted;
-            SharedWebViewEnv.Config.MagpieHotkey = formatted;
-            SharedWebViewEnv.SaveConfig();
+            else if (ReferenceEquals(tb, ScreenshotSendBox))
+            {
+                ScreenshotSendBox.Text = "Win+Shift+S";
+                SharedWebViewEnv.Config.ScreenshotSendKey = "Win+Shift+S";
+                SharedWebViewEnv.SaveConfig();
+            }
+            else if (tb.Tag is string action)
+            {
+                tb.Text = "";
+                SharedWebViewEnv.Config.Hotkeys[action] = "";
+                SharedWebViewEnv.SaveConfig();
+                _onHotkeySettingChanged?.Invoke();
+            }
         }
+
+        private void MagpieHotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e) => e.Handled = true;
 
         private void SaveMagpie_Click(object sender, RoutedEventArgs e)
         {
@@ -8770,40 +10093,13 @@ namespace LunaShell
             AppLog.Write("已保存 Locale Emulator / 启动器配置");
         }
 
-        private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (sender is not TextBox tb || tb.Tag is not string action) return;
-            e.Handled = true;
-            if (e.Key == Key.Back || e.Key == Key.Delete)
-            {
-                tb.Text = "";
-                SharedWebViewEnv.Config.Hotkeys[action] = "";
-                SharedWebViewEnv.SaveConfig();
-                _onHotkeySettingChanged?.Invoke();
-                return;
-            }
-            string formatted = GlobalHotkeyHelper.FormatKeyEvent(e);
-            if (string.IsNullOrEmpty(formatted)) return;
-            tb.Text = formatted;
-            SharedWebViewEnv.Config.Hotkeys[action] = formatted;
-            SharedWebViewEnv.SaveConfig();
-            _onHotkeySettingChanged?.Invoke();
-        }
-
-        private void SendKeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            e.Handled = true;
-            string formatted = GlobalHotkeyHelper.FormatKeyEvent(e);
-            if (string.IsNullOrEmpty(formatted)) return;
-            ScreenshotSendBox.Text = formatted;
-            SharedWebViewEnv.Config.ScreenshotSendKey = formatted;
-            SharedWebViewEnv.SaveConfig();
-        }
+        private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e) => e.Handled = true;
+        private void SendKeyBox_PreviewKeyDown(object sender, KeyEventArgs e) => e.Handled = true;
 
         private void ResetHotkeys_Click(object sender, RoutedEventArgs e)
         {
             SharedWebViewEnv.Config.Hotkeys = SharedWebViewEnv.DefaultHotkeys();
-            SharedWebViewEnv.Config.ScreenshotSendKey = "Win+Shift+S";
+            SharedWebViewEnv.Config.ScreenshotSendKey = "Alt+Shift+S";
             SharedWebViewEnv.SaveConfig();
             LoadHotkeysIntoUI();
             _onHotkeySettingChanged?.Invoke();
@@ -8817,11 +10113,85 @@ namespace LunaShell
             AppLog.Write("已保存自定义搜索引擎 URL");
         }
 
+        private void BrowserEngineDefaultBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready) return;
+            if (BrowserEngineDefaultBox.SelectedItem is ComboBoxItem item && item.Tag is string eng)
+            {
+                SharedWebViewEnv.Config.BrowserSearchEngine = eng;
+                SharedWebViewEnv.SaveConfig();
+            }
+        }
+
+        private void SearchPreset_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn || btn.Tag is not string tpl) return;
+            CustomUrlBox.Text = tpl;
+            SharedWebViewEnv.Config.CustomSearchUrl = tpl;
+            SharedWebViewEnv.Config.BrowserSearchEngine = "custom";
+            SharedWebViewEnv.SaveConfig();
+            RefreshSettingsUI();
+            AppLog.Write($"已套用搜索引擎模板: {btn.Content}");
+        }
+
+        private void WebPurifyOptChanged(object sender, RoutedEventArgs e)
+        {
+            if (!_ready) return;
+            SharedWebViewEnv.Config.WebBlockAdsAndAi = WebBlockAdsAndAiBox.IsChecked == true;
+            SharedWebViewEnv.SaveConfig();
+        }
+
+        private void SaveWebBlockedDomains_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.WebBlockedDomains = WebBlockedDomainsBox.Text ?? "";
+            SharedWebViewEnv.SaveConfig();
+            AppLog.Write("已保存网页黑名单过滤域名");
+        }
+
+        private void ResetWebBlockedDomains_Click(object sender, RoutedEventArgs e)
+        {
+            WebBlockedDomainsBox.Text = WebContentFilter.DefaultBlockedDomains;
+            SharedWebViewEnv.Config.WebBlockedDomains = WebContentFilter.DefaultBlockedDomains;
+            SharedWebViewEnv.SaveConfig();
+            AppLog.Write("已恢复默认网页屏蔽域名列表");
+        }
+
         private void SaveScriptEditor_Click(object sender, RoutedEventArgs e)
         {
             SharedWebViewEnv.Config.ScriptEditorCmd = (ScriptEditorCmdBox.Text ?? "").Trim();
             SharedWebViewEnv.SaveConfig();
             AppLog.Write("已保存外部文本脚本编辑器命令");
+        }
+
+        private void BrowseWebViewDataDir_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFolderDialog { Title = "选择共享 WebView2 数据目录" };
+            if (dlg.ShowDialog(this) == true)
+                WebViewDataDirBox.Text = dlg.FolderName;
+        }
+
+        private void SaveWebViewDataDir_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.WebViewDataDir = (WebViewDataDirBox.Text ?? "").Trim();
+            SharedWebViewEnv.SaveConfig();
+            AppLog.Write($"已保存 WebView2 数据目录: {SharedWebViewEnv.UserDataFolder}（重启程序后生效）");
+            MessageBox.Show($"已保存数据目录：\n{SharedWebViewEnv.UserDataFolder}\n\n请重启 LunaShell 生效（如需保留旧词典/密码，把原 webview_data 里的文件拷过去即可）。",
+                "LunaShell", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private async void ClearWebViewCache_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                await SharedWebViewEnv.ClearDiskCacheAsync();
+                AppLog.Write("已清理 WebView2 网页磁盘缓存（保留了 Yomitan 词典、Cookie 与已保存密码）");
+                MessageBox.Show("已清理网页磁盘缓存（Yomitan 词典、登录状态与已记住密码均已保留）。",
+                    "LunaShell", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[清理缓存失败] {ex.Message}");
+            }
         }
 
         private void ResetPos_Click(object sender, RoutedEventArgs e) => _onResetPos?.Invoke();
@@ -8871,15 +10241,17 @@ namespace LunaShell
         {
             if (_selectedGame == null) return;
             string input = !string.IsNullOrWhiteSpace(DetailVndbBox.Text) ? DetailVndbBox.Text : _selectedGame.VndbId;
-            string url = VndbClient.BuildVndbUrl(input, _selectedGame.Title);
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            WebBrowserWindow.OpenUrl(VndbClient.BuildVndbUrl(input, _selectedGame.Title));
         }
 
-        private void GameOpenVndbInternal_Click(object sender, RoutedEventArgs e)
+        private void GameOpenVndbInternal_Click(object sender, RoutedEventArgs e) => GameOpenVndb_Click(sender, e);
+
+        private void GameOpenVndbExternal_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedGame == null) return;
             string input = !string.IsNullOrWhiteSpace(DetailVndbBox.Text) ? DetailVndbBox.Text : _selectedGame.VndbId;
-            _onLookup?.Invoke(VndbClient.BuildVndbUrl(input, _selectedGame.Title));
+            string url = VndbClient.BuildVndbUrl(input, _selectedGame.Title);
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
 
         private async void GameFetchVndbDirect_Click(object sender, RoutedEventArgs e)
@@ -8973,9 +10345,6 @@ namespace LunaShell
         private DateTime _pendingVoiceAt = DateTime.MinValue;
         private string _lastOrigWav = "";
         private string _lastRepairedWav = "";
-        private uint _autoRoutedPid;
-        private bool _cableAutoStarted;
-        private bool _cableUserDisabled;
 
         private void LoadVoiceSettingsUI()
         {
@@ -9016,42 +10385,6 @@ namespace LunaShell
                         _beepGuard.ProcessChunk(chunk, sr);
                 };
             }
-            if (c.VoiceRepairEnabled && _currentGame != null)
-            {
-                if (!_cableUserDisabled && AppAudioRouter.TryGetVbCableDevices(out string cableInId, out string cableOutId))
-                {
-                    if (!_cable.IsRunning)
-                    {
-                        _cable.AlwaysGuard = c.CableAlwaysGuard;
-                        string inId = string.IsNullOrWhiteSpace(c.CableInputDeviceId) ? cableOutId : c.CableInputDeviceId;
-                        if (_cable.Start(inId, c.CableOutputDeviceId, out string msg))
-                        {
-                            _cableAutoStarted = true;
-                            CableToggleBtn.Content = "■ 停止实时直通";
-                            CableStatusText.Text = msg;
-                        }
-                    }
-                    if (_cable.IsRunning && _autoRoutedPid != _currentGame.Pid)
-                    {
-                        if (_autoRoutedPid != 0)
-                            AppAudioRouter.TrySetAppRenderEndpoint(_autoRoutedPid, null, out _);
-                        if (AppAudioRouter.TrySetAppRenderEndpoint(_currentGame.Pid, cableInId, out string routeErr))
-                        {
-                            _autoRoutedPid = _currentGame.Pid;
-                            VoiceStatusText.Text = $"已自动接管「{_currentGame.ExeName}」音频至 VB-Cable（命中关键词即 0ms 消哔）";
-                            AppLog.Write($"[VoiceRepair] 已自动将 {_currentGame.ExeName} (pid={_currentGame.Pid}) 路由至 CABLE Input");
-                        }
-                        else if (!string.IsNullOrEmpty(routeErr))
-                        {
-                            AppLog.Write($"[VoiceRepair] 自动路由失败，回退回环模式: {routeErr}");
-                        }
-                    }
-                }
-            }
-            else
-            {
-                RestoreAutoRoutedGameAudio();
-            }
 
             bool cableActive = _cable.IsRunning;
             _beepGuard.BindPid(cableActive ? 0 : (_currentGame?.Pid ?? 0));
@@ -9072,24 +10405,6 @@ namespace LunaShell
                 FileSystemEventHandler onFile = (_, e) => OnWatchedVoiceFile(e.FullPath);
                 _voiceDirWatcher.Created += onFile;
                 _voiceDirWatcher.Changed += onFile;
-            }
-        }
-
-        private void RestoreAutoRoutedGameAudio()
-        {
-            if (_autoRoutedPid != 0)
-            {
-                uint pid = _autoRoutedPid;
-                _autoRoutedPid = 0;
-                if (AppAudioRouter.TrySetAppRenderEndpoint(pid, null, out _))
-                    AppLog.Write($"[VoiceRepair] 已恢复进程 {pid} 默认音频输出");
-            }
-            if (_cableAutoStarted && _cable.IsRunning)
-            {
-                _cable.Stop();
-                _cableAutoStarted = false;
-                CableToggleBtn.Content = "▶ 启动实时直通 (0ms漏哔)";
-                CableStatusText.Text = "未启动";
             }
         }
 
@@ -9121,15 +10436,22 @@ namespace LunaShell
                 var ct = _voiceCaptureCts.Token;
                 _ = Task.Run(async () =>
                 {
-                    var (samples, sr) = await _voiceCapture.CaptureTriggeredUtteranceAsync(ct);
-                    if (ct.IsCancellationRequested) return;
-                    if (samples.Length == 0)
+                    try
                     {
-                        string diag = _voiceCapture.LastDiagnostic;
-                        _ = Dispatcher.BeginInvoke(() => VoiceStatusText.Text = $"命中「{restored}」，但未捕获到语音信号 ({diag})");
-                        return;
+                        var (samples, sr) = await _voiceCapture.CaptureTriggeredUtteranceAsync(ct);
+                        if (ct.IsCancellationRequested) return;
+                        if (samples.Length == 0)
+                        {
+                            string diag = _voiceCapture.LastDiagnostic;
+                            _ = Dispatcher.BeginInvoke(() => VoiceStatusText.Text = $"命中「{restored}」，但未捕获到语音信号 ({diag})");
+                            return;
+                        }
+                        await RunVoiceRepairSamplesAsync(samples, sr, restored, gameTitle);
                     }
-                    await RunVoiceRepairSamplesAsync(samples, sr, restored, gameTitle);
+                    catch (Exception ex)
+                    {
+                        AppLog.Write($"[VoiceRepair] 捕获处理失败: {ex.Message}");
+                    }
                 });
             }
         }
@@ -9204,8 +10526,16 @@ namespace LunaShell
                 VoiceStatusText.Text = $"测试文本「{sampleText}」未命中触发词门控，已跳过";
                 return;
             }
-            var (mono, sr) = BleepDetector.LoadMonoSamples(dlg.FileName);
-            await RunVoiceRepairSamplesAsync(mono, sr, restored, _attachedGameRecord?.Title ?? "manual_test");
+            try
+            {
+                var (mono, sr) = BleepDetector.LoadMonoSamples(dlg.FileName);
+                await RunVoiceRepairSamplesAsync(mono, sr, restored, _attachedGameRecord?.Title ?? "manual_test");
+            }
+            catch (Exception ex)
+            {
+                VoiceStatusText.Text = $"读取或处理音频失败: {ex.Message}";
+                AppLog.Write($"[VoiceRepair] 手动测试失败: {ex.Message}");
+            }
         }
 
         private void VoicePlayOrig_Click(object sender, RoutedEventArgs e)
@@ -9461,7 +10791,7 @@ namespace LunaShell
                                                 <TextBlock x:Name="DetailHeaderMeta" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" Margin="0,3,0,4" TextWrapping="Wrap" />
                                                 <Button x:Name="DetailVndbLinkBtn" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,6"
                                                         HorizontalAlignment="Left" Cursor="Hand" Visibility="Collapsed" Click="GameOpenVndb_Click"
-                                                        ToolTip="点击直接在浏览器中打开 VNDB 页面">
+                                                        ToolTip="点击在内置浏览器中打开 VNDB 页面">
                                                     <TextBlock x:Name="DetailVndbLinkText" Foreground="{StaticResource JbAccentHover}" TextDecorations="Underline" FontSize="11" TextTrimming="CharacterEllipsis" />
                                                 </Button>
                                                 <WrapPanel>
@@ -9482,8 +10812,8 @@ namespace LunaShell
                                         </DockPanel>
                                         <DockPanel Margin="0,0,0,7">
                                             <TextBlock Text="VNDB / 链接" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
-                                            <Button DockPanel.Dock="Right" Content="内置" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndbInternal_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
-                                            <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndb_Click" ToolTip="在系统浏览器中打开 VNDB" />
+                                            <Button DockPanel.Dock="Right" Content="外部" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndbExternal_Click" ToolTip="在系统默认浏览器中打开 VNDB" />
+                                            <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndb_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
                                             <Button DockPanel.Dock="Right" Content="刮削" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameFetchVndbDirect_Click" ToolTip="按输入链接直接拉取元数据与封面" />
                                             <TextBox x:Name="DetailVndbBox" Style="{StaticResource JbTextBox}" KeyDown="DetailVndbBox_KeyDown" />
                                         </DockPanel>
@@ -10010,21 +11340,56 @@ namespace LunaShell
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 
-                        <TextBlock Text="查词浏览器与工具" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                        <TextBlock Text="自定义搜索引擎 URL（使用 {q} 代表查询词）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
-                        <DockPanel Margin="0,0,0,14">
+                        <TextBlock Text="浏览器搜索引擎与防广告/去AI净化" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="默认浏览器引擎" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <ComboBox x:Name="BrowserEngineDefaultBox" Style="{StaticResource JbComboBox}" SelectionChanged="BrowserEngineDefaultBox_SelectionChanged">
+                                <ComboBoxItem Content="Google 无AI (udm=14)" Tag="google" />
+                                <ComboBoxItem Content="Google 纯净词典 (限定百科/词典站)" Tag="google_clean" />
+                                <ComboBoxItem Content="DuckDuckGo 纯HTML (零JS/零AI)" Tag="ddg" />
+                                <ComboBoxItem Content="Startpage (Google结果去追踪无AI)" Tag="startpage" />
+                                <ComboBoxItem Content="SearXNG (开源聚合)" Tag="searx" />
+                                <ComboBoxItem Content="自定义引擎 URL (下方填写)" Tag="custom" />
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Text="自定义搜索引擎 URL（使用 {q} 代表查询词，查词窗「自定义」与内置浏览器共用）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
+                        <DockPanel Margin="0,0,0,8">
                             <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="SaveCustomUrl_Click" />
                             <TextBox x:Name="CustomUrlBox" Style="{StaticResource JbTextBox}" />
                         </DockPanel>
+                        <WrapPanel Margin="0,0,0,12">
+                            <Button Content="预设: Google无AI" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://www.google.co.jp/search?q={q}&amp;udm=14&amp;hl=ja" Click="SearchPreset_Click" />
+                            <Button Content="预设: 纯词典百科站" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://www.google.co.jp/search?q={q}+(site:kotobank.jp+OR+site:weblio.jp+OR+site:dic.pixiv.net+OR+site:ja.wikipedia.org+OR+site:ja.wiktionary.org)&amp;udm=14" Click="SearchPreset_Click" />
+                            <Button Content="预设: DuckDuckGo HTML" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://html.duckduckgo.com/html/?q={q}" Click="SearchPreset_Click" />
+                            <Button Content="预设: Startpage" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://www.startpage.com/sp/search?query={q}" Click="SearchPreset_Click" />
+                            <Button Content="预设: 日文Wiktionary" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,0,4" Tag="https://ja.wiktionary.org/wiki/{q}" Click="SearchPreset_Click" />
+                        </WrapPanel>
+                        <CheckBox x:Name="WebBlockAdsAndAiBox" Style="{StaticResource JbCheckBox}" Content="启用网页净化（拦截广告网络 + 隐藏 Google AI 摘要 + 过滤垃圾站，结果旁可一键拉黑）" Margin="0,0,0,8" Checked="WebPurifyOptChanged" Unchecked="WebPurifyOptChanged" />
+                        <TextBlock Text="屏蔽域名黑名单（每行一个域名，搜索时自动隐藏且拦截其请求）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
+                        <Border Height="92" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,6">
+                            <TextBox x:Name="WebBlockedDomainsBox" Background="Transparent" Foreground="{StaticResource JbText}" BorderThickness="0" Padding="8,6" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Button Content="保存黑名单" Style="{StaticResource JbBtn}" Margin="0,0,8,0" Click="SaveWebBlockedDomains_Click" />
+                            <Button Content="恢复默认黑名单" Style="{StaticResource JbBtn}" Click="ResetWebBlockedDomains_Click" />
+                        </StackPanel>
                         <TextBlock Text="外部文本脚本编辑器命令（留空使用 Notepad；支持 {file}，例如 code &quot;{file}&quot;）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
                         <DockPanel Margin="0,0,0,14">
                             <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="SaveScriptEditor_Click" />
                             <TextBox x:Name="ScriptEditorCmdBox" Style="{StaticResource JbTextBox}" />
                         </DockPanel>
 
+                        <TextBlock Text="WebView2 共享数据目录（留空为程序目录下的 webview_data；多编译目录可填同一路径如 %LocalAppData%\LunaShell\webview_data，修改后重启生效）："
+                                   FontSize="12" Foreground="{StaticResource JbTextMuted}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <DockPanel Margin="0,0,0,14">
+                            <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="SaveWebViewDataDir_Click" />
+                            <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="BrowseWebViewDataDir_Click" />
+                            <TextBox x:Name="WebViewDataDirBox" Style="{StaticResource JbTextBox}" ToolTip="留空使用便携目录 webview_data" />
+                        </DockPanel>
                         <WrapPanel>
                             <Button Content="重置悬浮窗位置" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ResetPos_Click" />
                             <Button Content="选择 Yomitan 拓展..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="LoadYomitan_Click" />
+                            <Button Content="清理网页缓存 (保密码/词典)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ClearWebViewCache_Click" />
                             <Button Content="编辑动画脚本 (overlay_anim.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditAnimScript_Click" />
                             <Button Content="重载动画脚本" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ReloadAnimScript_Click" />
                             <Button Content="编辑默认文本脚本 (default.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditDefaultTextScript_Click" />
@@ -10177,6 +11542,9 @@ namespace LunaShell
             _hook.OnOutput += (info, text) => Dispatcher.BeginInvoke(() => HandleOutput(info, text));
 
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+            Deactivated += (_, __) => _hotkeyRecorder.Stop();
+            IsVisibleChanged += (_, __) => { if (!IsVisible) _hotkeyRecorder.Stop(); };
+            Closed += (_, __) => _hotkeyRecorder.Dispose();
             PreviewKeyDown += Workbench_PreviewKeyDown;
             _ready = true;
             UpdateStatusBar();
@@ -10229,7 +11597,6 @@ namespace LunaShell
         {
             SaveMetrics();
             try { AppLog.OnLine -= _logHandler; _hook.OnDisconnected -= _hookDiscHandler; } catch { }
-            try { RestoreAutoRoutedGameAudio(); } catch { }
             try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); _cable.Dispose(); } catch { }
             _allowClose = true;
             Close();
@@ -10267,7 +11634,7 @@ namespace LunaShell
         <PackAsTool>true</PackAsTool>
         <ToolCommandName>pship</ToolCommandName>
         <PackageId>PatchShip</PackageId>
-        <Version>1.0.0</Version>
+        <Version>1.0.1</Version>
     </PropertyGroup>
 </Project>
 ```
@@ -10581,6 +11948,7 @@ static int Run(string[] args)
     }
 
     var untrackedBefore = GetUntrackedFiles(repoRoot);
+    var backups = CaptureFileBackups(repoRoot, appliedFiles);
 
     if (isSearchReplaceMode)
     {
@@ -10604,7 +11972,7 @@ static int Run(string[] args)
         {
             if (!ApplyDiffChunkActual(chunk, repoRoot, out var err))
             {
-                RollbackChanges(repoRoot, appliedFiles, untrackedBefore);
+                RollbackChanges(repoRoot, backups, untrackedBefore);
                 throw new InvalidOperationException($"应用 Diff 失败 ({path}): {err}（已自动回滚）");
             }
         }
@@ -10619,11 +11987,28 @@ static int Run(string[] args)
             var buildCode = RunLive("dotnet", ["build", sln, "-c", opt.Config], repoRoot);
             if (buildCode != 0)
             {
-                RollbackChanges(repoRoot, appliedFiles, untrackedBefore);
+                RollbackChanges(repoRoot, backups, untrackedBefore);
                 WriteLineColor("\n[FAIL] 编译失败，已自动回滚本次补丁写入（含新建文件），并阻断 commit/push。", ConsoleColor.Red);
                 return buildCode;
             }
             WriteLineColor($"[OK] 编译通过 ({opt.Config})。", ConsoleColor.Green);
+        }
+
+        if (appliedFiles.Any(f => f.StartsWith("tools/PatchShip/", StringComparison.OrdinalIgnoreCase)))
+        {
+            var psProj = Path.Combine(repoRoot, "tools", "PatchShip", "PatchShip.csproj");
+            if (File.Exists(psProj))
+            {
+                WriteLineColor($"\n[Build] dotnet build {Path.GetFileName(psProj)} -c {opt.Config}", ConsoleColor.Cyan);
+                var psCode = RunLive("dotnet", ["build", psProj, "-c", opt.Config], repoRoot);
+                if (psCode != 0)
+                {
+                    RollbackChanges(repoRoot, backups, untrackedBefore);
+                    WriteLineColor("\n[FAIL] PatchShip 编译失败，已自动回滚本次补丁写入。", ConsoleColor.Red);
+                    return psCode;
+                }
+                WriteLineColor("[OK] PatchShip 编译通过（如需更新全局 pship 命令请重新 pack + tool update）。", ConsoleColor.Green);
+            }
         }
     }
 
@@ -10735,7 +12120,18 @@ static HashSet<string> GetUntrackedFiles(string repoRoot)
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 }
 
-static void RollbackChanges(string repoRoot, IEnumerable<string> touchedFiles, HashSet<string> untrackedBefore)
+static Dictionary<string, byte[]?> CaptureFileBackups(string repoRoot, IEnumerable<string> relPaths)
+{
+    var backups = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+    foreach (var rel in relPaths.Distinct(StringComparer.OrdinalIgnoreCase))
+    {
+        var full = Path.Combine(repoRoot, rel);
+        backups[full] = File.Exists(full) ? File.ReadAllBytes(full) : null;
+    }
+    return backups;
+}
+
+static void RollbackChanges(string repoRoot, Dictionary<string, byte[]?> backups, HashSet<string> untrackedBefore)
 {
     var untrackedNow = GetUntrackedFiles(repoRoot);
     foreach (var f in untrackedNow.Except(untrackedBefore, StringComparer.OrdinalIgnoreCase))
@@ -10744,9 +12140,23 @@ static void RollbackChanges(string repoRoot, IEnumerable<string> touchedFiles, H
         try { if (File.Exists(full)) File.Delete(full); } catch { }
     }
 
-    var list = touchedFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-    if (list.Count > 0)
-        RunCapture("git", ["restore", "--worktree", "--", .. list], repoRoot);
+    foreach (var (full, origBytes) in backups)
+    {
+        try
+        {
+            if (origBytes is null)
+            {
+                if (File.Exists(full)) File.Delete(full);
+            }
+            else
+            {
+                var dir = Path.GetDirectoryName(full);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllBytes(full, origBytes);
+            }
+        }
+        catch { }
+    }
 }
 
 static (string? Subject, string? Branch, List<SearchReplaceBlock> Blocks, string? DiffText) ParseInput(string raw)
@@ -10764,10 +12174,10 @@ static (string? Subject, string? Branch, List<SearchReplaceBlock> Blocks, string
         {
             break;
         }
-        var sm = Regex.Match(l, @"^Subject:\s*(?:\[PATCH[^\]]*\]\s*)?(.+)$", RegexOptions.IgnoreCase);
+        var sm = Regex.Match(l, @"^\s*(?:\*{0,2})Subject:(?:\*{0,2})\s*(?:\[PATCH[^\]]*\]\s*)?(.+)$", RegexOptions.IgnoreCase);
         if (sm.Success && subject is null) subject = sm.Groups[1].Value.Trim();
 
-        var bm = Regex.Match(l, @"^Branch:\s*(.+)$", RegexOptions.IgnoreCase);
+        var bm = Regex.Match(l, @"^\s*(?:\*{0,2})Branch:(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
         if (bm.Success && branch is null) branch = bm.Groups[1].Value.Trim();
     }
 
@@ -10855,7 +12265,7 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                     break;
                 }
 
-                var newFileMatch = Regex.Match(line, @"^(?:NEW_FILE|CREATE_FILE):\s*(.+)$", RegexOptions.IgnoreCase);
+                var newFileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*)?(?:\*{0,2})(?:NEW_FILE|CREATE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
                 if (newFileMatch.Success)
                 {
                     currentFile = CleanPath(newFileMatch.Groups[1].Value);
@@ -10865,7 +12275,7 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                     break;
                 }
 
-                var delFileMatch = Regex.Match(line, @"^(?:DELETE_FILE|REMOVE_FILE):\s*(.+)$", RegexOptions.IgnoreCase);
+                var delFileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*)?(?:\*{0,2})(?:DELETE_FILE|REMOVE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
                 if (delFileMatch.Success)
                 {
                     var delPath = CleanPath(delFileMatch.Groups[1].Value);
@@ -10878,7 +12288,7 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                     break;
                 }
 
-                var fileMatch = Regex.Match(line, @"^(?:(?:\/\/|#)\s*FILE:\s*|FILE:\s*|(?:\*{3}|#{2,6})\s+)(.+)$", RegexOptions.IgnoreCase);
+                var fileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*FILE:\s*|(?:\*{0,2})FILE:(?:\*{0,2})\s*|(?:\*{3}|#{2,6})\s+)(.+)$", RegexOptions.IgnoreCase);
                 if (fileMatch.Success)
                 {
                     var cand = CleanPath(fileMatch.Groups[1].Value);
@@ -11165,6 +12575,11 @@ static string ReindentReplace(string normReplace, string normSearch, string matc
     if (searchBaseIndent == srcBaseIndent) return normReplace;
 
     var rLines = normReplace.Split('\n');
+    int dedentDelta = (searchBaseIndent.Length > srcBaseIndent.Length &&
+                       searchBaseIndent.All(c => c == ' ') &&
+                       srcBaseIndent.All(c => c == ' '))
+        ? searchBaseIndent.Length - srcBaseIndent.Length
+        : 0;
     for (int i = 0; i < rLines.Length; i++)
     {
         if (string.IsNullOrWhiteSpace(rLines[i]))
@@ -11174,6 +12589,13 @@ static string ReindentReplace(string normReplace, string normSearch, string matc
         }
         if (rLines[i].StartsWith(searchBaseIndent, StringComparison.Ordinal))
             rLines[i] = srcBaseIndent + rLines[i][searchBaseIndent.Length..];
+        else if (dedentDelta > 0)
+        {
+            int leadSpaces = 0;
+            while (leadSpaces < rLines[i].Length && rLines[i][leadSpaces] == ' ') leadSpaces++;
+            int trim = Math.Min(dedentDelta, leadSpaces);
+            rLines[i] = rLines[i][trim..];
+        }
     }
     return string.Join('\n', rLines);
 }

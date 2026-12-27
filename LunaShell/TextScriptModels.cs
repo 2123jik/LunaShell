@@ -54,6 +54,35 @@ function process(ctx) {
     }
   }
 
+  // 自动拦截历史窗口 (Backlog) 滚动重绘导致的爆发拼接串
+  const segs = s.match(/(?:[^\s「『」』]{1,18})?[「『][^「『」』]+[」』]/g) || [];
+  if (segs.length >= 3) {
+    const recent = Array.isArray(ctx.state.recent) ? ctx.state.recent : [];
+    const seenInBurst = new Set();
+    let dupCount = 0;
+    let recentHits = 0;
+    for (const seg of segs) {
+      const key = seg.trim();
+      if (key.length < 8) continue;
+      if (seenInBurst.has(key)) dupCount++;
+      seenInBurst.add(key);
+      if (recent.includes(key)) recentHits++;
+    }
+    if (dupCount >= 1 || recentHits >= 2) {
+      return { drop: true };
+    }
+  }
+
+  const pushRecent = (sp, tx) => {
+    const list = Array.isArray(ctx.state.recent) ? ctx.state.recent : [];
+    const full = (sp ? sp + tx : tx).trim();
+    const body = tx.trim();
+    if (full.length >= 8) list.push(full);
+    if (body.length >= 8 && body !== full) list.push(body);
+    if (list.length > 80) list.splice(0, list.length - 80);
+    ctx.state.recent = list;
+  };
+
   const fmt = t => t.replace(/([」』])\s*([「『])/g, '$1\n$2');
 
   if (ctx.autoExtractSpeaker !== false) {
@@ -68,28 +97,36 @@ function process(ctx) {
     let m = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]\s*([\s\S]+)$/);
     if (m) {
       ctx.state.pendingSpeaker = '';
-      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+      const sp1 = m[1].trim(), tx1 = fmt(m[2].trim());
+      pushRecent(sp1, tx1);
+      return { speaker: sp1, text: tx1 };
     }
 
     // 2. 拆分 “说话人「台词」” / “说话人\n「台词」” / “说话人：「台词」”
     m = s.match(/^([^\n「『【\[〔＜<（(。！？…、,.!?]{1,22}?)[：:\s\u3000]*([「『][\s\S]+)$/);
     if (m) {
       ctx.state.pendingSpeaker = '';
-      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+      const sp2 = m[1].trim(), tx2 = fmt(m[2].trim());
+      pushRecent(sp2, tx2);
+      return { speaker: sp2, text: tx2 };
     }
 
     // 3. 拆分 “说话人：台词”
     m = s.match(/^([^\s\n「『【\[〔＜<：:。！？…、,.!?]{1,18})[：:]\s*([^\n][\s\S]*)$/);
     if (m && !/^https?$/i.test(m[1]) && !/^\d+$/.test(m[1])) {
       ctx.state.pendingSpeaker = '';
-      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+      const sp3 = m[1].trim(), tx3 = fmt(m[2].trim());
+      pushRecent(sp3, tx3);
+      return { speaker: sp3, text: tx3 };
     }
   }
 
   // 4. 若来自专用人名线程或上一条独立人名行，自动附着说话人
   let sp = (ctx.speakerHint || ctx.state.pendingSpeaker || '').trim();
   ctx.state.pendingSpeaker = '';
-  return { speaker: sp, text: fmt(s) };
+  const txFinal = fmt(s);
+  pushRecent(sp, txFinal);
+  return { speaker: sp, text: txFinal };
 }
 ";
 

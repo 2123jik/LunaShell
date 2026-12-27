@@ -100,12 +100,23 @@ namespace LunaShell
             }
 
             double neighborRms = Math.Max(leftRms, rightRms);
-            double targetRms = neighborRms * 0.78; // 日语「ん」略低于相邻元音 ~2dB
+            double targetRms = neighborRms * 0.68; // 日语「ん」略低于相邻元音，听感更自然
             double outRms = Math.Sqrt(outSq / spanLen);
             float gain = (outRms > 1e-5 && targetRms > 1e-5) ? Math.Clamp((float)(targetRms / outRms), 0.2f, 3.0f) : 1f;
 
+            // 自然包络：长缺口(>=140ms)尾部模拟塞音前的软腭闭塞收音，接「こ」的 k 爆破更自然
+            int taperStart = spanLen >= (int)(sampleRate * 0.14) ? (int)(spanLen * 0.76) : spanLen;
+            int taperLen = Math.Max(1, spanLen - taperStart);
             for (int i = 0; i < spanLen; i++)
-                fill[i] = Math.Clamp(fill[i] * gain, -0.95f, 0.95f);
+            {
+                float env = 1f;
+                if (i >= taperStart)
+                {
+                    float t = (float)(i - taperStart) / taperLen;
+                    env = 0.16f + 0.84f * 0.5f * (1f + MathF.Cos(MathF.PI * t));
+                }
+                fill[i] = Math.Clamp(fill[i] * gain * env, -0.95f, 0.95f);
+            }
             return fill;
         }
 

@@ -64,20 +64,23 @@ namespace LunaShell
 
             foreach (var sp in spans)
             {
-                double ps = Math.Max(0, sp.StartMs - pad);
-                double pe = Math.Min(totalMs, sp.EndMs + pad);
+                // 纯振荡器哔声起止边界利落，少外扩以保留完整「ま」尾音与「こ」起音
+                double spanPad = sp.IsPureMute ? pad : Math.Min(pad, 6);
+                int fadeMs = sp.IsPureMute ? 16 : 10;
+                double ps = Math.Max(0, sp.StartMs - spanPad);
+                double pe = Math.Min(totalMs, sp.EndMs + spanPad);
                 double durMs = pe - ps;
 
                 if (durMs >= 220 && NasalInpainter.TryLoadWordBankSample(restoredText, out var bankMono, out int bankSr, out bankWord))
                 {
                     float[] resampled = AudioSplicer.ResampleMono(bankMono, bankSr, sampleRate);
-                    AudioSplicer.SpliceSegmentWithCrossfade(finalOut, resampled, sampleRate, ps, pe, 16);
+                    AudioSplicer.SpliceSegmentWithCrossfade(finalOut, resampled, sampleRate, ps, pe, fadeMs);
                     usedBank = true;
                 }
                 else
                 {
                     float[] nasal = NasalInpainter.SynthesizeNasalFill(notched, sampleRate, ps, pe);
-                    AudioSplicer.SpliceSegmentWithCrossfade(finalOut, nasal, sampleRate, ps, pe, 16);
+                    AudioSplicer.SpliceSegmentWithCrossfade(finalOut, nasal, sampleRate, ps, pe, fadeMs);
                 }
             }
 

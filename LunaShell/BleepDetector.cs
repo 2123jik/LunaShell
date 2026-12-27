@@ -108,7 +108,7 @@ namespace LunaShell
             var bleepCandidates = new List<(double tMs, double rms, float freq)>();
             foreach (var f in frameSpec)
             {
-                if (f.rms > minBleepRms && f.freq >= minFreq && f.freq <= maxFreq && f.ratio > 0.68)
+                if (f.rms > minBleepRms && f.freq >= minFreq && f.freq <= maxFreq && f.ratio > 0.80)
                     bleepCandidates.Add((f.tMs, f.rms, f.freq));
             }
 
@@ -130,12 +130,12 @@ namespace LunaShell
             {
                 bool breakHere = (i == frames.Count) ||
                     (frames[i].tMs - frames[i - 1].tMs > hopMs * 2.5) ||
-                    (Math.Abs(frames[i].freq - frames[i - 1].freq) > 18f);
+                    (Math.Abs(frames[i].freq - frames[i - 1].freq) > 10f);
                 if (!breakHere) continue;
 
                 int count = i - s;
                 double durMs = (frames[i - 1].tMs - frames[s].tMs) + hopMs;
-                if (count >= 4 && durMs >= 45)
+                if (count >= 12 && durMs >= 100)
                 {
                     double fMean = 0, rMean = 0;
                     for (int k = s; k < i; k++) { fMean += frames[k].freq; rMean += frames[k].rms; }
@@ -148,7 +148,7 @@ namespace LunaShell
                     }
                     double fStd = Math.Sqrt(fVar / count);
                     double rCv = Math.Sqrt(rVar / count) / (rMean + 1e-9);
-                    if (fStd <= 10.0 && rCv <= 0.18)
+                    if (fStd <= 5.5 && rCv <= 0.12)
                         res.Add(new CensoredSpan(frames[s].tMs, frames[i - 1].tMs + hopMs, (float)fMean, false));
                 }
                 s = i;

@@ -118,6 +118,9 @@ namespace LunaShell
             _hook.OnOutput += (info, text) => Dispatcher.BeginInvoke(() => HandleOutput(info, text));
 
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+            Deactivated += (_, __) => _hotkeyRecorder.Stop();
+            IsVisibleChanged += (_, __) => { if (!IsVisible) _hotkeyRecorder.Stop(); };
+            Closed += (_, __) => _hotkeyRecorder.Dispose();
             PreviewKeyDown += Workbench_PreviewKeyDown;
             _ready = true;
             UpdateStatusBar();

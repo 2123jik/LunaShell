@@ -44,12 +44,7 @@ namespace LunaShell
     padding: 1px 6px; font-size: 10px; border-radius: 4px;
     background: rgba(53,116,240,0.85); color: #fff; pointer-events: none;
   }
-  #bubble {
-    display: none; position: absolute; right: 6px; bottom: 6px;
-    padding: 2px 9px; font-size: 12px; border-radius: 99px;
-    background: #3574F0; color: #fff; cursor: pointer; user-select: none;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-  }
+
   #toast {
     display: none; position: absolute; left: 36px; bottom: 4px;
     padding: 2px 8px; font-size: 11px; border-radius: 4px;
@@ -78,7 +73,6 @@ namespace LunaShell
     <div id='text-wrap'>
       <div id='text'>LunaShell 已就绪 · 点 ▤ 启动或附加游戏</div>
       <div id='hist-badge'></div>
-      <div id='bubble'>查</div>
       <div id='toast'></div>
     </div>
   </div>
@@ -88,7 +82,6 @@ namespace LunaShell
   const speakerEl = document.getElementById('speaker');
   const textEl = document.getElementById('text');
   const rootEl = document.getElementById('root');
-  const bubble = document.getElementById('bubble');
   const badge = document.getElementById('hist-badge');
   const toast = document.getElementById('toast');
   let toastTimer = null;
@@ -117,10 +110,20 @@ namespace LunaShell
   document.getElementById('close').onclick = () => send({ action: 'exit' });
 
   const currentSel = () => (window.getSelection()?.toString() || '').trim();
-  document.addEventListener('mouseup', () => { bubble.style.display = currentSel() ? 'block' : 'none'; });
-  bubble.addEventListener('click', e => { e.stopPropagation(); const sel = currentSel(); if (!sel) return; bubble.style.display = 'none'; send({ action: 'lookup', word: sel }); });
+  let lastCopyLookupAt = 0;
+  function lookupSelectionOnCopy() {
+    const sel = currentSel();
+    if (!sel) return;
+    const now = Date.now();
+    if (now - lastCopyLookupAt < 180) return;
+    lastCopyLookupAt = now;
+    send({ action: 'lookup', word: sel });
+  }
+  document.addEventListener('copy', () => setTimeout(lookupSelectionOnCopy, 0));
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.key.toLowerCase() === 'c') { const sel = currentSel(); if (sel) send({ action: 'lookup', word: sel }); }
+    if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'c') {
+      if (currentSel()) setTimeout(lookupSelectionOnCopy, 30);
+    }
     if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); send({ action: 'open_palette' }); }
     if (e.key === 'PageUp' || (e.key === 'ArrowUp' && !currentSel())) { e.preventDefault(); send({ action: 'wheel', delta: 1 }); }
     if (e.key === 'PageDown' || (e.key === 'ArrowDown' && !currentSel())) { e.preventDefault(); send({ action: 'wheel', delta: -1 }); }
@@ -143,7 +146,6 @@ namespace LunaShell
   window.chrome.webview.addEventListener('message', e => {
     if (!e.data) return;
     if (e.data.type === 'text') {
-      bubble.style.display = 'none';
       const isHist = !!e.data.badge;
       if (isHist) { badge.textContent = e.data.badge; badge.style.display = 'block'; }
       else { badge.style.display = 'none'; }

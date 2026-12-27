@@ -35,22 +35,67 @@ namespace LunaShell
             }
         }
 
-        private void MagpieHotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        private readonly HotkeyRecorder _hotkeyRecorder = new HotkeyRecorder();
+        private readonly System.Collections.Generic.HashSet<TextBox> _boundHotkeyBoxes = new System.Collections.Generic.HashSet<TextBox>();
+
+        private void AttachHotkeyRecorder(TextBox tb)
         {
-            e.Handled = true;
-            if (e.Key == Key.Back || e.Key == Key.Delete)
+            if (tb == null || !_boundHotkeyBoxes.Add(tb)) return;
+            tb.GotKeyboardFocus += (s, _) =>
+            {
+                if (s is TextBox box)
+                    _hotkeyRecorder.Start(box, CommitRecordedHotkey, ClearRecordedHotkey);
+            };
+            tb.LostKeyboardFocus += (_, __) => _hotkeyRecorder.Stop();
+        }
+
+        private void CommitRecordedHotkey(TextBox tb, string formatted)
+        {
+            if (ReferenceEquals(tb, MagpieHotkeyBox))
+            {
+                MagpieHotkeyBox.Text = formatted;
+                SharedWebViewEnv.Config.MagpieHotkey = formatted;
+                SharedWebViewEnv.SaveConfig();
+            }
+            else if (ReferenceEquals(tb, ScreenshotSendBox))
+            {
+                ScreenshotSendBox.Text = formatted;
+                SharedWebViewEnv.Config.ScreenshotSendKey = formatted;
+                SharedWebViewEnv.SaveConfig();
+            }
+            else if (tb.Tag is string action)
+            {
+                tb.Text = formatted;
+                SharedWebViewEnv.Config.Hotkeys[action] = formatted;
+                SharedWebViewEnv.SaveConfig();
+                _onHotkeySettingChanged?.Invoke();
+            }
+        }
+
+        private void ClearRecordedHotkey(TextBox tb)
+        {
+            if (ReferenceEquals(tb, MagpieHotkeyBox))
             {
                 MagpieHotkeyBox.Text = "Win+Shift+A";
                 SharedWebViewEnv.Config.MagpieHotkey = "Win+Shift+A";
                 SharedWebViewEnv.SaveConfig();
-                return;
             }
-            string formatted = GlobalHotkeyHelper.FormatKeyEvent(e);
-            if (string.IsNullOrEmpty(formatted)) return;
-            MagpieHotkeyBox.Text = formatted;
-            SharedWebViewEnv.Config.MagpieHotkey = formatted;
-            SharedWebViewEnv.SaveConfig();
+            else if (ReferenceEquals(tb, ScreenshotSendBox))
+            {
+                ScreenshotSendBox.Text = "Win+Shift+S";
+                SharedWebViewEnv.Config.ScreenshotSendKey = "Win+Shift+S";
+                SharedWebViewEnv.SaveConfig();
+            }
+            else if (tb.Tag is string action)
+            {
+                tb.Text = "";
+                SharedWebViewEnv.Config.Hotkeys[action] = "";
+                SharedWebViewEnv.SaveConfig();
+                _onHotkeySettingChanged?.Invoke();
+            }
         }
+
+        private void MagpieHotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e) => e.Handled = true;
 
         private void SaveMagpie_Click(object sender, RoutedEventArgs e)
         {
@@ -91,35 +136,8 @@ namespace LunaShell
             AppLog.Write("已保存 Locale Emulator / 启动器配置");
         }
 
-        private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (sender is not TextBox tb || tb.Tag is not string action) return;
-            e.Handled = true;
-            if (e.Key == Key.Back || e.Key == Key.Delete)
-            {
-                tb.Text = "";
-                SharedWebViewEnv.Config.Hotkeys[action] = "";
-                SharedWebViewEnv.SaveConfig();
-                _onHotkeySettingChanged?.Invoke();
-                return;
-            }
-            string formatted = GlobalHotkeyHelper.FormatKeyEvent(e);
-            if (string.IsNullOrEmpty(formatted)) return;
-            tb.Text = formatted;
-            SharedWebViewEnv.Config.Hotkeys[action] = formatted;
-            SharedWebViewEnv.SaveConfig();
-            _onHotkeySettingChanged?.Invoke();
-        }
-
-        private void SendKeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            e.Handled = true;
-            string formatted = GlobalHotkeyHelper.FormatKeyEvent(e);
-            if (string.IsNullOrEmpty(formatted)) return;
-            ScreenshotSendBox.Text = formatted;
-            SharedWebViewEnv.Config.ScreenshotSendKey = formatted;
-            SharedWebViewEnv.SaveConfig();
-        }
+        private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e) => e.Handled = true;
+        private void SendKeyBox_PreviewKeyDown(object sender, KeyEventArgs e) => e.Handled = true;
 
         private void ResetHotkeys_Click(object sender, RoutedEventArgs e)
         {

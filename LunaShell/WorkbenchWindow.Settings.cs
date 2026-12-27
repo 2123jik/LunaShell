@@ -110,10 +110,13 @@ namespace LunaShell
             };
             foreach (var b in boxes)
             {
+                AttachHotkeyRecorder(b);
                 if (b.Tag is string act)
                     b.Text = SharedWebViewEnv.GetHotkey(act);
             }
-            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Alt+Shift+S";
+            AttachHotkeyRecorder(MagpieHotkeyBox);
+            AttachHotkeyRecorder(ScreenshotSendBox);
+            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Win+Shift+S";
         }
 
         private void UpdateSettingLabels()

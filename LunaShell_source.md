@@ -1,6 +1,6 @@
 # Project Source Export: LunaShell
-Generated: 2026-12-27 16:25:57
-Files: 73
+Generated: 2026-12-27 17:29:56
+Files: 72
 
 ## File Index
 - LunaHookBridge32/LunaHookBridge32.csproj (10 lines)
@@ -11,26 +11,27 @@ Files: 73
 - LunaShell/app.manifest (9 lines)
 - LunaShell/App.xaml (12 lines)
 - LunaShell/App.xaml.cs (39 lines)
-- LunaShell/AppConfig.cs (97 lines)
+- LunaShell/AppAudioRouter.cs (142 lines)
+- LunaShell/AppConfig.cs (98 lines)
 - LunaShell/AppLog.cs (39 lines)
-- LunaShell/AudioSplicer.cs (145 lines)
+- LunaShell/AudioSplicer.cs (168 lines)
 - LunaShell/BleepDetector.cs (199 lines)
 - LunaShell/CableDspEngine.cs (163 lines)
 - LunaShell/CommandPaletteWindow.xaml (44 lines)
 - LunaShell/CommandPaletteWindow.xaml.cs (111 lines)
 - LunaShell/DictBrowserWindow.Commands.cs (149 lines)
 - LunaShell/DictBrowserWindow.xaml (91 lines)
-- LunaShell/DictBrowserWindow.xaml.cs (184 lines)
+- LunaShell/DictBrowserWindow.xaml.cs (197 lines)
 - LunaShell/GameAudioCapture.cs (219 lines)
-- LunaShell/GameDb.cs (197 lines)
-- LunaShell/GameLauncher.cs (192 lines)
-- LunaShell/GameModels.cs (110 lines)
-- LunaShell/GlobalHotkeyHelper.cs (140 lines)
+- LunaShell/GameDb.cs (199 lines)
+- LunaShell/GameLauncher.cs (202 lines)
+- LunaShell/GameModels.cs (111 lines)
+- LunaShell/GlobalHotkeyHelper.cs (171 lines)
 - LunaShell/HistoryStore.cs (132 lines)
-- LunaShell/HookManager.cs (158 lines)
-- LunaShell/HookThreadItem.cs (66 lines)
+- LunaShell/HookManager.cs (169 lines)
+- LunaShell/HookThreadItem.cs (74 lines)
 - LunaShell/JetBrainsTheme.xaml (467 lines)
-- LunaShell/LineDb.cs (167 lines)
+- LunaShell/LineDb.cs (169 lines)
 - LunaShell/LunaBridge32Client.cs (69 lines)
 - LunaShell/LunaHookNative.cs (112 lines)
 - LunaShell/LunaShell.csproj (30 lines)
@@ -38,44 +39,42 @@ Files: 73
 - LunaShell/NasalInpainter.cs (157 lines)
 - LunaShell/NativeInjector.cs (127 lines)
 - LunaShell/OverlayDefaultAnim.cs (100 lines)
-- LunaShell/OverlayHtmlTemplate.cs (194 lines)
-- LunaShell/OverlayWindow.Anim.cs (120 lines)
-- LunaShell/OverlayWindow.Hotkeys.cs (172 lines)
+- LunaShell/OverlayHtmlTemplate.cs (196 lines)
+- LunaShell/OverlayWindow.Anim.cs (125 lines)
+- LunaShell/OverlayWindow.Hotkeys.cs (208 lines)
 - LunaShell/OverlayWindow.Magpie.cs (88 lines)
-- LunaShell/OverlayWindow.Messages.cs (80 lines)
+- LunaShell/OverlayWindow.Messages.cs (83 lines)
 - LunaShell/OverlayWindow.xaml (16 lines)
-- LunaShell/OverlayWindow.xaml.cs (186 lines)
-- LunaShell/RealtimeBeepGuard.cs (156 lines)
-- LunaShell/RealtimeCablePassthrough.cs (218 lines)
-- LunaShell/SharedWebViewEnv.cs (125 lines)
-- LunaShell/TextScriptEngine.cs (199 lines)
-- LunaShell/TextScriptModels.cs (155 lines)
-- LunaShell/TextScriptSandbox.cs (83 lines)
-- LunaShell/TrayIconHelper.cs (89 lines)
+- LunaShell/OverlayWindow.xaml.cs (188 lines)
+- LunaShell/RealtimeBeepGuard.cs (170 lines)
+- LunaShell/RealtimeCablePassthrough.cs (274 lines)
+- LunaShell/SharedWebViewEnv.cs (133 lines)
+- LunaShell/TextScriptEngine.cs (209 lines)
+- LunaShell/TextScriptModels.cs (158 lines)
+- LunaShell/TextScriptSandbox.cs (88 lines)
+- LunaShell/TrayIconHelper.cs (101 lines)
 - LunaShell/VndbClient.cs (159 lines)
 - LunaShell/VndbSearchWindow.xaml (74 lines)
 - LunaShell/VndbSearchWindow.xaml.cs (90 lines)
 - LunaShell/VoiceModels.cs (72 lines)
-- LunaShell/VoiceServerLauncher.cs (74 lines)
-- LunaShell/VoiceServerTemplate.cs (134 lines)
-- LunaShell/VoiceUnbleepPipeline.cs (97 lines)
-- LunaShell/Win32.cs (162 lines)
-- LunaShell/WorkbenchWindow.Appearance.cs (130 lines)
-- LunaShell/WorkbenchWindow.Cable.cs (75 lines)
+- LunaShell/VoiceUnbleepPipeline.cs (98 lines)
+- LunaShell/Win32.cs (183 lines)
+- LunaShell/WorkbenchWindow.Appearance.cs (131 lines)
+- LunaShell/WorkbenchWindow.Cable.cs (82 lines)
 - LunaShell/WorkbenchWindow.Commands.cs (60 lines)
 - LunaShell/WorkbenchWindow.GameDetail.cs (187 lines)
-- LunaShell/WorkbenchWindow.Games.cs (179 lines)
+- LunaShell/WorkbenchWindow.Games.cs (178 lines)
 - LunaShell/WorkbenchWindow.History.cs (86 lines)
-- LunaShell/WorkbenchWindow.Hook.cs (147 lines)
-- LunaShell/WorkbenchWindow.Scripts.cs (188 lines)
+- LunaShell/WorkbenchWindow.Hook.cs (170 lines)
+- LunaShell/WorkbenchWindow.Scripts.cs (208 lines)
 - LunaShell/WorkbenchWindow.Settings.cs (123 lines)
 - LunaShell/WorkbenchWindow.ToolSettings.cs (176 lines)
 - LunaShell/WorkbenchWindow.Vndb.cs (89 lines)
-- LunaShell/WorkbenchWindow.Voice.cs (214 lines)
+- LunaShell/WorkbenchWindow.Voice.cs (281 lines)
 - LunaShell/WorkbenchWindow.xaml (818 lines)
-- LunaShell/WorkbenchWindow.xaml.cs (184 lines)
+- LunaShell/WorkbenchWindow.xaml.cs (196 lines)
 - tools/PatchShip/PatchShip.csproj (13 lines)
-- tools/PatchShip/Program.cs (806 lines)
+- tools/PatchShip/Program.cs (1200 lines)
 
 ## LunaHookBridge32/LunaHookBridge32.csproj
 ```xml
@@ -469,6 +468,152 @@ namespace LunaShell
 }
 ```
 
+## LunaShell/AppAudioRouter.cs
+```csharp
+using System;
+using System.Runtime.InteropServices;
+using System.Threading;
+using NAudio.CoreAudioApi;
+
+namespace LunaShell
+{
+    internal static class AppAudioRouter
+    {
+        private static readonly Guid IidWin11 = new Guid("ab3d4648-e242-459f-b02f-541c70306324");
+        private static readonly Guid IidWin10 = new Guid("2a59116d-6c4f-45e0-a74f-707e3fef9258");
+
+        [DllImport("combase.dll", ExactSpelling = true)]
+        private static extern int RoGetActivationFactory(IntPtr activatableClassId, ref Guid iid, out IntPtr factory);
+
+        [DllImport("combase.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern int WindowsCreateString(string sourceString, uint length, out IntPtr hstring);
+
+        [DllImport("combase.dll", ExactSpelling = true)]
+        private static extern int WindowsDeleteString(IntPtr hstring);
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int SetPersistedDefaultAudioEndpointDelegate(
+            IntPtr thisPtr, uint processId, int flow, int role, IntPtr deviceIdHString);
+
+        public static bool TryGetVbCableDevices(out string cableInputRenderId, out string cableOutputCaptureId)
+        {
+            cableInputRenderId = "";
+            cableOutputCaptureId = "";
+            try
+            {
+                using var en = new MMDeviceEnumerator();
+                foreach (var d in en.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
+                {
+                    using (d)
+                    {
+                        if (string.IsNullOrEmpty(cableInputRenderId) &&
+                            d.FriendlyName.IndexOf("CABLE Input", StringComparison.OrdinalIgnoreCase) >= 0)
+                            cableInputRenderId = d.ID;
+                    }
+                }
+                foreach (var d in en.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
+                {
+                    using (d)
+                    {
+                        if (string.IsNullOrEmpty(cableOutputCaptureId) &&
+                            d.FriendlyName.IndexOf("CABLE Output", StringComparison.OrdinalIgnoreCase) >= 0)
+                            cableOutputCaptureId = d.ID;
+                    }
+                }
+            }
+            catch { }
+            return !string.IsNullOrEmpty(cableInputRenderId) && !string.IsNullOrEmpty(cableOutputCaptureId);
+        }
+
+        public static bool TrySetAppRenderEndpoint(uint pid, string renderDeviceId, out string error)
+        {
+            error = "";
+            if (pid == 0) { error = "无效 PID"; return false; }
+
+            bool ok = false;
+            string errLocal = "";
+            var thread = new Thread(() =>
+            {
+                IntPtr cls = IntPtr.Zero;
+                IntPtr factory = IntPtr.Zero;
+                try
+                {
+                    const string clsName = "Windows.Media.Internal.AudioPolicyConfig";
+                    int hr = WindowsCreateString(clsName, (uint)clsName.Length, out cls);
+                    if (hr != 0 || cls == IntPtr.Zero)
+                    {
+                        errLocal = $"WindowsCreateString 失败 (0x{hr:X8})";
+                        return;
+                    }
+
+                    int slot = 25;
+                    var iid = IidWin11;
+                    hr = RoGetActivationFactory(cls, ref iid, out factory);
+                    if (hr != 0 || factory == IntPtr.Zero)
+                    {
+                        slot = 19;
+                        iid = IidWin10;
+                        hr = RoGetActivationFactory(cls, ref iid, out factory);
+                    }
+                    if (hr != 0 || factory == IntPtr.Zero)
+                    {
+                        errLocal = $"无法获取 AudioPolicyConfig (0x{hr:X8})";
+                        return;
+                    }
+
+                    IntPtr vtbl = Marshal.ReadIntPtr(factory);
+                    IntPtr fnPtr = Marshal.ReadIntPtr(vtbl, slot * IntPtr.Size);
+                    var setFn = Marshal.GetDelegateForFunctionPointer<SetPersistedDefaultAudioEndpointDelegate>(fnPtr);
+
+                    IntPtr hDev = IntPtr.Zero;
+                    try
+                    {
+                        if (!string.IsNullOrEmpty(renderDeviceId))
+                        {
+                            string swd = $@"\\?\SWD#MMDEVAPI#{renderDeviceId}#{{e6327cad-dcec-4949-ae8a-991e976a79d2}}";
+                            hr = WindowsCreateString(swd, (uint)swd.Length, out hDev);
+                            if (hr != 0)
+                            {
+                                errLocal = $"创建设备 HSTRING 失败 (0x{hr:X8})";
+                                return;
+                            }
+                        }
+
+                        int hr0 = setFn(factory, pid, 0, 0, hDev);
+                        int hr1 = setFn(factory, pid, 0, 1, hDev);
+                        if (hr0 != 0 && hr1 != 0)
+                        {
+                            errLocal = $"SetPersistedDefaultAudioEndpoint 失败 (0x{hr0:X8} / 0x{hr1:X8})";
+                            return;
+                        }
+                        ok = true;
+                    }
+                    finally
+                    {
+                        if (hDev != IntPtr.Zero) WindowsDeleteString(hDev);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    errLocal = ex.Message;
+                }
+                finally
+                {
+                    if (factory != IntPtr.Zero) Marshal.Release(factory);
+                    if (cls != IntPtr.Zero) WindowsDeleteString(cls);
+                }
+            });
+            thread.SetApartmentState(ApartmentState.MTA);
+            thread.Start();
+            thread.Join();
+
+            error = errLocal;
+            return ok;
+        }
+    }
+}
+```
+
 ## LunaShell/AppConfig.cs
 ```csharp
 using System.Collections.Generic;
@@ -516,15 +661,16 @@ namespace LunaShell
         public string DefaultLeProfile { get; set; } = "";
         public string DefaultLaunchTemplate { get; set; } = "";
         public bool AutoAttachLaunchedGame { get; set; } = true;
-        public string ScreenshotSendKey { get; set; } = "Alt+Shift+S";
+        public string ScreenshotSendKey { get; set; } = "Win+Shift+S";
         public string ScriptEditorCmd { get; set; } = "";
         public double DictWidth { get; set; } = 1280;
         public double DictHeight { get; set; } = 780;
         public double DictSplitWidth { get; set; } = 460;
         public double WorkbenchWidth { get; set; } = 1120;
         public double WorkbenchHeight { get; set; } = 700;
+        public int ConfigVersion { get; set; } = 0;
         public int GameCardHeight { get; set; } = 220;
-        public bool VoiceRepairEnabled { get; set; } = false;
+        public bool VoiceRepairEnabled { get; set; } = true;
         public bool VoiceAutoCaptureOnTrigger { get; set; } = true;
         public bool VoiceAutoPlayRepaired { get; set; } = true;
         public string VoiceWatchDir { get; set; } = "";
@@ -617,6 +763,7 @@ namespace LunaShell
 ```csharp
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using NAudio.Dsp;
 using NAudio.Wave;
@@ -648,17 +795,29 @@ namespace LunaShell
 
     public static class AudioSplicer
     {
-        public static bool TryNotchFilter(float[] mono, int sampleRate, List<CensoredSpan> spans, out float[] filtered)
+        private static readonly object _playLock = new object();
+        private static CancellationTokenSource _playCts;
+
+        public static bool TryNotchFilter(float[] mono, int sampleRate, List<CensoredSpan> spans, out float[] filtered, out List<CensoredSpan> remainingSpans)
         {
             filtered = (float[])mono.Clone();
+            remainingSpans = new List<CensoredSpan>();
             bool anyAdditiveRecovered = false;
 
             foreach (var sp in spans)
             {
-                if (sp.IsPureMute || sp.DominantFreqHz <= 0) continue;
+                if (sp.IsPureMute || sp.DominantFreqHz <= 0)
+                {
+                    remainingSpans.Add(sp);
+                    continue;
+                }
                 int sIdx = Math.Clamp((int)((sp.StartMs - 10) / 1000.0 * sampleRate), 0, filtered.Length);
                 int eIdx = Math.Clamp((int)((sp.EndMs + 10) / 1000.0 * sampleRate), sIdx, filtered.Length);
-                if (eIdx - sIdx < 64) continue;
+                if (eIdx - sIdx < 64)
+                {
+                    remainingSpans.Add(sp);
+                    continue;
+                }
 
                 var notch1 = BiQuadFilter.NotchFilter(sampleRate, sp.DominantFreqHz, 8f);
                 var notch2 = sp.DominantFreqHz * 2f < sampleRate * 0.48f
@@ -677,6 +836,8 @@ namespace LunaShell
                 double neighborRms = ComputeNeighborRms(mono, sampleRate, sIdx, eIdx);
                 if (neighborRms > 0.008 && spanRms > neighborRms * 0.25)
                     anyAdditiveRecovered = true;
+                else
+                    remainingSpans.Add(sp);
             }
             return anyAdditiveRecovered;
         }
@@ -744,6 +905,13 @@ namespace LunaShell
 
         public static void PlayWavAsync(string path)
         {
+            CancellationToken ct;
+            lock (_playLock)
+            {
+                try { _playCts?.Cancel(); _playCts?.Dispose(); } catch { }
+                _playCts = new CancellationTokenSource();
+                ct = _playCts.Token;
+            }
             Task.Run(async () =>
             {
                 try
@@ -752,8 +920,9 @@ namespace LunaShell
                     using var wo = new WaveOutEvent();
                     wo.Init(reader);
                     wo.Play();
-                    while (wo.PlaybackState == PlaybackState.Playing)
-                        await Task.Delay(50);
+                    while (wo.PlaybackState == PlaybackState.Playing && !ct.IsCancellationRequested)
+                        await Task.Delay(40, ct);
+                    if (ct.IsCancellationRequested) wo.Stop();
                 }
                 catch { }
             });
@@ -1700,7 +1869,20 @@ namespace LunaShell
             if (dlg.ShowDialog(this) != true) return;
             try
             {
+                string prevId = _yomitanId;
                 _yomitanId = await SharedWebViewEnv.LoadYomitanFromDirAsync(YomitanView.CoreWebView2.Profile, Path.GetDirectoryName(dlg.FileName));
+                if (!string.IsNullOrEmpty(prevId) && prevId != _yomitanId)
+                {
+                    try
+                    {
+                        var exts = await YomitanView.CoreWebView2.Profile.GetBrowserExtensionsAsync();
+                        foreach (var ext in exts)
+                        {
+                            if (ext.Id == prevId) await ext.RemoveAsync();
+                        }
+                    }
+                    catch { }
+                }
                 OnYomitanChanged?.Invoke();
                 AppLog.Write($"已加载 Yomitan 拓展: {_yomitanId}");
                 string url = string.IsNullOrEmpty(_currentWord)
@@ -2004,12 +2186,14 @@ CREATE TABLE IF NOT EXISTS lines (
     game_id INTEGER NOT NULL DEFAULT 0, game_title TEXT NOT NULL DEFAULT '',
     time_utc TEXT NOT NULL, speaker TEXT NOT NULL DEFAULT '',
     text TEXT NOT NULL, raw_text TEXT NOT NULL DEFAULT '',
-    hook_code TEXT NOT NULL DEFAULT '', hook_name TEXT NOT NULL DEFAULT ''
+    hook_code TEXT NOT NULL DEFAULT '', hook_name TEXT NOT NULL DEFAULT '',
+    speaker_hint TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);";
                 cmd.ExecuteNonQuery();
                 EnsureColumn(conn, "games", "custom_width", "INTEGER NOT NULL DEFAULT 0");
                 EnsureColumn(conn, "games", "custom_height", "INTEGER NOT NULL DEFAULT 0");
+                EnsureColumn(conn, "lines", "speaker_hint", "TEXT NOT NULL DEFAULT ''");
                 _inited = true;
             }
         }
@@ -2315,10 +2499,13 @@ namespace LunaShell
                 log?.Invoke($"直接启动游戏: {Path.GetFileName(exe)}");
             }
 
-            var existingPids = new HashSet<uint>(
-                Process.GetProcessesByName(exeNameNoExt).Select(p => (uint)p.Id));
+            var existingPids = new HashSet<uint>();
+            foreach (var ep in Process.GetProcessesByName(exeNameNoExt))
+            {
+                using (ep) existingPids.Add((uint)ep.Id);
+            }
 
-            Process.Start(psi);
+            Process.Start(psi)?.Dispose();
             GameDb.UpdateLastPlayed(game.Id);
 
             if (!SharedWebViewEnv.Config.AutoAttachLaunchedGame) return;
@@ -2331,15 +2518,22 @@ namespace LunaShell
                     try
                     {
                         var procs = Process.GetProcessesByName(exeNameNoExt);
-                        foreach (var p in procs)
+                        try
                         {
-                            uint pid = (uint)p.Id;
-                            if (existingPids.Contains(pid)) continue;
-                            long hwnd = Win32.FindWindowByPid(pid);
-                            if (hwnd == 0) continue;
-                            bool is64 = NativeInjector.IsProcess64Bit(pid);
-                            onReadyToAttach?.Invoke(pid, hwnd, is64);
-                            return;
+                            foreach (var p in procs)
+                            {
+                                uint pid = (uint)p.Id;
+                                if (existingPids.Contains(pid)) continue;
+                                long hwnd = Win32.FindWindowByPid(pid);
+                                if (hwnd == 0) continue;
+                                bool is64 = NativeInjector.IsProcess64Bit(pid);
+                                onReadyToAttach?.Invoke(pid, hwnd, is64);
+                                return;
+                            }
+                        }
+                        finally
+                        {
+                            foreach (var p in procs) p.Dispose();
                         }
                     }
                     catch { }
@@ -2461,6 +2655,7 @@ namespace LunaShell
         public string RawText { get; set; } = "";
         public string HookCode { get; set; } = "";
         public string HookName { get; set; } = "";
+        public string SpeakerHint { get; set; } = "";
     }
 }
 ```
@@ -2470,6 +2665,7 @@ namespace LunaShell
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -2494,6 +2690,7 @@ namespace LunaShell
         private HwndSource _source;
         private IntPtr _hwnd;
         private readonly Dictionary<int, Action> _handlers = new Dictionary<int, Action>();
+        private readonly List<(string shortcut, Action cb, string label)> _registered = new List<(string, Action, string)>();
         private int _nextId = 9000;
 
         public void Attach(Window window)
@@ -2565,29 +2762,58 @@ namespace LunaShell
 
         public bool Register(string shortcut, Action callback, string label)
         {
+            if (!RegisterInternal(shortcut, callback, label, logResult: true)) return false;
+            _registered.Add((shortcut, callback, label));
+            return true;
+        }
+
+        private bool RegisterInternal(string shortcut, Action callback, string label, bool logResult)
+        {
             if (_hwnd == IntPtr.Zero || string.IsNullOrWhiteSpace(shortcut)) return false;
             if (!TryParseShortcut(shortcut, out uint mods, out uint vk))
             {
-                AppLog.Write($"[警告] 无效快捷键格式: {shortcut} ({label})");
+                if (logResult) AppLog.Write($"[警告] 无效快捷键格式: {shortcut} ({label})");
                 return false;
             }
             int id = _nextId++;
             if (RegisterHotKey(_hwnd, id, mods | MOD_NOREPEAT, vk))
             {
                 _handlers[id] = callback;
-                AppLog.Write($"已注册热键 {shortcut} -> {label}");
+                if (logResult) AppLog.Write($"已注册热键 {shortcut} -> {label}");
                 return true;
             }
-            AppLog.Write($"[警告] 热键 {shortcut} 注册失败（可能被占用）-> {label}");
+            if (logResult) AppLog.Write($"[警告] 热键 {shortcut} 注册失败（可能被占用）-> {label}");
             return false;
         }
 
         public void UnregisterAll()
         {
+            UnregisterHandlesOnly();
+            _registered.Clear();
+        }
+
+        private void UnregisterHandlesOnly()
+        {
             if (_hwnd == IntPtr.Zero) return;
             foreach (var id in _handlers.Keys)
                 UnregisterHotKey(_hwnd, id);
             _handlers.Clear();
+        }
+
+        public async Task SuspendAllDuringAsync(Func<Task> work)
+        {
+            var snapshot = _registered.ToArray();
+            UnregisterHandlesOnly();
+            try
+            {
+                if (work != null) await work();
+                await Task.Delay(35);
+            }
+            finally
+            {
+                foreach (var item in snapshot)
+                    RegisterInternal(item.shortcut, item.cb, item.label, logResult: false);
+            }
         }
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -2663,20 +2889,20 @@ namespace LunaShell
             Changed?.Invoke();
         }
 
-        public bool IsDuplicateLatest(string speaker, string text)
+        public bool IsDuplicateLatest(long gameId, string speaker, string text)
         {
             if (Items.Count == 0) return false;
-            return Items[0].Text == text && Items[0].Speaker == (speaker ?? "");
+            return Items[0].GameId == gameId && Items[0].Text == text && Items[0].Speaker == (speaker ?? "");
         }
 
-        public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName)
+        public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             speaker = (speaker ?? "").Trim();
             text = (text ?? "").Trim();
             if (string.IsNullOrEmpty(text)) return;
-            if (IsDuplicateLatest(speaker, text)) return;
+            if (IsDuplicateLatest(gameId, speaker, text)) return;
 
-            long id = LineDb.InsertLine(gameId, gameTitle, speaker, text, rawText, hookCode, hookName);
+            long id = LineDb.InsertLine(gameId, gameTitle, speaker, text, rawText, hookCode, hookName, speakerHint);
             Items.Insert(0, new HistoryEntry
             {
                 Id = id,
@@ -2721,7 +2947,7 @@ namespace LunaShell
         public void Clear(long? gameId = null)
         {
             LineDb.ClearLines(gameId);
-            LoadFromDb(gameId);
+            LoadFromDb();
         }
 
         public void ExportTxt(string path, long? gameId = null) => LineDb.ExportLinesTxt(path, gameId);
@@ -2811,7 +3037,7 @@ namespace LunaShell
             {
                 LunaHostNative.EnsureResolver(_hookDir);
                 _onConn = pid => { lock (_pids) _pids.Add(pid); Log($"进程 {pid} 已连接"); OnConnected?.Invoke(pid); };
-                _onDisc = pid => { lock (_pids) _pids.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); };
+                _onDisc = pid => { lock (_pids) _pids.Remove(pid); lock (_pidArch) _pidArch.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); };
                 _onCreate = (hc, hn, tp, _) => OnThreadCreated?.Invoke(MakeArgs(hc, hn, tp));
                 _onDestroy = (hc, hn, tp) => OnThreadRemoved?.Invoke(MakeArgs(hc, hn, tp));
                 _onOutput = (hc, hn, tp, text) => OnOutput?.Invoke(MakeArgs(hc, hn, tp), LunaHostNative.Uni(text));
@@ -2889,11 +3115,22 @@ namespace LunaShell
                 LunaHostNative.Luna_SyncThread(t.Tp, sync);
         }
 
+        public void DetachProcess(uint pid)
+        {
+            if (!_host64Ready || pid == 0) return;
+            lock (_pids) _pids.Remove(pid);
+            LunaHostNative.Luna_DetachProcess(pid);
+        }
+
         public void DetachAll()
         {
             if (!_host64Ready) return;
             uint[] list;
-            lock (_pids) list = _pids.ToArray();
+            lock (_pids)
+            {
+                list = _pids.ToArray();
+                _pids.Clear();
+            }
             foreach (var p in list)
                 LunaHostNative.Luna_DetachProcess(p);
         }
@@ -2970,6 +3207,14 @@ namespace LunaShell
         {
             Info = info;
             _onChanged = onChanged;
+        }
+
+        public void RestoreState(bool selected, bool isNameThread)
+        {
+            _isNameThread = isNameThread;
+            _selected = selected || isNameThread;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Selected)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNameThread)));
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
@@ -3475,11 +3720,12 @@ namespace LunaShell
                 Text = r.GetString(5),
                 RawText = r.GetString(6),
                 HookCode = r.GetString(7),
-                HookName = r.GetString(8)
+                HookName = r.GetString(8),
+                SpeakerHint = r.FieldCount > 9 ? r.GetString(9) : ""
             };
         }
 
-        public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName)
+        public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             GameDb.Init();
             lock (GameDb.SyncRoot)
@@ -3488,8 +3734,8 @@ namespace LunaShell
                 conn.Open();
                 using var cmd = conn.CreateCommand();
                 cmd.CommandText = @"
-INSERT INTO lines (game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name)
-VALUES ($gid, $gt, $t, $sp, $tx, $raw, $hc, $hn);
+INSERT INTO lines (game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint)
+VALUES ($gid, $gt, $t, $sp, $tx, $raw, $hc, $hn, $sh);
 SELECT last_insert_rowid();";
                 cmd.Parameters.AddWithValue("$gid", gameId);
                 cmd.Parameters.AddWithValue("$gt", gameTitle ?? "");
@@ -3499,6 +3745,7 @@ SELECT last_insert_rowid();";
                 cmd.Parameters.AddWithValue("$raw", rawText ?? "");
                 cmd.Parameters.AddWithValue("$hc", hookCode ?? "");
                 cmd.Parameters.AddWithValue("$hn", hookName ?? "");
+                cmd.Parameters.AddWithValue("$sh", speakerHint ?? "");
                 return Convert.ToInt64(cmd.ExecuteScalar());
             }
         }
@@ -3513,7 +3760,7 @@ SELECT last_insert_rowid();";
                 using var conn = new SqliteConnection(GameDb.ConnStr);
                 conn.Open();
                 using var cmd = conn.CreateCommand();
-                var sb = new StringBuilder("SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name FROM lines WHERE 1=1");
+                var sb = new StringBuilder("SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE 1=1");
                 if (gameId.HasValue && gameId.Value > 0)
                 {
                     sb.Append(" AND game_id = $gid");
@@ -3574,7 +3821,7 @@ SELECT last_insert_rowid();";
                 using var conn = new SqliteConnection(GameDb.ConnStr);
                 conn.Open();
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name FROM lines WHERE game_id = $gid ORDER BY id ASC;";
+                cmd.CommandText = "SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE game_id = $gid ORDER BY id ASC;";
                 cmd.Parameters.AddWithValue("$gid", gameId);
                 using var r = cmd.ExecuteReader();
                 while (r.Read()) list.Add(ReadLine(r));
@@ -4385,8 +4632,9 @@ namespace LunaShell
 <html><head><meta charset='utf-8'>
 <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; font-family: 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif; }
-  #root { display: inline-flex; align-items: flex-start; gap: 5px; padding: 3px; position: relative; }
+  html { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { margin: 0; padding: 0; width: max-content; min-width: 100%; background: transparent; overflow: hidden; font-family: 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif; }
+  #root { display: inline-flex; width: max-content; align-items: flex-start; gap: 5px; padding: 3px; position: relative; }
   #bar {
     display: flex; flex-direction: column; gap: 2px; width: 28px; padding: 3px 2px;
     background: rgba(30, 31, 34, 0.86); border: 1px solid rgba(255,255,255,0.12);
@@ -4555,7 +4803,8 @@ namespace LunaShell
       textEl.style.color = e.data.textColor || '#FFFFFF';
       textEl.style.webkitTextStroke = e.data.strokeWidth + 'px ' + (e.data.strokeColor || '#000000');
       textEl.style.textShadow = e.data.textShadow ? '0 2px 6px rgba(0,0,0,0.85)' : 'none';
-      textEl.style.maxWidth = e.data.maxWidth + 'px';
+      const screenCap = Math.max(320, (window.screen && window.screen.availWidth ? window.screen.availWidth : 1920) - 80);
+      textEl.style.maxWidth = Math.min(Number(e.data.maxWidth) || 960, screenCap) + 'px';
       speakerEl.style.fontSize = Math.max(12, Math.round(e.data.fontSize * 0.54)) + 'px';
       speakerEl.style.color = e.data.speakerColor || '#FFFFFF';
       if (e.data.speakerBgColor) speakerEl.style.background = e.data.speakerBgColor;
@@ -4653,7 +4902,12 @@ namespace LunaShell
             SharedWebViewEnv.Config.OverlayLeft = Left;
             SharedWebViewEnv.Config.OverlayTop = Top;
             SharedWebViewEnv.SaveConfig();
-            Show(); Activate();
+            bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
+            ShowActivated = !noAct;
+            Show();
+            if (!noAct) Activate();
+            else MagpieInterop.EnsureTopmostNoActivate(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            ShowActivated = true;
             ShowToast("已重置悬浮窗位置");
         }
 
@@ -4730,7 +4984,7 @@ namespace LunaShell
             Reg("toggle_passthrough", ToggleClickThrough, "悬浮窗鼠标穿透");
             Reg("toggle_pause_hook", TogglePauseHook, "暂停/恢复 Hook");
             Reg("open_workbench", () => { _wbWin.Show(); _wbWin.Activate(); }, "打开工作台");
-            Reg("screenshot", () => { Win32.SendAltShiftS(); ShowToast("已发送截图热键"); }, "截图");
+            Reg("screenshot", SendScreenshotSafe, "截图");
             Reg("latest_line", JumpToLatestLine, "回到最新台词");
             Reg("lookup_current", LookupCurrentLine, "直接查当前句");
             Reg("copy_full_line", CopyFullLine, "复制说话人与台词");
@@ -4757,7 +5011,7 @@ namespace LunaShell
             new PaletteCommand { Icon = "◫", Title = "显示 / 隐藏悬浮原文窗", Subtitle = "切换游戏内悬浮显示", Shortcut = SharedWebViewEnv.GetHotkey("toggle_overlay"), Keywords = "overlay toggle hide show", Run = ToggleOverlay },
             new PaletteCommand { Icon = "➡", Title = "切换悬浮窗鼠标穿透", Subtitle = "防止误点悬浮窗遮挡游戏操作", Shortcut = SharedWebViewEnv.GetHotkey("toggle_passthrough"), Keywords = "passthrough click through", Run = ToggleClickThrough },
             new PaletteCommand { Icon = "⏯", Title = "暂停 / 恢复 Hook 捕获", Subtitle = "临时冻结当前台词显示", Shortcut = SharedWebViewEnv.GetHotkey("toggle_pause_hook"), Keywords = "pause resume hook", Run = TogglePauseHook },
-            new PaletteCommand { Icon = "📷", Title = "截图", Subtitle = "发送自定义截图快捷键", Shortcut = SharedWebViewEnv.GetHotkey("screenshot"), Keywords = "screenshot shot", Run = Win32.SendAltShiftS },
+            new PaletteCommand { Icon = "📷", Title = "截图", Subtitle = "发送自定义截图快捷键", Shortcut = SharedWebViewEnv.GetHotkey("screenshot"), Keywords = "screenshot shot", Run = SendScreenshotSafe },
             new PaletteCommand { Icon = "⧉", Title = "复制当前台词", Subtitle = "复制最终台词到剪贴板", Shortcut = SharedWebViewEnv.GetHotkey("copy_line"), Keywords = "copy", Run = CopyCurrentLine },
             new PaletteCommand { Icon = "🔁", Title = "重跑当前句文本脚本", Subtitle = "用当前游戏 JS 脚本重新处理最近裸文本", Shortcut = SharedWebViewEnv.GetHotkey("reprocess_line"), Keywords = "reprocess script test", Run = ReprocessLastLine },
             new PaletteCommand { Icon = "🧩", Title = "打开文本脚本编辑器与沙盒", Subtitle = "针对当前游戏编辑并测试裸文本处理脚本", Shortcut = SharedWebViewEnv.GetHotkey("edit_game_script"), Keywords = "script js edit sandbox", Run = EditCurrentGameScript },
@@ -4767,7 +5021,36 @@ namespace LunaShell
             new PaletteCommand { Icon = "⏻", Title = "退出 LunaShell", Subtitle = "断开 Hook 并干净退出", Keywords = "exit quit close", Run = ExitApp }
         };
 
-        private void ToggleOverlay() { if (IsVisible) Hide(); else { Show(); Activate(); } }
+        private void ToggleOverlay()
+        {
+            if (IsVisible) { Hide(); return; }
+            bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
+            ShowActivated = !noAct;
+            Show();
+            if (!noAct) Activate();
+            else MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+            ShowActivated = true;
+        }
+
+        private async void SendScreenshotSafe()
+        {
+            if (_sendingShortcut) return;
+            _sendingShortcut = true;
+            try
+            {
+                string key = SharedWebViewEnv.Config.ScreenshotSendKey;
+                if (string.IsNullOrWhiteSpace(key)) return;
+                if (_hotkeys != null)
+                    await _hotkeys.SuspendAllDuringAsync(() => System.Threading.Tasks.Task.Run(() => Win32.SendShortcutSync(key)));
+                else
+                    await System.Threading.Tasks.Task.Run(() => Win32.SendShortcutSync(key));
+                ShowToast("已发送截图热键");
+            }
+            finally
+            {
+                _sendingShortcut = false;
+            }
+        }
 
         private void ToggleClickThrough()
         {
@@ -4826,8 +5109,15 @@ namespace LunaShell
             if (string.IsNullOrEmpty(_lastRawText)) { ShowToast("尚无已捕获的裸文本"); return; }
             var res = TextScriptEngine.Process(_lastGameRecord, _lastRawText, _lastHookName, _lastHookCode, _lastGameRecord?.ExeName ?? "", _lastSpeakerHint);
             if (res.drop) { ShowToast("脚本返回 drop: true"); return; }
+            string sp = (res.speaker ?? "").Trim();
             string tx = (res.text ?? "").Trim();
-            if (!string.IsNullOrEmpty(tx)) { PushTextToOverlay((res.speaker ?? "").Trim(), tx); ShowToast("已用最新脚本重处理"); }
+            if (!string.IsNullOrEmpty(tx))
+            {
+                if (_history.Items.Count > 0 && _history.Items[0].RawText == _lastRawText && _history.Items[0].GameId == (_lastGameRecord?.Id ?? 0))
+                    _history.UpdateLineInMemory(_history.Items[0].Id, sp, tx);
+                PushTextToOverlay(sp, tx);
+                ShowToast("已用最新脚本重处理");
+            }
         }
 
         private void EditCurrentGameScript() => _wbWin.OpenScriptsPageWithRaw(_lastGameRecord, _lastRawText, _lastHookCode, _lastHookName);
@@ -4989,11 +5279,14 @@ namespace LunaShell
         private async Task DoLookupAsync(string word)
         {
             word = (word ?? "").Trim();
-            _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
+            if (!_dictWin.IsVisible)
+                _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
+            else
+                _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling();
             if (!string.IsNullOrEmpty(word))
             {
                 try { Clipboard.SetText(word); } catch { }
-                if (SharedWebViewEnv.Config.AutoMinimizeOnLookup)
+                if (SharedWebViewEnv.Config.AutoMinimizeOnLookup && !_wasMagpieScalingBeforeLookup)
                     Win32.Minimize(_gameHwnd);
             }
             try
@@ -5032,7 +5325,7 @@ namespace LunaShell
                     case "open_palette": _palette.Open(); break;
                     case "open_wb": _wbWin.Show(); _wbWin.Activate(); break;
                     case "toggle_magpie": ToggleMagpieScaling(); break;
-                    case "screenshot": Win32.SendAltShiftS(); ShowToast("已发送截图热键"); break;
+                    case "screenshot": SendScreenshotSafe(); break;
                     case "open_dict": _ = DoLookupAsync(""); break;
                     case "copy_line": CopyCurrentLine(); break;
                     case "wheel": StepBacklog(root.GetProperty("delta").GetInt32()); break;
@@ -5109,6 +5402,7 @@ namespace LunaShell
         private bool _hookPaused;
         private bool _magpieScalingActive;
         private bool _wasMagpieScalingBeforeLookup;
+        private bool _sendingShortcut;
 
         private static string AnimScriptPath => Path.Combine(AppContext.BaseDirectory, "overlay_anim.js");
 
@@ -5158,7 +5452,7 @@ namespace LunaShell
                 () => Dispatcher.Invoke(() => _ = DoLookupAsync("")),
                 () => Dispatcher.Invoke(() => _wbWin.SwitchPage("settings")),
                 () => Dispatcher.Invoke(ResetPosition),
-                Win32.SendAltShiftS,
+                () => Dispatcher.Invoke(SendScreenshotSafe),
                 () => Dispatcher.Invoke(ExitApp));
 
             _hotkeys = new GlobalHotkeyHelper();
@@ -5198,9 +5492,10 @@ namespace LunaShell
                 if (res.drop) return null;
                 string sp = (res.speaker ?? "").Trim();
                 string tx = (res.text ?? "").Trim();
-                if (string.IsNullOrEmpty(tx) || _history.IsDuplicateLatest(sp, tx)) return null;
+                long gid = game?.Id ?? 0;
+                if (string.IsNullOrEmpty(tx) || _history.IsDuplicateLatest(gid, sp, tx)) return null;
 
-                _history.AddProcessed(game?.Id ?? 0, game?.Title ?? "", sp, tx, rawText, hookCode, hookName);
+                _history.AddProcessed(gid, game?.Title ?? "", sp, tx, rawText, hookCode, hookName, speakerHint);
                 PushTextToOverlay(sp, tx);
                 return (sp, tx);
             },
@@ -5209,7 +5504,7 @@ namespace LunaShell
             ApplyStyleToOverlay, ToggleOverlay, () => _palette.Open(), w => _ = DoLookupAsync(w),
             ResetPosition, () => _ = _dictWin.PromptLoadYomitanAsync(), ApplyGlobalHotkeys,
             () => _dictWin.IsYomitanReady, ExitApp, () => _ = LoadAnimScriptAsync(true),
-            () => (_lastRawText, _lastHookName, _lastHookCode, _lastGameRecord));
+            () => (_lastRawText, _lastHookName, _lastHookCode, _lastGameRecord), SendScreenshotSafe);
 
         private void OnDictReturnedToGame()
         {
@@ -5272,6 +5567,7 @@ namespace LunaShell
         private uint _targetPid;
         private DateTime _armedUntil = DateTime.MinValue;
         private DateTime _mutedAt = DateTime.MinValue;
+        private DateTime _muteHoldUntil = DateTime.MinValue;
         private bool _isMuted;
         private int _hitStreak;
         private AudioSessionControl _cachedSession;
@@ -5309,16 +5605,20 @@ namespace LunaShell
                 if (_targetPid == 0) return;
 
                 var now = DateTime.UtcNow;
-                if (_isMuted && (now - _mutedAt).TotalMilliseconds > 650)
-                {
-                    SetMutedLocked(false);
-                    _hitStreak = 0;
-                }
-
                 if (now > _armedUntil)
                 {
                     if (_isMuted) SetMutedLocked(false);
                     _hitStreak = 0;
+                    return;
+                }
+
+                if (_isMuted)
+                {
+                    if (now >= _muteHoldUntil || (now - _mutedAt).TotalMilliseconds > 450)
+                    {
+                        SetMutedLocked(false);
+                        _hitStreak = 0;
+                    }
                     return;
                 }
 
@@ -5330,14 +5630,15 @@ namespace LunaShell
                 if (rms > 0.0015 && ratio >= 0.78)
                 {
                     _hitStreak++;
-                    if (!_isMuted && _hitStreak >= 2)
+                    if (_hitStreak >= 2)
+                    {
+                        _muteHoldUntil = now.AddMilliseconds(280);
                         SetMutedLocked(true);
+                    }
                 }
                 else
                 {
                     _hitStreak = 0;
-                    if (_isMuted && ratio < 0.45)
-                        SetMutedLocked(false);
                 }
             }
         }
@@ -5382,7 +5683,15 @@ namespace LunaShell
 
         private AudioSessionControl EnsureSessionLocked()
         {
-            if (_cachedSession != null) return _cachedSession;
+            if (_cachedSession != null)
+            {
+                try
+                {
+                    if ((int)_cachedSession.State != 2) return _cachedSession;
+                }
+                catch { }
+                ReleaseSessionLocked();
+            }
             if (_targetPid == 0) return null;
             using var enumerator = new MMDeviceEnumerator();
             using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
@@ -5423,6 +5732,7 @@ namespace LunaShell
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -5441,6 +5751,8 @@ namespace LunaShell
         }
 
         private readonly object _lock = new object();
+        private MMDevice _capDev;
+        private MMDevice _renDev;
         private WasapiCapture _cap;
         private WasapiOut _out;
         private BufferedWaveProvider _outBuf;
@@ -5481,17 +5793,67 @@ namespace LunaShell
             try
             {
                 using var en = new MMDeviceEnumerator();
-                var capDev = !string.IsNullOrEmpty(captureId) ? en.GetDevice(captureId)
-                    : en.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active)
-                        .FirstOrDefault(d => d.FriendlyName.IndexOf("CABLE Output", StringComparison.OrdinalIgnoreCase) >= 0);
+                MMDevice capDev = null;
+                if (!string.IsNullOrEmpty(captureId))
+                {
+                    try
+                    {
+                        var d = en.GetDevice(captureId);
+                        if (d.State == DeviceState.Active) capDev = d;
+                        else d.Dispose();
+                    }
+                    catch { }
+                }
+                if (capDev == null)
+                {
+                    foreach (var d in en.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
+                    {
+                        if (capDev == null && d.FriendlyName.IndexOf("CABLE Output", StringComparison.OrdinalIgnoreCase) >= 0)
+                            capDev = d;
+                        else
+                            d.Dispose();
+                    }
+                }
                 if (capDev == null) { message = "未找到 CABLE Output 输入设备，请确认 VB-Cable 已安装并启用"; return false; }
+                _capDev = capDev;
 
-                var renDev = !string.IsNullOrEmpty(renderId) ? en.GetDevice(renderId)
-                    : en.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active)
-                        .FirstOrDefault(d => d.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0);
-                if (renDev == null) { message = "未找到可用的真实扬声器/耳机输出设备"; return false; }
-                if (renDev.FriendlyName.IndexOf("CABLE Input", StringComparison.OrdinalIgnoreCase) >= 0)
-                { message = "输出设备不能选 CABLE Input（会形成死循环啸叫），请选择真实耳机或扬声器"; return false; }
+                MMDevice renDev = null;
+                if (!string.IsNullOrEmpty(renderId))
+                {
+                    try
+                    {
+                        var d = en.GetDevice(renderId);
+                        if (d.State == DeviceState.Active && d.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0)
+                            renDev = d;
+                        else
+                            d.Dispose();
+                    }
+                    catch { }
+                }
+                if (renDev == null)
+                {
+                    try
+                    {
+                        var def = en.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+                        if (def.State == DeviceState.Active && def.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0)
+                            renDev = def;
+                        else
+                            def.Dispose();
+                    }
+                    catch { }
+                }
+                if (renDev == null)
+                {
+                    foreach (var d in en.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
+                    {
+                        if (renDev == null && d.FriendlyName.IndexOf("CABLE", StringComparison.OrdinalIgnoreCase) < 0)
+                            renDev = d;
+                        else
+                            d.Dispose();
+                    }
+                }
+                if (renDev == null) { Stop(); message = "未找到可用的真实扬声器/耳机输出设备"; return false; }
+                _renDev = renDev;
 
                 _cap = new WasapiCapture(capDev, false, 20);
                 var wf = _cap.WaveFormat;
@@ -5607,10 +5969,11 @@ namespace LunaShell
 
             int bytes = _blockSize * 2 * 4;
             if (_writeBytes.Length < bytes) _writeBytes = new byte[bytes];
+            var floatSpan = MemoryMarshal.Cast<byte, float>(_writeBytes.AsSpan(0, bytes));
             for (int i = 0; i < _blockSize; i++)
             {
-                Buffer.BlockCopy(BitConverter.GetBytes(outL[i]), 0, _writeBytes, i * 8, 4);
-                Buffer.BlockCopy(BitConverter.GetBytes(outR[i]), 0, _writeBytes, i * 8 + 4, 4);
+                floatSpan[i * 2] = outL[i];
+                floatSpan[i * 2 + 1] = outR[i];
             }
             _outBuf?.AddSamples(_writeBytes, 0, bytes);
         }
@@ -5631,7 +5994,9 @@ namespace LunaShell
                 try { _cap?.Dispose(); } catch { }
                 try { _out?.Stop(); } catch { }
                 try { _out?.Dispose(); } catch { }
-                _cap = null; _out = null; _outBuf = null; _lookahead.Clear();
+                try { _capDev?.Dispose(); } catch { }
+                try { _renDev?.Dispose(); } catch { }
+                _cap = null; _out = null; _capDev = null; _renDev = null; _outBuf = null; _lookahead.Clear();
             }
         }
 
@@ -5681,6 +6046,14 @@ namespace LunaShell
                 {
                     if (!_cfg.Hotkeys.ContainsKey(kv.Key))
                         _cfg.Hotkeys[kv.Key] = kv.Value;
+                }
+                if (_cfg.ConfigVersion < 2)
+                {
+                    _cfg.VoiceRepairEnabled = true;
+                    if (_cfg.ScreenshotSendKey == "Alt+Shift+S")
+                        _cfg.ScreenshotSendKey = "Win+Shift+S";
+                    _cfg.ConfigVersion = 2;
+                    SaveConfig();
                 }
                 return _cfg;
             }
@@ -5801,14 +6174,28 @@ namespace LunaShell
                 File.WriteAllText(DefaultScriptPath, DefaultScriptContent, Utf8NoBom);
         }
 
-        public static string GetGameScriptPath(GameRecord game, bool createIfMissing)
+        public static string GetGameScriptCandidatePath(GameRecord game)
         {
             EnsureDefaultScript();
-            if (game == null || game.Id <= 0) return DefaultScriptPath;
+            if (game == null || game.Id <= 0) return Path.GetFullPath(DefaultScriptPath);
             string rel = !string.IsNullOrWhiteSpace(game.ScriptFile)
                 ? game.ScriptFile
                 : Path.Combine("scripts", "games", $"game_{game.Id}.js");
             string full = Path.IsPathRooted(rel) ? rel : Path.Combine(AppContext.BaseDirectory, rel);
+            return Path.GetFullPath(full);
+        }
+
+        public static bool HasGameCustomScript(GameRecord game) =>
+            game != null && game.Id > 0 && File.Exists(GetGameScriptCandidatePath(game));
+
+        public static string GetGameScriptPath(GameRecord game, bool createIfMissing)
+        {
+            EnsureDefaultScript();
+            if (game == null || game.Id <= 0) return Path.GetFullPath(DefaultScriptPath);
+            string rel = !string.IsNullOrWhiteSpace(game.ScriptFile)
+                ? game.ScriptFile
+                : Path.Combine("scripts", "games", $"game_{game.Id}.js");
+            string full = GetGameScriptCandidatePath(game);
             if (createIfMissing && !File.Exists(full))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(full));
@@ -5816,7 +6203,7 @@ namespace LunaShell
                 game.ScriptFile = rel;
                 GameDb.UpsertGame(game);
             }
-            return File.Exists(full) ? full : DefaultScriptPath;
+            return File.Exists(full) ? full : Path.GetFullPath(DefaultScriptPath);
         }
 
         public static string EnsureGameScript(GameRecord game) => GetGameScriptPath(game, game != null && game.Id > 0);
@@ -5879,7 +6266,8 @@ namespace LunaShell
   var r = process({
     raw: __in.raw, hookName: __in.hookName, hookCode: __in.hookCode, exe: __in.exe,
     gameTitle: __in.gameTitle, prevRaw: __in.prevRaw, prevText: __in.prevText,
-    prevSpeaker: __in.prevSpeaker, speakerHint: __in.speakerHint, state: __state
+    prevSpeaker: __in.prevSpeaker, speakerHint: __in.speakerHint,
+    autoExtractSpeaker: __in.autoExtractSpeaker, state: __state
   });
   if (r == null) return JSON.stringify({ drop: true, speaker: '', text: '' });
   if (typeof r === 'string') return JSON.stringify({ drop: false, speaker: '', text: r });
@@ -5930,19 +6318,14 @@ namespace LunaShell
                         prevRaw = rt.PrevRaw,
                         prevText = rt.PrevText,
                         prevSpeaker = rt.PrevSpeaker,
-                        speakerHint = speakerHint
+                        speakerHint = speakerHint,
+                        autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
                     });
                     rt.PrevRaw = rawText ?? "";
 
                     if (!res.drop && !string.IsNullOrWhiteSpace(res.text) && string.IsNullOrWhiteSpace(res.speaker))
                     {
-                        if (SharedWebViewEnv.Config.AutoExtractSpeaker &&
-                            TextScriptDefaults.TryExtractSpeakerFallback(res.text, rt, out var fbSp, out var fbText, out var fbDrop))
-                        {
-                            if (fbDrop) res.drop = true;
-                            else { res.speaker = fbSp; res.text = fbText; }
-                        }
-                        if (!res.drop && string.IsNullOrWhiteSpace(res.speaker) && !string.IsNullOrEmpty(speakerHint))
+                        if (!string.IsNullOrEmpty(speakerHint))
                             res.speaker = speakerHint;
                     }
                     else if (!res.drop && !string.IsNullOrWhiteSpace(res.speaker))
@@ -5991,6 +6374,7 @@ namespace LunaShell
         public string prevText { get; set; } = "";
         public string prevSpeaker { get; set; } = "";
         public string speakerHint { get; set; } = "";
+        public bool autoExtractSpeaker { get; set; } = true;
     }
 
     public class TextProcessResult
@@ -6031,32 +6415,34 @@ function process(ctx) {
 
   const fmt = t => t.replace(/([」』])\s*([「『])/g, '$1\n$2');
 
-  // 0. 独立括号人名行（如【真帆】），暂存并等待下一句正文
-  let solo = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]$/);
-  if (solo && !/[。！？!?]/.test(solo[1])) {
-    ctx.state.pendingSpeaker = solo[1].trim();
-    return { drop: true };
-  }
+  if (ctx.autoExtractSpeaker !== false) {
+    // 0. 独立括号人名行（如【真帆】），暂存并等待下一句正文
+    let solo = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]$/);
+    if (solo && !/[。！？!?]/.test(solo[1])) {
+      ctx.state.pendingSpeaker = solo[1].trim();
+      return { drop: true };
+    }
 
-  // 1. 拆分【说话人】/ [说话人] / 〔说话人〕/ ＜说话人＞ 与台词
-  let m = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]\s*([\s\S]+)$/);
-  if (m) {
-    ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
-  }
+    // 1. 拆分【说话人】/ [说话人] / 〔说话人〕/ ＜说话人＞ 与台词
+    let m = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]\s*([\s\S]+)$/);
+    if (m) {
+      ctx.state.pendingSpeaker = '';
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    }
 
-  // 2. 拆分 “说话人「台词」” / “说话人\n「台词」” / “说话人：「台词」”
-  m = s.match(/^([^\n「『【\[〔＜<（(。！？…、,.!?]{1,22}?)[：:\s\u3000]*([「『][\s\S]+)$/);
-  if (m) {
-    ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
-  }
+    // 2. 拆分 “说话人「台词」” / “说话人\n「台词」” / “说话人：「台词」”
+    m = s.match(/^([^\n「『【\[〔＜<（(。！？…、,.!?]{1,22}?)[：:\s\u3000]*([「『][\s\S]+)$/);
+    if (m) {
+      ctx.state.pendingSpeaker = '';
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    }
 
-  // 3. 拆分 “说话人：台词”
-  m = s.match(/^([^\s\n「『【\[〔＜<：:。！？…、,.!?]{1,18})[：:]\s*([^\n][\s\S]*)$/);
-  if (m && !/^https?$/i.test(m[1]) && !/^\d+$/.test(m[1])) {
-    ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    // 3. 拆分 “说话人：台词”
+    m = s.match(/^([^\s\n「『【\[〔＜<：:。！？…、,.!?]{1,18})[：:]\s*([^\n][\s\S]*)$/);
+    if (m && !/^https?$/i.test(m[1]) && !/^\d+$/.test(m[1])) {
+      ctx.state.pendingSpeaker = '';
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    }
   }
 
   // 4. 若来自专用人名线程或上一条独立人名行，自动附着说话人
@@ -6157,7 +6543,8 @@ namespace LunaShell
                     hookName = hookName ?? "",
                     hookCode = hookCode ?? "",
                     exe = game?.ExeName ?? "",
-                    gameTitle = game?.Title ?? ""
+                    gameTitle = game?.Title ?? "",
+                    autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
                 });
             }
             catch (Exception ex)
@@ -6189,10 +6576,14 @@ namespace LunaShell
                         gameTitle = game.Title ?? "",
                         prevRaw = prevRaw,
                         prevText = prevText,
-                        prevSpeaker = prevSpeaker
+                        prevSpeaker = prevSpeaker,
+                        speakerHint = row.SpeakerHint ?? "",
+                        autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
                     });
                     prevRaw = rawInput ?? "";
                     string sp = (res.speaker ?? "").Trim();
+                    if (string.IsNullOrEmpty(sp) && !string.IsNullOrWhiteSpace(row.SpeakerHint))
+                        sp = TextScriptEngine.CleanSpeakerName(row.SpeakerHint);
                     string tx = (res.text ?? "").Trim();
                     if (res.drop || string.IsNullOrWhiteSpace(tx))
                     {
@@ -6250,10 +6641,22 @@ namespace LunaShell
             _hIcon = CreateAppIconHandle();
             var menu = new Forms.ContextMenuStrip();
             menu.Items.Add("打开 LunaShell 工作台", null, (_, __) => onOpenWorkbench?.Invoke());
-            menu.Items.Add("显示 / 隐藏悬浮窗 (Alt+Shift+D)", null, (_, __) => onToggleOverlay?.Invoke());
-            menu.Items.Add("Search Everywhere (Alt+Shift+K)", null, (_, __) => onOpenPalette?.Invoke());
-            menu.Items.Add("打开查词浏览器 (Alt+Shift+B)", null, (_, __) => onOpenDict?.Invoke());
-            menu.Items.Add("截图 (Alt+Shift+S)", null, (_, __) => onScreenshot?.Invoke());
+            var itemToggleOverlay = menu.Items.Add("显示 / 隐藏悬浮窗", null, (_, __) => onToggleOverlay?.Invoke());
+            var itemPalette = menu.Items.Add("Search Everywhere", null, (_, __) => onOpenPalette?.Invoke());
+            var itemDict = menu.Items.Add("打开查词浏览器", null, (_, __) => onOpenDict?.Invoke());
+            var itemShot = menu.Items.Add("截图", null, (_, __) => onScreenshot?.Invoke());
+            menu.Opening += (_, __) =>
+            {
+                static string Fmt(string title, string action)
+                {
+                    string hk = SharedWebViewEnv.GetHotkey(action);
+                    return string.IsNullOrWhiteSpace(hk) ? title : $"{title} ({hk})";
+                }
+                itemToggleOverlay.Text = Fmt("显示 / 隐藏悬浮窗", "toggle_overlay");
+                itemPalette.Text = Fmt("Search Everywhere", "open_palette");
+                itemDict.Text = Fmt("打开查词浏览器", "toggle_dict");
+                itemShot.Text = Fmt("截图", "screenshot");
+            };
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("设置...", null, (_, __) => onOpenSettings?.Invoke());
             menu.Items.Add("重置悬浮窗位置", null, (_, __) => onResetPos?.Invoke());
@@ -6722,222 +7125,6 @@ namespace LunaShell
 }
 ```
 
-## LunaShell/VoiceServerLauncher.cs
-```csharp
-using System;
-using System.Diagnostics;
-using System.IO;
-using System.Text;
-
-namespace LunaShell
-{
-    internal static class VoiceServerLauncher
-    {
-        private static Process _proc;
-        private static readonly object _lock = new object();
-
-        public static string ScriptPath => Path.Combine(AppContext.BaseDirectory, "scripts", "voice_inpaint_server.py");
-        public static bool IsRunning { get { lock (_lock) return _proc != null && !_proc.HasExited; } }
-
-        public static bool Toggle(string endpointUrl, out string statusMsg)
-        {
-            lock (_lock)
-            {
-                if (_proc != null && !_proc.HasExited)
-                {
-                    StopInternal();
-                    statusMsg = "已停止本地语音推理服务";
-                    return false;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(ScriptPath));
-                if (!File.Exists(ScriptPath))
-                    File.WriteAllText(ScriptPath, VoiceServerTemplate.PythonServerScript, new UTF8Encoding(false));
-
-                int port = 8765;
-                if (Uri.TryCreate(endpointUrl, UriKind.Absolute, out var u) && u.Port > 0)
-                    port = u.Port;
-
-                try
-                {
-                    var psi = new ProcessStartInfo("python", $"-u \"{ScriptPath}\" --port {port}")
-                    {
-                        WorkingDirectory = Path.GetDirectoryName(ScriptPath) ?? AppContext.BaseDirectory,
-                        UseShellExecute = false,
-                        CreateNoWindow = true,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        StandardOutputEncoding = Encoding.UTF8,
-                        StandardErrorEncoding = Encoding.UTF8
-                    };
-                    _proc = Process.Start(psi);
-                    _proc.OutputDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) AppLog.Write($"[VoiceSrv] {e.Data}"); };
-                    _proc.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) AppLog.Write($"[VoiceSrv] {e.Data}"); };
-                    _proc.BeginOutputReadLine();
-                    _proc.BeginErrorReadLine();
-                    statusMsg = $"已在端口 {port} 启动本地语音服务";
-                    AppLog.Write($"[VoiceSrv] 已启动: python voice_inpaint_server.py --port {port}");
-                    return true;
-                }
-                catch (Exception ex)
-                {
-                    statusMsg = $"启动失败（请确认已安装 Python 并加入 PATH）: {ex.Message}";
-                    AppLog.Write($"[VoiceSrv] {statusMsg}");
-                    return false;
-                }
-            }
-        }
-
-        public static void Stop() { lock (_lock) StopInternal(); }
-
-        private static void StopInternal()
-        {
-            try { if (_proc != null && !_proc.HasExited) _proc.Kill(true); } catch { }
-            try { _proc?.Dispose(); } catch { }
-            _proc = null;
-        }
-    }
-}
-```
-
-## LunaShell/VoiceServerTemplate.cs
-```csharp
-namespace LunaShell
-{
-    internal static class VoiceServerTemplate
-    {
-        public const string PythonServerScript = """"
-# LunaShell 本地语音修复服务 (零依赖启动 + 可选 F5-TTS 日语神经修复)
-# 启动: python voice_inpaint_server.py --port 8765
-# 若需 AI 脑补被彻底静音的音节:
-#   pip install f5-tts soundfile numpy
-#   并将日语模型 (如 HuggingFace Jmica/F5TTS) 的 model.pt / vocab.txt 放到 scripts/f5_ja/ 下
-import argparse
-import base64
-import io
-import json
-import os
-import struct
-import tempfile
-import wave
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-
-F5_MODEL = None
-F5_ERR = "未安装 f5-tts 或未放置日语模型 (scripts/f5_ja/model.pt + vocab.txt)"
-
-
-def try_load_f5():
-    global F5_MODEL, F5_ERR
-    try:
-        from f5_tts.api import F5TTS
-
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        ckpt = os.environ.get("F5TTS_CKPT") or os.path.join(base_dir, "f5_ja", "model.pt")
-        vocab = os.environ.get("F5TTS_VOCAB") or os.path.join(base_dir, "f5_ja", "vocab.txt")
-        if os.path.isfile(ckpt) and os.path.isfile(vocab):
-            F5_MODEL = F5TTS(model="F5TTS_Base", ckpt_file=ckpt, vocab_file=vocab)
-            F5_ERR = ""
-            print(f"[OK] 已加载 F5-TTS 日语模型: {ckpt}")
-        else:
-            F5_ERR = f"缺少日语模型文件: {ckpt} / {vocab}"
-            print(f"[INFO] {F5_ERR}，当前以基础边界插值模式运行")
-    except Exception as e:
-        F5_ERR = str(e)
-        print(f"[INFO] 未加载 F5-TTS ({F5_ERR})，当前以基础边界插值模式运行")
-
-
-def run_inpaint(raw_wav: bytes, text: str, spans: list) -> tuple[bytes, str]:
-    if F5_MODEL is not None:
-        import soundfile as sf
-
-        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as fin:
-            fin.write(raw_wav)
-            in_path = fin.name
-        try:
-            wav, sr, _ = F5_MODEL.infer(ref_file=in_path, ref_text="", gen_text=text)
-            buf = io.BytesIO()
-            sf.write(buf, wav, sr, format="WAV", subtype="PCM_16")
-            return buf.getvalue(), "f5-tts"
-        finally:
-            try:
-                os.remove(in_path)
-            except OSError:
-                pass
-
-    with wave.open(io.BytesIO(raw_wav), "rb") as wf:
-        sr = wf.getframerate()
-        nch = wf.getnchannels()
-        sw = wf.getsampwidth()
-        frames = bytearray(wf.readframes(wf.getnframes()))
-
-    if sw == 2 and nch == 1:
-        samples = list(struct.unpack(f"<{len(frames) // 2}h", frames))
-        for sp in spans:
-            s0 = max(0, int(sp.get("start_ms", 0) / 1000.0 * sr))
-            e0 = min(len(samples) - 1, int(sp.get("end_ms", 0) / 1000.0 * sr))
-            if e0 > s0 + 1:
-                v0, v1 = samples[s0], samples[e0]
-                for i in range(s0, e0 + 1):
-                    t = (i - s0) / (e0 - s0)
-                    samples[i] = int(v0 * (1.0 - t) + v1 * t)
-        out_buf = io.BytesIO()
-        with wave.open(out_buf, "wb") as wout:
-            wout.setnchannels(1)
-            wout.setsampwidth(2)
-            wout.setframerate(sr)
-            wout.writeframes(struct.pack(f"<{len(samples)}h", *samples))
-        return out_buf.getvalue(), "linear-fallback"
-
-    return raw_wav, "passthrough"
-
-
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        mode = "F5-TTS Japanese Ready" if F5_MODEL else f"Fallback Mode ({F5_ERR})"
-        html = (
-            '<html><body style="background:#1e1f22;color:#dfe1e5;font-family:sans-serif;padding:24px">'
-            "<h2>LunaShell Voice Inpaint Server</h2>"
-            "<p>Status: <b>Running</b></p>"
-            f"<p>Backend: <code>{mode}</code></p>"
-            "<p>POST JSON to <code>/inpaint</code>.</p>"
-            "</body></html>"
-        ).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(html)))
-        self.end_headers()
-        self.wfile.write(html)
-
-    def do_POST(self):
-        if self.path.rstrip("/") != "/inpaint":
-            self.send_error(404)
-            return
-        length = int(self.headers.get("Content-Length", "0"))
-        req = json.loads(self.rfile.read(length).decode("utf-8"))
-        raw_wav = base64.b64decode(req["wav_base64"])
-        out_wav, backend = run_inpaint(raw_wav, req.get("text", ""), req.get("spans", []))
-        resp = json.dumps(
-            {"wav_base64": base64.b64encode(out_wav).decode("ascii"), "backend": backend}
-        ).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(resp)))
-        self.end_headers()
-        self.wfile.write(resp)
-
-
-if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--port", type=int, default=8765)
-    args = p.parse_args()
-    try_load_f5()
-    print(f"Listening on http://127.0.0.1:{args.port}/inpaint")
-    ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
-"""";
-    }
-}
-```
-
 ## LunaShell/VoiceUnbleepPipeline.cs
 ```csharp
 using System;
@@ -6988,7 +7175,8 @@ namespace LunaShell
                 return res;
             }
 
-            if (AudioSplicer.TryNotchFilter(mono, sampleRate, spans, out var notched))
+            bool anyNotchRecovered = AudioSplicer.TryNotchFilter(mono, sampleRate, spans, out var notched, out var remainingSpans);
+            if (remainingSpans.Count == 0)
             {
                 AudioSplicer.WriteWav16(outPath, notched, sampleRate);
                 res.Success = true;
@@ -7004,7 +7192,7 @@ namespace LunaShell
             bool usedBank = false;
             string bankWord = "";
 
-            foreach (var sp in spans)
+            foreach (var sp in remainingSpans)
             {
                 // 纯振荡器哔声起止边界利落，少外扩以保留完整「ま」尾音与「こ」起音
                 double spanPad = sp.IsPureMute ? pad : Math.Min(pad, 6);
@@ -7028,11 +7216,11 @@ namespace LunaShell
 
             AudioSplicer.WriteWav16(outPath, finalOut, sampleRate);
             res.Success = true;
-            res.Method = usedBank ? "VoiceBank" : "Nasal-DSP";
+            res.Method = anyNotchRecovered ? "Hybrid-DSP" : (usedBank ? "VoiceBank" : "Nasal-DSP");
             res.OutputWavPath = outPath;
             res.Message = usedBank
-                ? $"已用样本库「{bankWord}」替换整词 ({spans.Count} 处)"
-                : $"已用纯 C# 鼻音基频延拓补全「ん」({spans.Count} 处)";
+                ? $"已用样本库「{bankWord}」替换整词 ({remainingSpans.Count}/{spans.Count} 处)"
+                : $"已用纯 C# 鼻音基频延拓补全「ん」({remainingSpans.Count}/{spans.Count} 处)";
             return res;
         }
     }
@@ -7071,6 +7259,7 @@ namespace LunaShell
         private const int GWL_EXSTYLE = -20;
         private const long WS_EX_TRANSPARENT = 0x00000020L;
         private const long WS_EX_LAYERED = 0x00080000L;
+        private const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
         private const uint KEYEVENTF_KEYUP = 0x0002;
         private const byte VK_MENU = 0x12;
         private const byte VK_CONTROL = 0x11;
@@ -7101,6 +7290,10 @@ namespace LunaShell
         private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
         [DllImport("user32.dll")]
         private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+        [DllImport("user32.dll")]
+        private static extern uint MapVirtualKeyW(uint uCode, uint uMapType);
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
         internal static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
         [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
@@ -7150,22 +7343,38 @@ namespace LunaShell
 
         public static void SendShortcut(string shortcut) => Task.Run(() => SendShortcutSync(shortcut, 50));
 
+        private static bool IsExtendedKey(uint vk) =>
+            vk is 0x21 or 0x22 or 0x23 or 0x24 or 0x25 or 0x26 or 0x27 or 0x28 or 0x2C or 0x2D or 0x2E or 0x5B or 0x5C or 0xA3 or 0xA5;
+
+        private static void SendKeyVk(byte vk, bool up)
+        {
+            byte scan = (byte)MapVirtualKeyW(vk, 0);
+            uint flags = (IsExtendedKey(vk) ? KEYEVENTF_EXTENDEDKEY : 0u) | (up ? KEYEVENTF_KEYUP : 0u);
+            keybd_event(vk, scan, flags, UIntPtr.Zero);
+        }
+
         public static void SendShortcutSync(string shortcut, int holdMs = 60)
         {
             if (!GlobalHotkeyHelper.TryParseShortcut(shortcut, out uint mods, out uint vk))
                 return;
+
+            if ((mods & 2) == 0 && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) SendKeyVk(VK_CONTROL, true);
+            if ((mods & 1) == 0 && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0) SendKeyVk(VK_MENU, true);
+            if ((mods & 4) == 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0) SendKeyVk(VK_SHIFT, true);
+            if ((mods & 8) == 0 && (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0) SendKeyVk(VK_LWIN, true);
+
             var pressed = new List<byte>();
             if ((mods & 2) != 0) pressed.Add(VK_CONTROL);
             if ((mods & 1) != 0) pressed.Add(VK_MENU);
             if ((mods & 4) != 0) pressed.Add(VK_SHIFT);
             if ((mods & 8) != 0) pressed.Add(VK_LWIN);
 
-            foreach (byte b in pressed) keybd_event(b, 0, 0, UIntPtr.Zero);
-            keybd_event((byte)vk, 0, 0, UIntPtr.Zero);
+            foreach (byte b in pressed) SendKeyVk(b, false);
+            SendKeyVk((byte)vk, false);
             Thread.Sleep(holdMs);
-            keybd_event((byte)vk, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+            SendKeyVk((byte)vk, true);
             for (int i = pressed.Count - 1; i >= 0; i--)
-                keybd_event(pressed[i], 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                SendKeyVk(pressed[i], true);
         }
 
         public static void SendAltShiftS() => SendShortcut(SharedWebViewEnv.Config.ScreenshotSendKey);
@@ -7254,7 +7463,8 @@ namespace LunaShell
             c.MagpieRestoreOnBack = MagpieRestoreBackBox.IsChecked == true;
             SharedWebViewEnv.SaveConfig();
             _onStyleUpdated?.Invoke();
-            _onHotkeySettingChanged?.Invoke();
+            if (ReferenceEquals(sender, GlobalHotkeyBox))
+                _onHotkeySettingChanged?.Invoke();
         }
 
         private void FontFamilyBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -7391,11 +7601,17 @@ namespace LunaShell
         {
             if (_cable.IsRunning)
             {
+                _cableUserDisabled = true;
+                _cableAutoStarted = false;
                 _cable.Stop();
                 CableToggleBtn.Content = "▶ 启动实时直通 (0ms漏哔)";
                 CableStatusText.Text = "已停止 VB-Cable 实时直通";
+                RestoreAutoRoutedGameAudio();
+                SyncVoiceCaptureState();
                 return;
             }
+            _cableUserDisabled = false;
+            _cableAutoStarted = false;
             var inDev = CableInputBox.SelectedItem as AudioDeviceItem;
             var outDev = CableOutputBox.SelectedItem as AudioDeviceItem;
             _cable.AlwaysGuard = CableAlwaysGuardBox.IsChecked == true;
@@ -7408,6 +7624,7 @@ namespace LunaShell
             {
                 CableToggleBtn.Content = "■ 停止实时直通";
                 CableStatusText.Text = msg;
+                SyncVoiceCaptureState();
             }
             else
             {
@@ -7474,7 +7691,7 @@ namespace LunaShell
         private void Palette_Click(object sender, RoutedEventArgs e) => _onOpenPalette?.Invoke();
         private void MagpieScale_Click(object sender, RoutedEventArgs e) =>
             _ = MagpieInterop.TriggerMagpieAsync(_currentGame?.Hwnd ?? 0, m => Dispatcher.BeginInvoke(() => AppLog.Write(m)));
-        private void Shot_Click(object sender, RoutedEventArgs e) => Win32.SendAltShiftS();
+        private void Shot_Click(object sender, RoutedEventArgs e) => (_onScreenshot ?? Win32.SendAltShiftS).Invoke();
         private void ToggleOverlay_Click(object sender, RoutedEventArgs e) => _onToggleOverlay?.Invoke();
         private void OpenDict_Click(object sender, RoutedEventArgs e) => _onLookup?.Invoke("");
         private void Exit_Click(object sender, RoutedEventArgs e) => _onExit?.Invoke();
@@ -7729,7 +7946,6 @@ namespace LunaShell
                     existing.ExePath = exePath;
                     GameDb.UpsertGame(existing);
                 }
-                TextScriptEngine.EnsureGameScript(existing);
                 return existing;
             }
             var created = new GameRecord
@@ -7741,7 +7957,6 @@ namespace LunaShell
                 UseLe = true
             };
             GameDb.UpsertGame(created);
-            TextScriptEngine.EnsureGameScript(created);
             RefreshGamesList(created.Id);
             return created;
         }
@@ -7824,7 +8039,8 @@ namespace LunaShell
         private void GameLaunch_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedGame == null) return;
-            GameSave_Click(sender, e);
+            if (GameDetailDrawer.Visibility == Visibility.Visible)
+                GameSave_Click(sender, e);
             try
             {
                 var target = _selectedGame;
@@ -7977,18 +8193,20 @@ namespace LunaShell
 
         private HookThreadItem AddOrGetThread(HookThreadEventArgs info)
         {
+            if (_currentGame == null || info.Tp.processId != _currentGame.Pid) return null;
             if (_threadMap.TryGetValue(info.Key, out var existing)) return existing;
             var item = new HookThreadItem(info, OnThreadToggled);
             _threadMap[info.Key] = item;
             _threads.Add(item);
-            if (_currentGame != null)
+
+            string exeKey = _currentGame.ExeName.ToLowerInvariant();
+            string sig = MakeSig(info);
+            bool isSavedName = SharedWebViewEnv.Config.SavedNameHooksByExe.TryGetValue(exeKey, out var savedNames) && savedNames.Contains(sig);
+            bool isSavedText = SharedWebViewEnv.Config.SavedHooksByExe.TryGetValue(exeKey, out var saved) && saved.Contains(sig);
+            if (isSavedName || isSavedText)
             {
-                string exeKey = _currentGame.ExeName.ToLowerInvariant();
-                string sig = MakeSig(info);
-                if (SharedWebViewEnv.Config.SavedNameHooksByExe.TryGetValue(exeKey, out var savedNames) && savedNames.Contains(sig))
-                    item.IsNameThread = true;
-                else if (SharedWebViewEnv.Config.SavedHooksByExe.TryGetValue(exeKey, out var saved) && saved.Contains(sig))
-                    item.Selected = true;
+                item.RestoreState(isSavedText, isSavedName);
+                _hook.SyncThread(item.Info, true);
             }
             UpdateStatusBar();
             return item;
@@ -7996,7 +8214,21 @@ namespace LunaShell
 
         private void RemoveThread(HookThreadEventArgs info)
         {
+            if (_currentGame == null || info.Tp.processId != _currentGame.Pid) return;
             if (_threadMap.Remove(info.Key, out var item)) _threads.Remove(item);
+            UpdateStatusBar();
+        }
+
+        private void HandleProcessDisconnected(uint pid)
+        {
+            if (_currentGame == null || _currentGame.Pid != pid) return;
+            _threads.Clear();
+            _threadMap.Clear();
+            _currentGame = null;
+            _attachedGameRecord = null;
+            _pendingThreadSpeaker = "";
+            _pendingSpeakerAt = DateTime.MinValue;
+            SyncVoiceCaptureState();
             UpdateStatusBar();
         }
 
@@ -8016,6 +8248,7 @@ namespace LunaShell
         private void HandleOutput(HookThreadEventArgs info, string text)
         {
             var item = AddOrGetThread(info);
+            if (item == null) return;
             item.LatestText = text.Replace("\r", "").Replace("\n", " ");
 
             if (item.IsNameThread)
@@ -8048,12 +8281,16 @@ namespace LunaShell
         private void AttachProcess(WindowProcessInfo proc, GameRecord explicitGame = null)
         {
             if (proc == null) return;
+            if (_currentGame != null && _currentGame.Pid != proc.Pid)
+                _hook.DetachAll();
             _currentGame = proc;
             _attachedGameRecord = explicitGame ?? EnsureGameRecordForExe(proc.ExePath, proc.ExeName, proc.Title);
             GameDb.UpdateLastPlayed(_attachedGameRecord.Id);
             _onGameBound?.Invoke(proc.Hwnd, _attachedGameRecord);
             _threads.Clear();
             _threadMap.Clear();
+            _pendingThreadSpeaker = "";
+            _pendingSpeakerAt = DateTime.MinValue;
             AppLog.Write($"正在附加 {proc.Display} ...");
             _hook.Attach(proc.Pid, proc.Is64Bit);
             SyncVoiceCaptureState();
@@ -8073,6 +8310,8 @@ namespace LunaShell
             _threadMap.Clear();
             _currentGame = null;
             _attachedGameRecord = null;
+            _pendingThreadSpeaker = "";
+            _pendingSpeakerAt = DateTime.MinValue;
             SyncVoiceCaptureState();
             AppLog.Write("已断开所有连接");
             UpdateStatusBar();
@@ -8189,8 +8428,11 @@ namespace LunaShell
         private void LoadSelectedScriptIntoEditor()
         {
             var g = SelectedScriptGame();
-            string path = TextScriptEngine.GetGameScriptPath(g, g != null);
-            ScriptPathLabel.Text = path;
+            string path = TextScriptEngine.GetGameScriptPath(g, false);
+            bool hasCustom = TextScriptEngine.HasGameCustomScript(g);
+            ScriptPathLabel.Text = (g != null && !hasCustom)
+                ? $"{TextScriptEngine.GetGameScriptCandidatePath(g)}（当前继承 default.js，保存后创建专属脚本）"
+                : path;
             try { ScriptCodeBox.Text = File.Exists(path) ? File.ReadAllText(path, new UTF8Encoding(false)) : TextScriptEngine.DefaultScriptContent; }
             catch { ScriptCodeBox.Text = TextScriptEngine.DefaultScriptContent; }
         }
@@ -8206,6 +8448,7 @@ namespace LunaShell
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, ScriptCodeBox.Text ?? "", new UTF8Encoding(false));
                 TextScriptEngine.InvalidateCache(path);
+                ScriptPathLabel.Text = path;
                 AppLog.Write($"已保存并热重载脚本: {Path.GetFileName(path)}");
                 ScriptTestRun_Click(this, null);
             }
@@ -8220,7 +8463,23 @@ namespace LunaShell
 
         private void ScriptReset_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("确定将该脚本重置为默认模板吗？", "LunaShell", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            var g = SelectedScriptGame();
+            if (g != null)
+            {
+                if (MessageBox.Show($"确定清除「{g.Title}」的专属脚本并恢复继承 default.js 吗？", "LunaShell", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                string cand = TextScriptEngine.GetGameScriptCandidatePath(g);
+                try { if (File.Exists(cand)) File.Delete(cand); } catch { }
+                TextScriptEngine.InvalidateCache(cand);
+                if (!string.IsNullOrEmpty(g.ScriptFile))
+                {
+                    g.ScriptFile = "";
+                    GameDb.UpsertGame(g);
+                }
+                LoadSelectedScriptIntoEditor();
+                ScriptTestRun_Click(this, null);
+                return;
+            }
+            if (MessageBox.Show("确定将默认脚本 (default.js) 重置为内置模板吗？", "LunaShell", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             ScriptCodeBox.Text = TextScriptEngine.DefaultScriptContent;
             ScriptSave_Click(sender, e);
         }
@@ -8544,7 +8803,7 @@ namespace LunaShell
         private void ResetHotkeys_Click(object sender, RoutedEventArgs e)
         {
             SharedWebViewEnv.Config.Hotkeys = SharedWebViewEnv.DefaultHotkeys();
-            SharedWebViewEnv.Config.ScreenshotSendKey = "Alt+Shift+S";
+            SharedWebViewEnv.Config.ScreenshotSendKey = "Win+Shift+S";
             SharedWebViewEnv.SaveConfig();
             LoadHotkeysIntoUI();
             _onHotkeySettingChanged?.Invoke();
@@ -8714,6 +8973,9 @@ namespace LunaShell
         private DateTime _pendingVoiceAt = DateTime.MinValue;
         private string _lastOrigWav = "";
         private string _lastRepairedWav = "";
+        private uint _autoRoutedPid;
+        private bool _cableAutoStarted;
+        private bool _cableUserDisabled;
 
         private void LoadVoiceSettingsUI()
         {
@@ -8754,8 +9016,46 @@ namespace LunaShell
                         _beepGuard.ProcessChunk(chunk, sr);
                 };
             }
-            _beepGuard.BindPid(_currentGame?.Pid ?? 0);
-            if (c.VoiceRepairEnabled && c.VoiceAutoCaptureOnTrigger && _currentGame != null)
+            if (c.VoiceRepairEnabled && _currentGame != null)
+            {
+                if (!_cableUserDisabled && AppAudioRouter.TryGetVbCableDevices(out string cableInId, out string cableOutId))
+                {
+                    if (!_cable.IsRunning)
+                    {
+                        _cable.AlwaysGuard = c.CableAlwaysGuard;
+                        string inId = string.IsNullOrWhiteSpace(c.CableInputDeviceId) ? cableOutId : c.CableInputDeviceId;
+                        if (_cable.Start(inId, c.CableOutputDeviceId, out string msg))
+                        {
+                            _cableAutoStarted = true;
+                            CableToggleBtn.Content = "■ 停止实时直通";
+                            CableStatusText.Text = msg;
+                        }
+                    }
+                    if (_cable.IsRunning && _autoRoutedPid != _currentGame.Pid)
+                    {
+                        if (_autoRoutedPid != 0)
+                            AppAudioRouter.TrySetAppRenderEndpoint(_autoRoutedPid, null, out _);
+                        if (AppAudioRouter.TrySetAppRenderEndpoint(_currentGame.Pid, cableInId, out string routeErr))
+                        {
+                            _autoRoutedPid = _currentGame.Pid;
+                            VoiceStatusText.Text = $"已自动接管「{_currentGame.ExeName}」音频至 VB-Cable（命中关键词即 0ms 消哔）";
+                            AppLog.Write($"[VoiceRepair] 已自动将 {_currentGame.ExeName} (pid={_currentGame.Pid}) 路由至 CABLE Input");
+                        }
+                        else if (!string.IsNullOrEmpty(routeErr))
+                        {
+                            AppLog.Write($"[VoiceRepair] 自动路由失败，回退回环模式: {routeErr}");
+                        }
+                    }
+                }
+            }
+            else
+            {
+                RestoreAutoRoutedGameAudio();
+            }
+
+            bool cableActive = _cable.IsRunning;
+            _beepGuard.BindPid(cableActive ? 0 : (_currentGame?.Pid ?? 0));
+            if (c.VoiceRepairEnabled && c.VoiceAutoCaptureOnTrigger && _currentGame != null && !cableActive)
                 _voiceCapture.Start();
             else
                 _voiceCapture.Stop();
@@ -8775,28 +9075,54 @@ namespace LunaShell
             }
         }
 
+        private void RestoreAutoRoutedGameAudio()
+        {
+            if (_autoRoutedPid != 0)
+            {
+                uint pid = _autoRoutedPid;
+                _autoRoutedPid = 0;
+                if (AppAudioRouter.TrySetAppRenderEndpoint(pid, null, out _))
+                    AppLog.Write($"[VoiceRepair] 已恢复进程 {pid} 默认音频输出");
+            }
+            if (_cableAutoStarted && _cable.IsRunning)
+            {
+                _cable.Stop();
+                _cableAutoStarted = false;
+                CableToggleBtn.Content = "▶ 启动实时直通 (0ms漏哔)";
+                CableStatusText.Text = "未启动";
+            }
+        }
+
         private void OnLineMatchedForVoice(string rawText, string finalText, string gameTitle)
         {
             if (!SharedWebViewEnv.Config.VoiceRepairEnabled) return;
             if (!VoiceTriggerMatcher.TryMatchAndRestore(rawText, finalText, out string restored)) return;
 
-            _beepGuard.BindPid(_currentGame?.Pid ?? 0);
-            _beepGuard.Arm(TimeSpan.FromSeconds(12), 1000f);
+            bool cableActive = _cable.IsRunning;
+            if (!cableActive)
+            {
+                _beepGuard.BindPid(_currentGame?.Pid ?? 0);
+                _beepGuard.Arm(TimeSpan.FromSeconds(12), 1000f);
+            }
             _cable.Arm(TimeSpan.FromSeconds(15));
             _pendingVoiceRestoredText = restored;
             _pendingVoiceGameTitle = gameTitle;
             _pendingVoiceAt = DateTime.UtcNow;
-            VoiceStatusText.Text = $"命中关键词 -> 已武装实时消哔护耳并抓取语音: {restored}";
+            VoiceStatusText.Text = cableActive
+                ? $"命中关键词 -> VB-Cable 实时消哔已武装 (跳过重复回环重录): {restored}"
+                : $"命中关键词 -> 已武装实时消哔护耳并抓取语音: {restored}";
             AppLog.Write($"[VoiceRepair] 命中文本门控: {restored}");
 
-            if (SharedWebViewEnv.Config.VoiceAutoCaptureOnTrigger)
+            if (!cableActive && SharedWebViewEnv.Config.VoiceAutoCaptureOnTrigger)
             {
                 _voiceCaptureCts?.Cancel();
+                _voiceCaptureCts?.Dispose();
                 _voiceCaptureCts = new CancellationTokenSource();
                 var ct = _voiceCaptureCts.Token;
                 _ = Task.Run(async () =>
                 {
                     var (samples, sr) = await _voiceCapture.CaptureTriggeredUtteranceAsync(ct);
+                    if (ct.IsCancellationRequested) return;
                     if (samples.Length == 0)
                     {
                         string diag = _voiceCapture.LastDiagnostic;
@@ -9759,6 +10085,9 @@ namespace LunaShell
         private readonly Action _onExit;
         private readonly Action _onReloadAnim;
         private readonly Func<(string raw, string hookName, string hookCode, GameRecord game)> _getLastRaw;
+        private readonly Action _onScreenshot;
+        private readonly Action<string> _logHandler;
+        private readonly Action<uint> _hookDiscHandler;
 
         private List<WindowProcessInfo> _allProcs = new List<WindowProcessInfo>();
         private List<GameRecord> _games = new List<GameRecord>();
@@ -9788,7 +10117,8 @@ namespace LunaShell
             Func<bool> isYomitanReady,
             Action onExit,
             Action onReloadAnim = null,
-            Func<(string raw, string hookName, string hookCode, GameRecord game)> getLastRaw = null)
+            Func<(string raw, string hookName, string hookCode, GameRecord game)> getLastRaw = null,
+            Action onScreenshot = null)
         {
             InitializeComponent();
             _hook = hook;
@@ -9807,6 +10137,7 @@ namespace LunaShell
             _onExit = onExit;
             _onReloadAnim = onReloadAnim;
             _getLastRaw = getLastRaw;
+            _onScreenshot = onScreenshot;
 
             var cfg = SharedWebViewEnv.Config;
             if (cfg.WorkbenchWidth >= 840) Width = cfg.WorkbenchWidth;
@@ -9828,14 +10159,19 @@ namespace LunaShell
             RefreshProcesses();
 
             foreach (var l in AppLog.Snapshot()) LogBox.AppendText(l + "\n");
-            AppLog.OnLine += line => Dispatcher.BeginInvoke(() =>
+            _logHandler = line => Dispatcher.BeginInvoke(() =>
             {
+                if (LogBox.Text.Length > 60000)
+                    LogBox.Text = LogBox.Text.Substring(LogBox.Text.Length - 30000);
                 LogBox.AppendText(line + "\n");
                 LogBox.ScrollToEnd();
                 SbHint.Text = line.Length > 15 ? line.Substring(15) : line;
             });
+            AppLog.OnLine += _logHandler;
 
+            _hookDiscHandler = pid => Dispatcher.BeginInvoke(() => HandleProcessDisconnected(pid));
             _hook.OnLog += msg => AppLog.Write(msg);
+            _hook.OnDisconnected += _hookDiscHandler;
             _hook.OnThreadCreated += info => Dispatcher.BeginInvoke(() => AddOrGetThread(info));
             _hook.OnThreadRemoved += info => Dispatcher.BeginInvoke(() => RemoveThread(info));
             _hook.OnOutput += (info, text) => Dispatcher.BeginInvoke(() => HandleOutput(info, text));
@@ -9892,6 +10228,8 @@ namespace LunaShell
         public void ForceClose()
         {
             SaveMetrics();
+            try { AppLog.OnLine -= _logHandler; _hook.OnDisconnected -= _hookDiscHandler; } catch { }
+            try { RestoreAutoRoutedGameAudio(); } catch { }
             try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); _cable.Dispose(); } catch { }
             _allowClose = true;
             Close();
@@ -9968,9 +10306,6 @@ static int Run(string[] args)
     if (rootCode != 0 || string.IsNullOrWhiteSpace(repoRoot))
         throw new InvalidOperationException("当前目录不在 Git 仓库内。");
 
-    if (!opt.DryRun && !opt.NoPreCommit)
-        AutoCommitBeforePatch(repoRoot);
-
     string raw = opt.FilePath switch
     {
         "-" => Console.In.ReadToEnd(),
@@ -9978,144 +10313,177 @@ static int Run(string[] args)
         _ => ReadClipboardText()
     };
 
-    var parsed = ParsePayload(raw);
-    var searchBlocks = ParseSearchReplaceBlocks(parsed.Body);
-    bool isSearchReplaceMode = searchBlocks.Count > 0;
+    if (string.IsNullOrWhiteSpace(raw))
+        throw new InvalidOperationException("剪贴板或输入为空。");
 
-    var touchedFiles = isSearchReplaceMode
-        ? searchBlocks.Select(b => b.RelativePath).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
-        : SplitIntoFilePatches(parsed.Body).Select(ExtractTargetPath).Where(p => p != null).Select(p => p!).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    var (subject, branch, srBlocks, diffText) = ParseInput(raw);
+    bool isSearchReplaceMode = srBlocks.Count > 0;
 
-    if (touchedFiles.Count == 0)
+    if (!isSearchReplaceMode && string.IsNullOrWhiteSpace(diffText))
         throw new InvalidOperationException("未能从输入中解析到任何有效改动（既未发现 <<<<<<< SEARCH 块，也未发现 diff --git / --- 头部）。");
-
-    WriteLineColor($"[PatchShip] 模式: {(isSearchReplaceMode ? "Search/Replace 块 (免行号·原子校验)" : "Unified Diff")}", ConsoleColor.Cyan);
-    WriteLineColor($"  涉及文件 ({touchedFiles.Count}):", ConsoleColor.DarkGray);
-    foreach (var f in touchedFiles) WriteLineColor($"    {f}", ConsoleColor.DarkGray);
-
-    if (!string.IsNullOrWhiteSpace(parsed.Subject))
-        WriteLineColor($"  Subject: {parsed.Subject}", ConsoleColor.DarkGray);
-    if (!string.IsNullOrWhiteSpace(parsed.Branch))
-        WriteLineColor($"  Branch:  {parsed.Branch}", ConsoleColor.DarkGray);
-
-    var (_, curBranchOut, _) = RunCapture("git", ["branch", "--show-current"], repoRoot);
-    var curBranch = curBranchOut.Trim();
-    string? targetBranch = opt.Branch ?? parsed.Branch;
-    if (targetBranch is null && opt.CreatePr && curBranch is "" or "main" or "master")
-        targetBranch = $"patch/{DateTime.Now:yyyyMMdd-HHmmss}";
-
-    if (!opt.DryRun && !string.IsNullOrWhiteSpace(targetBranch) && !targetBranch.Equals(curBranch, StringComparison.Ordinal))
-    {
-        var (swCode, _, _) = RunCapture("git", ["show-ref", "--verify", "--quiet", $"refs/heads/{targetBranch}"], repoRoot);
-        var switchArgs = swCode == 0 ? new[] { "switch", targetBranch } : new[] { "switch", "-c", targetBranch };
-        if (RunLive("git", switchArgs, repoRoot) != 0)
-            throw new InvalidOperationException($"切换分支失败: {targetBranch}");
-    }
 
     var appliedFiles = new List<string>();
     var skippedFiles = new List<string>();
     var failedItems = new List<(string File, string Detail)>();
-    var pendingWrites = new List<(string RelPath, string FullPath, string Content, int Applied, int Skipped, bool IsCreate)>();
+
+    var pendingSrOps = new List<PendingFileOp>();
+    var validDiffPatches = new List<(string Path, string PatchText, bool WholeFile)>();
 
     if (isSearchReplaceMode)
     {
-        var fileGroups = searchBlocks.GroupBy(b => b.RelativePath, StringComparer.OrdinalIgnoreCase);
-
-        foreach (var group in fileGroups)
+        // 占位符偷懒拦截
+        if (!opt.AllowPlaceholders)
         {
-            var relPath = group.Key;
-            var fullPath = Path.Combine(repoRoot, relPath);
-            bool exists = File.Exists(fullPath);
-            bool allowCreate = group.Any(b => b.IsNewFile);
-
-            if (!exists && !allowCreate)
+            foreach (var b in srBlocks)
             {
-                failedItems.Add((relPath, "文件不存在"));
-                WriteLineColor($"  [FAIL]   {relPath} (文件不存在)", ConsoleColor.Red);
-                continue;
+                if (HasLazyPlaceholder(b.ReplaceText, out var badLine))
+                    failedItems.Add((b.RelativePath, $"检测到模型偷懒占位符 \"{badLine.Trim()}\"（如确认需要可加 --allow-placeholders）"));
             }
+        }
 
-            string content = exists ? File.ReadAllText(fullPath, new UTF8Encoding(false)) : "";
-            int appliedCount = 0;
-            int skippedCount = 0;
-            bool groupFailed = false;
-            int blockIdx = 0;
+        var normalizedGroups = srBlocks
+            .Select(b => b with { RelativePath = NormalizeAndValidateRepoPath(repoRoot, b.RelativePath) })
+            .GroupBy(b => b.RelativePath, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
-            foreach (var b in group)
+        WriteLineColor($"[PatchShip] 模式: Search/Replace 块 (3级匹配·缩进自适应·原子校验)", ConsoleColor.Cyan);
+        WriteLineColor($"  涉及文件 ({normalizedGroups.Count}):", ConsoleColor.DarkGray);
+        foreach (var g in normalizedGroups) WriteLineColor($"    {g.Key}", ConsoleColor.DarkGray);
+        PrintMeta(subject, branch);
+
+        if (failedItems.Count == 0)
+        {
+            foreach (var group in normalizedGroups)
             {
-                blockIdx++;
-                if (b.IsNewFile && string.IsNullOrEmpty(b.SearchText))
+                var relPath = group.Key;
+                var fullPath = Path.Combine(repoRoot, relPath);
+                bool exists = File.Exists(fullPath);
+
+                if (group.All(b => b.Op == FileOpKind.Delete))
                 {
-                    string normCur = content.Replace("\r\n", "\n").Trim();
-                    string normNew = b.ReplaceText.Replace("\r\n", "\n").Trim();
-                    if (exists && normCur == normNew)
+                    if (!exists)
+                    {
+                        skippedFiles.Add(relPath);
+                        WriteLineColor($"  [SKIP]   {relPath} (文件已不存在，无需删除)", ConsoleColor.DarkYellow);
+                    }
+                    else
+                    {
+                        pendingSrOps.Add(new PendingFileOp(relPath, fullPath, FileOpKind.Delete, "", false, !exists));
+                        appliedFiles.Add(relPath);
+                        WriteLineColor($"  [OK]     {relPath} (DELETE)", ConsoleColor.Green);
+                    }
+                    continue;
+                }
+
+                bool allowCreate = group.Any(b => b.Op == FileOpKind.Create);
+                if (!exists && !allowCreate)
+                {
+                    failedItems.Add((relPath, "文件不存在（若要新建请使用 NEW_FILE:）"));
+                    WriteLineColor($"  [FAIL]   {relPath} (文件不存在)", ConsoleColor.Red);
+                    continue;
+                }
+
+                var (content, hasBom) = exists ? ReadTextPreserveBom(fullPath) : ("", false);
+                int appliedCount = 0;
+                int skippedCount = 0;
+                bool groupFailed = false;
+                int blockIdx = 0;
+
+                foreach (var b in group)
+                {
+                    blockIdx++;
+                    if (b.Op == FileOpKind.Delete)
+                    {
+                        groupFailed = true;
+                        failedItems.Add((relPath, $"第 {blockIdx} 块: 同一文件内混用删除与其他操作"));
+                        break;
+                    }
+
+                    if (b.Op == FileOpKind.Create && string.IsNullOrEmpty(b.SearchText))
+                    {
+                        string normCur = NormalizeLf(content).Trim();
+                        string normNew = NormalizeLf(b.ReplaceText).Trim();
+                        if (exists && normCur == normNew)
+                        {
+                            skippedCount++;
+                        }
+                        else
+                        {
+                            content = NormalizeLf(b.ReplaceText).Replace("\n", Environment.NewLine);
+                            appliedCount++;
+                        }
+                        continue;
+                    }
+
+                    if (b.Op == FileOpKind.Modify && string.IsNullOrEmpty(b.SearchText))
+                    {
+                        groupFailed = true;
+                        failedItems.Add((relPath, $"第 {blockIdx} 块: 修改已有文件时 SEARCH 块不能为空"));
+                        break;
+                    }
+
+                    var res = ApplySingleSearchReplace(content, b.SearchText, b.ReplaceText);
+                    if (res.Status == MatchStatus.Matched)
+                    {
+                        content = res.NewContent;
+                        appliedCount++;
+                    }
+                    else if (res.Status == MatchStatus.AlreadyApplied)
                     {
                         skippedCount++;
                     }
                     else
                     {
-                        content = b.ReplaceText.Replace("\r\n", "\n").Replace("\n", Environment.NewLine);
-                        appliedCount++;
+                        groupFailed = true;
+                        failedItems.Add((relPath, $"第 {blockIdx} 块: {res.Error}"));
+                        break;
                     }
-                    continue;
                 }
 
-                var (success, alreadyApplied, nextContent, reason) = ApplySingleSearchReplace(content, b.SearchText, b.ReplaceText);
-                if (success)
+                if (groupFailed)
                 {
-                    content = nextContent;
-                    appliedCount++;
+                    WriteLineColor($"  [FAIL]   {relPath}", ConsoleColor.Red);
                 }
-                else if (alreadyApplied)
+                else if (appliedCount > 0)
                 {
-                    skippedCount++;
+                    pendingSrOps.Add(new PendingFileOp(relPath, fullPath, exists ? FileOpKind.Modify : FileOpKind.Create, content, hasBom, !exists));
+                    appliedFiles.Add(relPath);
+                    WriteLineColor($"  [OK]     {relPath} (+{appliedCount} 块 / skip {skippedCount})", ConsoleColor.Green);
                 }
                 else
                 {
-                    groupFailed = true;
-                    failedItems.Add((relPath, $"第 {blockIdx} 块: {reason}"));
-                    break;
+                    skippedFiles.Add(relPath);
+                    WriteLineColor($"  [SKIP]   {relPath} (已完全包含目标改动)", ConsoleColor.DarkYellow);
                 }
-            }
-
-            if (groupFailed)
-            {
-                WriteLineColor($"  [FAIL]   {relPath}", ConsoleColor.Red);
-            }
-            else if (appliedCount > 0)
-            {
-                pendingWrites.Add((relPath, fullPath, content, appliedCount, skippedCount, !exists));
-                appliedFiles.Add(relPath);
-                WriteLineColor($"  [OK]     {relPath} (+{appliedCount} 块 / skip {skippedCount})", ConsoleColor.Green);
-            }
-            else
-            {
-                skippedFiles.Add(relPath);
-                WriteLineColor($"  [SKIP]   {relPath} (已完全包含目标改动)", ConsoleColor.DarkYellow);
-            }
-        }
-
-        if (failedItems.Count == 0 && !opt.DryRun)
-        {
-            foreach (var w in pendingWrites)
-            {
-                var dir = Path.GetDirectoryName(w.FullPath);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(w.FullPath, w.Content, new UTF8Encoding(false));
             }
         }
     }
     else
     {
-        var filePatches = SplitIntoFilePatches(parsed.Body);
+        var filePatches = SplitIntoFilePatches(diffText!);
+        if (filePatches.Count == 0)
+            throw new InvalidOperationException("未能从 Diff 中解析到任何有效文件补丁。");
+
+        var targets = new List<(string Path, string RawPatch)>();
         foreach (var fp in filePatches)
         {
-            var path = ExtractTargetPath(fp) ?? "(unknown)";
-            var whole = TryApplyDiffChunk(fp, repoRoot, opt.DryRun);
+            var rawPath = ExtractTargetPath(fp) ?? throw new InvalidOperationException("Diff 块缺少目标文件路径头。");
+            var safePath = NormalizeAndValidateRepoPath(repoRoot, rawPath);
+            targets.Add((safePath, fp));
+        }
 
+        WriteLineColor($"[PatchShip] 模式: Unified Diff (预检校验)", ConsoleColor.Cyan);
+        WriteLineColor($"  涉及文件 ({targets.Count}):", ConsoleColor.DarkGray);
+        foreach (var t in targets) WriteLineColor($"    {t.Path}", ConsoleColor.DarkGray);
+        PrintMeta(subject, branch);
+
+        foreach (var (path, fp) in targets)
+        {
+            var whole = CheckDiffChunk(fp, repoRoot);
             if (whole.Status == ChunkStatus.Applied)
             {
                 appliedFiles.Add(path);
+                validDiffPatches.Add((path, fp, true));
                 WriteLineColor($"  [OK]     {path}", ConsoleColor.Green);
                 continue;
             }
@@ -10137,32 +10505,46 @@ static int Run(string[] args)
             int hOk = 0, hSkip = 0, hFail = 0;
             foreach (var h in hunks)
             {
-                var res = TryApplyDiffChunk(h.Text, repoRoot, opt.DryRun);
-                if (res.Status == ChunkStatus.Applied) hOk++;
-                else if (res.Status == ChunkStatus.Skipped) hSkip++;
-                else { hFail++; failedItems.Add((path, $"{h.Header}: {res.Error}")); }
+                var res = CheckDiffChunk(h.Text, repoRoot);
+                if (res.Status == ChunkStatus.Applied)
+                {
+                    hOk++;
+                    validDiffPatches.Add((path, h.Text, false));
+                }
+                else if (res.Status == ChunkStatus.Skipped)
+                {
+                    hSkip++;
+                }
+                else
+                {
+                    hFail++;
+                    failedItems.Add((path, $"{h.Header}: {res.Error}"));
+                }
             }
 
-            if (hOk > 0) appliedFiles.Add(path);
-            else if (hSkip > 0 && hFail == 0) skippedFiles.Add(path);
-
             if (hFail == 0)
-                WriteLineColor($"  [OK]     {path} (hunk 级: +{hOk} / skip {hSkip})", ConsoleColor.Green);
+            {
+                if (hOk > 0) appliedFiles.Add(path);
+                else skippedFiles.Add(path);
+                WriteLineColor(hOk > 0
+                    ? $"  [OK]     {path} (hunk 级: +{hOk} / skip {hSkip})"
+                    : $"  [SKIP]   {path} (已应用)", hOk > 0 ? ConsoleColor.Green : ConsoleColor.DarkYellow);
+            }
             else
+            {
                 WriteLineColor($"  [PART]   {path} (hunk 级: +{hOk} / skip {hSkip} / fail {hFail})", ConsoleColor.Red);
+            }
         }
-
-        if (failedItems.Count > 0 && !opt.DryRun && appliedFiles.Count > 0)
-            AutoRestoreFiles(repoRoot, appliedFiles);
     }
 
     appliedFiles = appliedFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     skippedFiles = skippedFiles.Except(appliedFiles, StringComparer.OrdinalIgnoreCase).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
+    // 校验阶段有任何失败，直接终止（未碰任何分支、未提交、未写盘）
     if (failedItems.Count > 0)
     {
         Console.WriteLine();
-        WriteLineColor($"[FAIL] 有 {failedItems.Count} 处无法匹配（已确保工作区未残余半截改动）：", ConsoleColor.Red);
+        WriteLineColor($"[FAIL] 有 {failedItems.Count} 处校验未通过（工作区与分支未被修改）：", ConsoleColor.Red);
         foreach (var (file, detail) in failedItems)
             WriteLineColor($"  - {file}: {detail}", ConsoleColor.Yellow);
         return 1;
@@ -10170,13 +10552,9 @@ static int Run(string[] args)
 
     if (opt.DryRun)
     {
-        WriteLineColor($"\n[OK] Dry-run 通过：应用 {appliedFiles.Count} 个，跳过 {skippedFiles.Count} 个。", ConsoleColor.Green);
+        WriteLineColor($"\n[OK] Dry-run 通过：待应用 {appliedFiles.Count} 个，跳过 {skippedFiles.Count} 个。", ConsoleColor.Green);
         return 0;
     }
-
-    var commitFiles = opt.IncludeSkipped
-        ? appliedFiles.Concat(skippedFiles).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
-        : appliedFiles.ToList();
 
     if (appliedFiles.Count == 0 && skippedFiles.Count > 0 && !opt.IncludeSkipped)
     {
@@ -10184,35 +10562,74 @@ static int Run(string[] args)
         return 0;
     }
 
+    // --- 到这里才开始真正修改 Git 状态和磁盘 ---
+    if (!opt.NoPreCommit)
+        AutoCommitBeforePatch(repoRoot);
+
+    var (_, curBranchOut, _) = RunCapture("git", ["branch", "--show-current"], repoRoot);
+    var curBranch = curBranchOut.Trim();
+    string? targetBranch = opt.Branch ?? branch;
+    if (targetBranch is null && opt.CreatePr && curBranch is "" or "main" or "master")
+        targetBranch = $"patch/{DateTime.Now:yyyyMMdd-HHmmss}";
+
+    if (!string.IsNullOrWhiteSpace(targetBranch) && !targetBranch.Equals(curBranch, StringComparison.Ordinal))
+    {
+        var (swCode, _, _) = RunCapture("git", ["show-ref", "--verify", "--quiet", $"refs/heads/{targetBranch}"], repoRoot);
+        var switchArgs = swCode == 0 ? new[] { "switch", targetBranch } : new[] { "switch", "-c", targetBranch };
+        if (RunLive("git", switchArgs, repoRoot) != 0)
+            throw new InvalidOperationException($"切换分支失败: {targetBranch}");
+    }
+
+    var untrackedBefore = GetUntrackedFiles(repoRoot);
+
+    if (isSearchReplaceMode)
+    {
+        foreach (var op in pendingSrOps)
+        {
+            if (op.Kind == FileOpKind.Delete)
+            {
+                if (File.Exists(op.FullPath)) File.Delete(op.FullPath);
+            }
+            else
+            {
+                var dir = Path.GetDirectoryName(op.FullPath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(op.FullPath, op.Content, new UTF8Encoding(op.HasBom));
+            }
+        }
+    }
+    else
+    {
+        foreach (var (path, chunk, _) in validDiffPatches)
+        {
+            if (!ApplyDiffChunkActual(chunk, repoRoot, out var err))
+            {
+                RollbackChanges(repoRoot, appliedFiles, untrackedBefore);
+                throw new InvalidOperationException($"应用 Diff 失败 ({path}): {err}（已自动回滚）");
+            }
+        }
+    }
+
     if (!opt.NoBuild)
     {
-        var sln = Directory.GetFiles(repoRoot, "*.sln*", SearchOption.TopDirectoryOnly)
-            .FirstOrDefault(f => f.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase));
+        var sln = FindSolutionFile(repoRoot);
         if (sln is not null)
         {
             WriteLineColor($"\n[Build] dotnet build {Path.GetFileName(sln)} -c {opt.Config}", ConsoleColor.Cyan);
             var buildCode = RunLive("dotnet", ["build", sln, "-c", opt.Config], repoRoot);
             if (buildCode != 0)
             {
-                if (isSearchReplaceMode)
-                {
-                    foreach (var w in pendingWrites.Where(w => w.IsCreate))
-                    {
-                        try { if (File.Exists(w.FullPath)) File.Delete(w.FullPath); } catch { }
-                    }
-                    var modified = pendingWrites.Where(w => !w.IsCreate).Select(w => w.RelPath).ToList();
-                    if (modified.Count > 0) AutoRestoreFiles(repoRoot, modified);
-                }
-                else if (appliedFiles.Count > 0)
-                {
-                    AutoRestoreFiles(repoRoot, appliedFiles);
-                }
-                WriteLineColor("\n[FAIL] 编译失败，已自动回滚本次补丁写入，并阻断 commit/push。", ConsoleColor.Red);
+                RollbackChanges(repoRoot, appliedFiles, untrackedBefore);
+                WriteLineColor("\n[FAIL] 编译失败，已自动回滚本次补丁写入（含新建文件），并阻断 commit/push。", ConsoleColor.Red);
                 return buildCode;
             }
             WriteLineColor($"[OK] 编译通过 ({opt.Config})。", ConsoleColor.Green);
         }
     }
+
+    var commitFiles = opt.IncludeSkipped
+        ? appliedFiles.Concat(skippedFiles).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+        : appliedFiles.ToList();
 
     if (!opt.NoCommit && commitFiles.Count > 0)
     {
@@ -10223,8 +10640,8 @@ static int Run(string[] args)
         }
         else
         {
-            var autoMsg = !string.IsNullOrWhiteSpace(parsed.Subject)
-                ? parsed.Subject!
+            var autoMsg = !string.IsNullOrWhiteSpace(subject)
+                ? subject!
                 : (commitFiles.Count == 1
                     ? $"chore: update {Path.GetFileName(commitFiles[0])}"
                     : $"chore: update {Path.GetFileName(commitFiles[0])} (+{commitFiles.Count - 1} files)");
@@ -10270,6 +10687,27 @@ static int Run(string[] args)
     return 0;
 }
 
+static void PrintMeta(string? subject, string? branch)
+{
+    if (!string.IsNullOrWhiteSpace(subject))
+        WriteLineColor($"  Subject: {subject}", ConsoleColor.DarkGray);
+    if (!string.IsNullOrWhiteSpace(branch))
+        WriteLineColor($"  Branch:  {branch}", ConsoleColor.DarkGray);
+}
+
+static string? FindSolutionFile(string repoRoot)
+{
+    var slns = Directory.GetFiles(repoRoot, "*.sln*", SearchOption.TopDirectoryOnly)
+        .Where(f => f.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+    if (slns.Count == 0) return null;
+
+    var repoName = Path.GetFileName(repoRoot);
+    return slns.FirstOrDefault(s => Path.GetFileNameWithoutExtension(s).Equals(repoName, StringComparison.OrdinalIgnoreCase))
+           ?? slns[0];
+}
+
 static void AutoCommitBeforePatch(string repoRoot)
 {
     var (_, statusOut, _) = RunCapture("git", ["status", "--porcelain"], repoRoot);
@@ -10289,24 +10727,85 @@ static void AutoCommitBeforePatch(string repoRoot)
     }
 }
 
-static void AutoRestoreFiles(string repoRoot, IEnumerable<string> files)
+static HashSet<string> GetUntrackedFiles(string repoRoot)
 {
-    var list = files.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-    if (list.Count == 0) return;
-    RunCapture("git", ["restore", "--worktree", "--", .. list], repoRoot);
+    var (_, outStr, _) = RunCapture("git", ["ls-files", "--others", "--exclude-standard"], repoRoot);
+    return outStr.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        .Select(l => l.Trim().Replace('\\', '/'))
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
 }
 
-static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string text)
+static void RollbackChanges(string repoRoot, IEnumerable<string> touchedFiles, HashSet<string> untrackedBefore)
+{
+    var untrackedNow = GetUntrackedFiles(repoRoot);
+    foreach (var f in untrackedNow.Except(untrackedBefore, StringComparer.OrdinalIgnoreCase))
+    {
+        var full = Path.Combine(repoRoot, f);
+        try { if (File.Exists(full)) File.Delete(full); } catch { }
+    }
+
+    var list = touchedFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    if (list.Count > 0)
+        RunCapture("git", ["restore", "--worktree", "--", .. list], repoRoot);
+}
+
+static (string? Subject, string? Branch, List<SearchReplaceBlock> Blocks, string? DiffText) ParseInput(string raw)
+{
+    var lines = NormalizeLf(raw).Split('\n');
+    string? subject = null;
+    string? branch = null;
+
+    // 仅在真正进入补丁前提取元数据头
+    for (int i = 0; i < lines.Length; i++)
+    {
+        var l = lines[i];
+        if (l.StartsWith("diff --git ", StringComparison.Ordinal) ||
+            Regex.IsMatch(l, @"^\s*<{5,9}\s*SEARCH"))
+        {
+            break;
+        }
+        var sm = Regex.Match(l, @"^Subject:\s*(?:\[PATCH[^\]]*\]\s*)?(.+)$", RegexOptions.IgnoreCase);
+        if (sm.Success && subject is null) subject = sm.Groups[1].Value.Trim();
+
+        var bm = Regex.Match(l, @"^Branch:\s*(.+)$", RegexOptions.IgnoreCase);
+        if (bm.Success && branch is null) branch = bm.Groups[1].Value.Trim();
+    }
+
+    var srBlocks = ParseSearchReplaceBlocks(lines);
+    if (srBlocks.Count > 0)
+        return (subject, branch, srBlocks, null);
+
+    // Diff 模式：只清理第0列裸 ``` 围栏，绝不破坏 hunk 内部（带 ' '/'+'/'-' 前缀的）md 代码块
+    var diffLines = new List<string>();
+    int diffStart = Array.FindIndex(lines, l =>
+        l.StartsWith("diff --git ", StringComparison.Ordinal) ||
+        l.StartsWith("--- ", StringComparison.Ordinal));
+
+    if (diffStart >= 0)
+    {
+        for (int i = diffStart; i < lines.Length; i++)
+        {
+            if (lines[i].StartsWith("```", StringComparison.Ordinal)) continue;
+            diffLines.Add(lines[i]);
+        }
+    }
+
+    var diffText = diffLines.Count > 0 ? string.Join('\n', diffLines).TrimEnd('\n') + "\n" : null;
+    return (subject, branch, srBlocks, diffText);
+}
+
+static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
 {
     var blocks = new List<SearchReplaceBlock>();
-    var lines = text.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n');
-
     var state = BlockParseState.Idle;
     string? currentFile = null;
-    bool currentIsNewFile = false;
+    var currentOp = FileOpKind.Modify;
+    bool awaitingNewFileFence = false;
     string? bareCandidate = null;
+
     var searchLines = new List<string>();
     var replaceLines = new List<string>();
+    var fenceLines = new List<string>();
 
     foreach (var line in lines)
     {
@@ -10314,30 +10813,82 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string text)
         {
             case BlockParseState.Idle:
             {
-                if (Regex.IsMatch(line, @"^<{5,9}\s*SEARCH\s*$"))
+                // 匹配 NEW_FILE 后直接跟代码块 ``` 的懒人写法
+                if (awaitingNewFileFence && Regex.IsMatch(line, @"^\s*```"))
                 {
-                    if (string.IsNullOrWhiteSpace(currentFile) && !string.IsNullOrWhiteSpace(bareCandidate))
+                    fenceLines.Clear();
+                    state = BlockParseState.InNewFileFence;
+                    awaitingNewFileFence = false;
+                    break;
+                }
+
+                if (Regex.IsMatch(line, @"^\s*```"))
+                {
+                    bareCandidate = null;
+                    break;
+                }
+
+                var searchStart = Regex.Match(line, @"^\s*<{5,9}\s*SEARCH(?:\s+(.+?))?\s*$");
+                if (searchStart.Success)
+                {
+                    awaitingNewFileFence = false;
+                    if (searchStart.Groups[1].Success)
+                    {
+                        var inlinePath = CleanPath(searchStart.Groups[1].Value);
+                        if (IsPlausibleFilePath(inlinePath))
+                        {
+                            currentFile = inlinePath;
+                            currentOp = FileOpKind.Modify;
+                        }
+                    }
+                    else if (string.IsNullOrWhiteSpace(currentFile) && !string.IsNullOrWhiteSpace(bareCandidate))
+                    {
                         currentFile = bareCandidate;
+                        currentOp = FileOpKind.Modify;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(currentFile))
+                        throw new InvalidOperationException("发现 <<<<<<< SEARCH 块，但前面缺少有效的文件路径声明（如 FILE: path/to/file）。");
+
                     searchLines.Clear();
                     state = BlockParseState.InSearch;
                     break;
                 }
 
-                var newFileMatch = Regex.Match(line, @"^NEW_FILE:\s*([^\r\n]+)$", RegexOptions.IgnoreCase);
+                var newFileMatch = Regex.Match(line, @"^(?:NEW_FILE|CREATE_FILE):\s*(.+)$", RegexOptions.IgnoreCase);
                 if (newFileMatch.Success)
                 {
                     currentFile = CleanPath(newFileMatch.Groups[1].Value);
-                    currentIsNewFile = true;
+                    currentOp = FileOpKind.Create;
+                    awaitingNewFileFence = true;
                     bareCandidate = null;
                     break;
                 }
 
-                var fileMatch = Regex.Match(line, @"^(?:FILE:\s*|(?:\*{3}|#{3})\s+)([^\r\n]+)$", RegexOptions.IgnoreCase);
+                var delFileMatch = Regex.Match(line, @"^(?:DELETE_FILE|REMOVE_FILE):\s*(.+)$", RegexOptions.IgnoreCase);
+                if (delFileMatch.Success)
+                {
+                    var delPath = CleanPath(delFileMatch.Groups[1].Value);
+                    if (!string.IsNullOrWhiteSpace(delPath))
+                        blocks.Add(new SearchReplaceBlock(delPath, "", "", FileOpKind.Delete));
+                    currentFile = null;
+                    currentOp = FileOpKind.Modify;
+                    awaitingNewFileFence = false;
+                    bareCandidate = null;
+                    break;
+                }
+
+                var fileMatch = Regex.Match(line, @"^(?:(?:\/\/|#)\s*FILE:\s*|FILE:\s*|(?:\*{3}|#{2,6})\s+)(.+)$", RegexOptions.IgnoreCase);
                 if (fileMatch.Success)
                 {
-                    currentFile = CleanPath(fileMatch.Groups[1].Value);
-                    currentIsNewFile = false;
-                    bareCandidate = null;
+                    var cand = CleanPath(fileMatch.Groups[1].Value);
+                    if (IsPlausibleFilePath(cand))
+                    {
+                        currentFile = cand;
+                        currentOp = FileOpKind.Modify;
+                        awaitingNewFileFence = false;
+                        bareCandidate = null;
+                    }
                     break;
                 }
 
@@ -10352,12 +10903,39 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string text)
                 }
                 else
                 {
-                    bareCandidate = CleanPath(trimmed);
+                    awaitingNewFileFence = false;
+                    var cand = CleanPath(trimmed);
+                    bareCandidate = IsPlausibleFilePath(cand) ? cand : null;
                 }
                 break;
             }
+
+            case BlockParseState.InNewFileFence:
+                if (Regex.IsMatch(line, @"^\s*```\s*$"))
+                {
+                    // 如果 fenced 里面其实包了 SEARCH/REPLACE，递归解析它
+                    if (fenceLines.Any(l => Regex.IsMatch(l, @"^\s*<{5,9}\s*SEARCH")) &&
+                        fenceLines.Any(l => Regex.IsMatch(l, @"^\s*>{5,9}\s*REPLACE\s*$")))
+                    {
+                        var inner = ParseSearchReplaceBlocks([$"NEW_FILE: {currentFile}", .. fenceLines]);
+                        blocks.AddRange(inner);
+                    }
+                    else if (!string.IsNullOrWhiteSpace(currentFile))
+                    {
+                        blocks.Add(new SearchReplaceBlock(currentFile, "", string.Join('\n', fenceLines), FileOpKind.Create));
+                    }
+                    currentOp = FileOpKind.Modify;
+                    bareCandidate = null;
+                    state = BlockParseState.Idle;
+                }
+                else
+                {
+                    fenceLines.Add(line);
+                }
+                break;
+
             case BlockParseState.InSearch:
-                if (Regex.IsMatch(line, @"^={5,9}\s*$"))
+                if (Regex.IsMatch(line, @"^\s*={5,9}\s*$"))
                 {
                     replaceLines.Clear();
                     state = BlockParseState.InReplace;
@@ -10369,17 +10947,15 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string text)
                 break;
 
             case BlockParseState.InReplace:
-                if (Regex.IsMatch(line, @"^>{5,9}\s*REPLACE\s*$"))
+                if (Regex.IsMatch(line, @"^\s*>{5,9}\s*REPLACE\s*$"))
                 {
-                    if (!string.IsNullOrWhiteSpace(currentFile))
-                    {
-                        blocks.Add(new SearchReplaceBlock(
-                            currentFile,
-                            string.Join('\n', searchLines),
-                            string.Join('\n', replaceLines),
-                            currentIsNewFile));
-                    }
-                    currentIsNewFile = false;
+                    blocks.Add(new SearchReplaceBlock(
+                        currentFile!,
+                        string.Join('\n', searchLines),
+                        string.Join('\n', replaceLines),
+                        currentOp));
+                    // 同文件后续块默认转为 Modify（支持连续多块不重复写 FILE:）
+                    currentOp = FileOpKind.Modify;
                     bareCandidate = null;
                     state = BlockParseState.Idle;
                 }
@@ -10391,57 +10967,152 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string text)
         }
     }
 
+    if (state != BlockParseState.Idle)
+        throw new InvalidOperationException("检测到未闭合的 SEARCH/REPLACE 或代码块（大模型输出可能被截断）。");
+
     return blocks;
+}
+
+static bool HasLazyPlaceholder(string text, out string matchedLine)
+{
+    foreach (var line in NormalizeLf(text).Split('\n'))
+    {
+        if (Regex.IsMatch(line,
+            @"^\s*(?://|#|/\*|<!--)\s*(?:\.{3,}\s*(?:\*/|-->)?$|\.{0,3}\s*(?:existing\s+code|unchanged|rest\s+of\s+(?:the\s+)?(?:file|code)|omitted|省略|其余(?:代码)?(?:保持)?不变|此处省略|代码略).*$)",
+            RegexOptions.IgnoreCase))
+        {
+            matchedLine = line;
+            return true;
+        }
+    }
+    matchedLine = "";
+    return false;
+}
+
+static bool IsPlausibleFilePath(string path)
+{
+    if (string.IsNullOrWhiteSpace(path) || path.Length > 260) return false;
+    if (path.IndexOfAny(['。', '，', '！', '？', '：', '；', '（', '）', '<', '>', '|', '?', '*']) >= 0) return false;
+    // 排除明显带空格的自然语言句子（有路径分隔符的除外，如 "my folder/a.cs"）
+    if (path.Contains(' ') && !path.Contains('/')) return false;
+    return path.Contains('/') || path.Contains('.') ||
+           path.Equals("Dockerfile", StringComparison.OrdinalIgnoreCase) ||
+           path.Equals("Makefile", StringComparison.OrdinalIgnoreCase);
 }
 
 static string CleanPath(string raw)
 {
-    var p = raw.Trim().Trim('`', '*', '#', '"');
-    if (p.StartsWith("a/") || p.StartsWith("b/")) p = p[2..];
-    return p;
+    var p = raw.Trim();
+    p = p.Trim('`', '*', '"', '\'', ' ');
+    p = p.Trim('`', '*', '"', '\'', ' ');
+    if (p.EndsWith(':') && p.Length > 2) p = p[..^1].Trim();
+    if (p.StartsWith("a/", StringComparison.Ordinal) || p.StartsWith("b/", StringComparison.Ordinal) ||
+        p.StartsWith("a\\", StringComparison.Ordinal) || p.StartsWith("b\\", StringComparison.Ordinal))
+        p = p[2..];
+    return p.Replace('\\', '/');
 }
 
-static (bool Success, bool AlreadyApplied, string NewContent, string Error) ApplySingleSearchReplace(
-    string source, string search, string replace)
+static string NormalizeAndValidateRepoPath(string repoRoot, string rawPath)
 {
-    string normSource = source.Replace("\r\n", "\n");
-    string normSearch = search.Replace("\r\n", "\n");
-    string normReplace = replace.Replace("\r\n", "\n");
+    var cleaned = CleanPath(rawPath).TrimStart('/');
+    if (string.IsNullOrWhiteSpace(cleaned))
+        throw new InvalidOperationException($"无效的空路径: '{rawPath}'");
 
-    int idx = normSource.IndexOf(normSearch, StringComparison.Ordinal);
-    if (idx >= 0)
-    {
-        var result = normSource.Substring(0, idx) + normReplace + normSource.Substring(idx + normSearch.Length);
-        return (true, false, RestoreLineEndings(result, source), "");
-    }
+    var rootFull = Path.GetFullPath(repoRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                   + Path.DirectorySeparatorChar;
+    var targetFull = Path.GetFullPath(Path.Combine(repoRoot, cleaned));
 
-    if (!string.IsNullOrWhiteSpace(normReplace) && normSource.Contains(normReplace.Trim(), StringComparison.Ordinal))
-        return (false, true, source, "Already applied");
+    var cmp = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    if (!targetFull.StartsWith(rootFull, cmp))
+        throw new InvalidOperationException($"安全拦截：路径越界仓库根目录 -> '{rawPath}'");
 
-    var (fFound, fIdx, fLen) = FindFuzzyMatch(normSource, normSearch);
-    if (fFound)
-    {
-        var result = normSource.Substring(0, fIdx) + normReplace + normSource.Substring(fIdx + fLen);
-        return (true, false, RestoreLineEndings(result, source), "");
-    }
-
-    return (false, false, source, "未在目标文件中找到 SEARCH 指定的代码片段");
+    return Path.GetRelativePath(repoRoot, targetFull).Replace('\\', '/');
 }
 
-static (bool Found, int Index, int Length) FindFuzzyMatch(string source, string search)
+static SearchMatchResult ApplySingleSearchReplace(string source, string search, string replace)
 {
-    var sLines = search.Split('\n').Select(l => l.TrimEnd()).ToArray();
-    if (sLines.Length == 0 || string.IsNullOrWhiteSpace(search)) return (false, -1, 0);
+    string normSource = NormalizeLf(source);
+    string normSearch = NormalizeLf(search);
+    string normReplace = NormalizeLf(replace);
 
+    // 1. 精确匹配 + 唯一性校验
+    int exactIdx = normSource.IndexOf(normSearch, StringComparison.Ordinal);
+    if (exactIdx >= 0)
+    {
+        if (normSource.IndexOf(normSearch, exactIdx + 1, StringComparison.Ordinal) >= 0)
+            return new(MatchStatus.Failed, source, "在目标文件中找到多处完全相同的 SEARCH 匹配，请补充更多上下文");
+
+        var result = string.Concat(normSource.AsSpan(0, exactIdx), normReplace, normSource.AsSpan(exactIdx + normSearch.Length));
+        return new(MatchStatus.Matched, RestoreLineEndings(result, source), "");
+    }
+
+    // 2. 行尾空白忽略匹配 + 唯一性校验
+    var trimEndMatch = FindLineNormalizedMatch(normSource, normSearch, trimStartAlso: false);
+    if (trimEndMatch.MatchCount > 1)
+        return new(MatchStatus.Failed, source, $"在目标文件中找到 {trimEndMatch.MatchCount} 处模糊匹配，请补充更多上下文");
+    if (trimEndMatch.MatchCount == 1)
+    {
+        var result = string.Concat(normSource.AsSpan(0, trimEndMatch.Index), normReplace, normSource.AsSpan(trimEndMatch.Index + trimEndMatch.Length));
+        return new(MatchStatus.Matched, RestoreLineEndings(result, source), "");
+    }
+
+    // 3. 缩进自适应匹配（忽略行首缩进差异，按原文件缩进平移 REPLACE）
+    var indentMatch = FindLineNormalizedMatch(normSource, normSearch, trimStartAlso: true);
+    if (indentMatch.MatchCount > 1)
+        return new(MatchStatus.Failed, source, $"在目标文件中找到 {indentMatch.MatchCount} 处缩进忽略匹配，请补充更多上下文");
+    if (indentMatch.MatchCount == 1)
+    {
+        var adjustedReplace = ReindentReplace(normReplace, normSearch, indentMatch.MatchedSlice);
+        var result = string.Concat(normSource.AsSpan(0, indentMatch.Index), adjustedReplace, normSource.AsSpan(indentMatch.Index + indentMatch.Length));
+        return new(MatchStatus.Matched, RestoreLineEndings(result, source), "");
+    }
+
+    // 4. 所有匹配均失败后，才谨慎判断是否已应用（严防删行子集或短行误判跳过）
+    if (IsSafelyAlreadyApplied(normSource, normSearch, normReplace))
+        return new(MatchStatus.AlreadyApplied, source, "");
+
+    return new(MatchStatus.Failed, source, "未在目标文件中找到 SEARCH 指定的代码片段");
+}
+
+static bool IsSafelyAlreadyApplied(string normSource, string normSearch, string normReplace)
+{
+    var trimmedReplace = normReplace.Trim();
+    if (string.IsNullOrWhiteSpace(trimmedReplace)) return false;
+
+    // 如果 REPLACE 是 SEARCH 的子集（例如删除某几行），绝不能仅凭文件包含 REPLACE 就跳过
+    if (normSearch.Contains(trimmedReplace, StringComparison.Ordinal)) return false;
+
+    int lineCount = trimmedReplace.Split('\n').Length;
+    if (lineCount < 2 && trimmedReplace.Length < 40) return false;
+
+    if (normSource.Contains(trimmedReplace, StringComparison.Ordinal)) return true;
+
+    var trimmedCheck = FindLineNormalizedMatch(normSource, normReplace, trimStartAlso: true);
+    return trimmedCheck.MatchCount == 1;
+}
+
+static (int MatchCount, int Index, int Length, string MatchedSlice) FindLineNormalizedMatch(
+    string source, string search, bool trimStartAlso)
+{
+    var sLines = search.Split('\n');
+    if (sLines.Length == 0 || string.IsNullOrWhiteSpace(search)) return (0, -1, 0, "");
+
+    string Norm(string l) => trimStartAlso ? l.Trim() : l.TrimEnd();
+    var sNorm = sLines.Select(Norm).ToArray();
     var srcLines = source.Split('\n');
-    var srcTrimmed = srcLines.Select(l => l.TrimEnd()).ToArray();
+    var srcNorm = srcLines.Select(Norm).ToArray();
 
-    for (int i = 0; i <= srcTrimmed.Length - sLines.Length; i++)
+    int matchCount = 0;
+    int firstIdx = -1;
+    int firstLen = 0;
+    string firstSlice = "";
+
+    for (int i = 0; i <= srcNorm.Length - sNorm.Length; i++)
     {
         bool match = true;
-        for (int j = 0; j < sLines.Length; j++)
+        for (int j = 0; j < sNorm.Length; j++)
         {
-            if (!string.Equals(srcTrimmed[i + j], sLines[j], StringComparison.Ordinal))
+            if (!string.Equals(srcNorm[i + j], sNorm[j], StringComparison.Ordinal))
             {
                 match = false;
                 break;
@@ -10450,62 +11121,86 @@ static (bool Found, int Index, int Length) FindFuzzyMatch(string source, string 
 
         if (match)
         {
-            int charIndex = 0;
-            for (int k = 0; k < i; k++) charIndex += srcLines[k].Length + 1;
-            int length = 0;
-            for (int k = 0; k < sLines.Length; k++)
+            matchCount++;
+            if (matchCount == 1)
             {
-                length += srcLines[i + k].Length;
-                if (k < sLines.Length - 1) length += 1;
+                int charIndex = 0;
+                for (int k = 0; k < i; k++) charIndex += srcLines[k].Length + 1;
+                int length = 0;
+                for (int k = 0; k < sNorm.Length; k++)
+                {
+                    length += srcLines[i + k].Length;
+                    if (k < sNorm.Length - 1) length += 1;
+                }
+                firstIdx = charIndex;
+                firstLen = length;
+                firstSlice = source.Substring(charIndex, length);
             }
-            return (true, charIndex, length);
+            if (matchCount > 1) break;
         }
     }
 
-    return (false, -1, 0);
+    return (matchCount, firstIdx, firstLen, firstSlice);
 }
+
+static string ReindentReplace(string normReplace, string normSearch, string matchedSourceSlice)
+{
+    if (string.IsNullOrEmpty(normReplace)) return normReplace;
+
+    var searchLines = normSearch.Split('\n');
+    var srcLines = matchedSourceSlice.Split('\n');
+
+    string searchBaseIndent = "";
+    string srcBaseIndent = "";
+    for (int i = 0; i < searchLines.Length && i < srcLines.Length; i++)
+    {
+        if (!string.IsNullOrWhiteSpace(searchLines[i]))
+        {
+            searchBaseIndent = GetLeadingWhitespace(searchLines[i]);
+            srcBaseIndent = GetLeadingWhitespace(srcLines[i]);
+            break;
+        }
+    }
+
+    if (searchBaseIndent == srcBaseIndent) return normReplace;
+
+    var rLines = normReplace.Split('\n');
+    for (int i = 0; i < rLines.Length; i++)
+    {
+        if (string.IsNullOrWhiteSpace(rLines[i]))
+        {
+            rLines[i] = "";
+            continue;
+        }
+        if (rLines[i].StartsWith(searchBaseIndent, StringComparison.Ordinal))
+            rLines[i] = srcBaseIndent + rLines[i][searchBaseIndent.Length..];
+    }
+    return string.Join('\n', rLines);
+}
+
+static string GetLeadingWhitespace(string line)
+{
+    int i = 0;
+    while (i < line.Length && (line[i] == ' ' || line[i] == '\t')) i++;
+    return line[..i];
+}
+
+static string NormalizeLf(string text) => text.Replace("\r\n", "\n").Replace("\r", "\n");
 
 static string RestoreLineEndings(string text, string sample)
 {
-    bool usesCrLf = sample.Contains("\r\n");
+    bool usesCrLf = sample.Contains("\r\n", StringComparison.Ordinal);
     return usesCrLf ? text.Replace("\r\n", "\n").Replace("\n", "\r\n") : text.Replace("\r\n", "\n");
 }
 
-static PatchPayload ParsePayload(string raw)
+static (string Content, bool HasBom) ReadTextPreserveBom(string fullPath)
 {
-    if (string.IsNullOrWhiteSpace(raw))
-        throw new InvalidOperationException("剪贴板或输入为空。");
-
-    var lines = raw.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n')
-        .Where(l => !l.StartsWith("```", StringComparison.Ordinal))
-        .ToArray();
-
-    string? subject = null;
-    string? branch = null;
-    int bodyStart = 0;
-
-    for (int i = 0; i < lines.Length; i++)
-    {
-        var line = lines[i];
-        if (line.StartsWith("diff --git ", StringComparison.Ordinal) ||
-            line.StartsWith("--- ", StringComparison.Ordinal) ||
-            line.Contains("<<<<<<< SEARCH", StringComparison.Ordinal) ||
-            line.StartsWith("FILE:", StringComparison.OrdinalIgnoreCase) ||
-            line.StartsWith("NEW_FILE:", StringComparison.OrdinalIgnoreCase))
-        {
-            bodyStart = i;
-            break;
-        }
-
-        var sm = Regex.Match(line, @"^Subject:\s*(?:\[PATCH[^\]]*\]\s*)?(.+)$", RegexOptions.IgnoreCase);
-        if (sm.Success && subject is null) subject = sm.Groups[1].Value.Trim();
-
-        var bm = Regex.Match(line, @"^Branch:\s*(.+)$", RegexOptions.IgnoreCase);
-        if (bm.Success && branch is null) branch = bm.Groups[1].Value.Trim();
-    }
-
-    var body = string.Join('\n', lines[bodyStart..]).TrimEnd('\n') + "\n";
-    return new PatchPayload(subject, branch, body);
+    var bytes = File.ReadAllBytes(fullPath);
+    bool hasBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+    var content = hasBom
+        ? Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3)
+        : new UTF8Encoding(false).GetString(bytes);
+    return (content, hasBom);
 }
 
 static List<string> SplitIntoFilePatches(string patchText)
@@ -10531,7 +11226,11 @@ static List<string> SplitIntoFilePatches(string patchText)
     if (current is { Count: > 0 }) blocks.Add(current);
 
     return blocks.Select(b => string.Join('\n', b).TrimEnd('\n') + "\n")
-        .Where(b => b.Contains("\n@@ ", StringComparison.Ordinal)).ToList();
+        .Where(b => b.Contains("\n@@ ", StringComparison.Ordinal) ||
+                    b.Contains("\nnew file mode ", StringComparison.Ordinal) ||
+                    b.Contains("\ndeleted file mode ", StringComparison.Ordinal) ||
+                    b.Contains("\nrename from ", StringComparison.Ordinal))
+        .ToList();
 }
 
 static List<(string Header, string Text)> SplitFilePatchIntoHunks(string filePatch)
@@ -10566,18 +11265,22 @@ static string? ExtractTargetPath(string filePatch)
     foreach (var l in lines)
     {
         if (l.StartsWith("+++ ", StringComparison.Ordinal) && !l.StartsWith("+++ /dev/null", StringComparison.Ordinal))
-            return StripPrefix(l[4..]);
+            return CleanPath(l[4..]);
+    }
+    foreach (var l in lines)
+    {
+        if (l.StartsWith("--- ", StringComparison.Ordinal) && !l.StartsWith("--- /dev/null", StringComparison.Ordinal))
+            return CleanPath(l[4..]);
+    }
+    foreach (var l in lines)
+    {
+        if (l.StartsWith("rename to ", StringComparison.Ordinal))
+            return CleanPath(l["rename to ".Length..]);
     }
     return null;
 }
 
-static string StripPrefix(string raw)
-{
-    var p = raw.Trim().Trim('"');
-    return (p.StartsWith("a/") || p.StartsWith("b/")) ? p[2..] : p;
-}
-
-static ChunkApplyResult TryApplyDiffChunk(string chunkText, string repoRoot, bool dryRun)
+static ChunkApplyResult CheckDiffChunk(string chunkText, string repoRoot)
 {
     var tmp = Path.Combine(Path.GetTempPath(), $"pship_{Guid.NewGuid():N}.patch");
     try
@@ -10587,23 +11290,42 @@ static ChunkApplyResult TryApplyDiffChunk(string chunkText, string repoRoot, boo
         string[] c1Flags = ["--recount", "--ignore-whitespace", "--whitespace=nowarn", "-C1"];
 
         var (okChk, _, okErr) = RunCapture("git", ["apply", "--check", .. baseFlags, tmp], repoRoot);
-        if (okChk == 0)
-        {
-            if (!dryRun) RunCapture("git", ["apply", .. baseFlags, tmp], repoRoot);
-            return new ChunkApplyResult(ChunkStatus.Applied, false, "");
-        }
+        if (okChk == 0) return new(ChunkStatus.Applied, false, "");
 
         var (revChk, _, _) = RunCapture("git", ["apply", "-R", "--check", .. baseFlags, tmp], repoRoot);
-        if (revChk == 0) return new ChunkApplyResult(ChunkStatus.Skipped, false, "");
+        if (revChk == 0) return new(ChunkStatus.Skipped, false, "");
 
         var (c1Chk, _, c1Err) = RunCapture("git", ["apply", "--check", .. c1Flags, tmp], repoRoot);
-        if (c1Chk == 0)
+        if (c1Chk == 0) return new(ChunkStatus.Applied, true, "");
+
+        return new(ChunkStatus.Failed, false, string.IsNullOrWhiteSpace(c1Err) ? okErr.Trim() : c1Err.Trim());
+    }
+    finally
+    {
+        try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+    }
+}
+
+static bool ApplyDiffChunkActual(string chunkText, string repoRoot, out string error)
+{
+    var tmp = Path.Combine(Path.GetTempPath(), $"pship_{Guid.NewGuid():N}.patch");
+    try
+    {
+        File.WriteAllText(tmp, chunkText, new UTF8Encoding(false));
+        string[] baseFlags = ["--recount", "--ignore-whitespace", "--whitespace=nowarn"];
+        string[] c1Flags = ["--recount", "--ignore-whitespace", "--whitespace=nowarn", "-C1"];
+
+        var (okChk, _, _) = RunCapture("git", ["apply", "--check", .. baseFlags, tmp], repoRoot);
+        if (okChk == 0)
         {
-            if (!dryRun) RunCapture("git", ["apply", .. c1Flags, tmp], repoRoot);
-            return new ChunkApplyResult(ChunkStatus.Applied, true, "");
+            var (code, _, err) = RunCapture("git", ["apply", .. baseFlags, tmp], repoRoot);
+            error = err.Trim();
+            return code == 0;
         }
 
-        return new ChunkApplyResult(ChunkStatus.Failed, false, string.IsNullOrWhiteSpace(c1Err) ? okErr.Trim() : c1Err.Trim());
+        var (c1Code, _, c1Err) = RunCapture("git", ["apply", .. c1Flags, tmp], repoRoot);
+        error = c1Err.Trim();
+        return c1Code == 0;
     }
     finally
     {
@@ -10614,7 +11336,7 @@ static ChunkApplyResult TryApplyDiffChunk(string chunkText, string repoRoot, boo
 static string ReadClipboardText()
 {
     if (!OperatingSystem.IsWindows())
-        throw new PlatformNotSupportedException("非 Windows 环境请传 -f 或 stdin。");
+        throw new PlatformNotSupportedException("非 Windows 环境请传 -f <文件> 或 -f - (stdin)。");
 
     for (int i = 0; i < 4; i++)
     {
@@ -10690,6 +11412,7 @@ static Options ParseArgs(string[] args)
             case "--no-commit": o.NoCommit = true; break;
             case "--no-pre-commit": o.NoPreCommit = true; break;
             case "--include-skipped": o.IncludeSkipped = true; break;
+            case "--allow-placeholders": o.AllowPlaceholders = true; break;
             default: throw new ArgumentException($"未知参数: {args[i]}");
         }
     }
@@ -10699,24 +11422,32 @@ static Options ParseArgs(string[] args)
 static void PrintHelp()
 {
     Console.WriteLine("""
-        PatchShip (pship) v5 - 改前自动提交保存现场 + NEW_FILE + .slnx 自动编译 + 原子校验/回滚
+        PatchShip (pship) - 先校验后落盘 + 缩进自适应 + 偷懒占位符拦截 + 编译失败全回滚
 
         用法:
-          pship                      改前自动提交脏文件 -> 剪贴板补丁 -> 编译 -> 提交
-          pship -p                   同上，并推送到远程分支 + 创建 GitHub PR 叫 @copilot 评审
-          pship --dry-run            仅模拟匹配，不改动文件
-          pship --no-pre-commit      跳过改动前的自动快照提交
-          pship --include-skipped    把已包含改动的文件也一并纳入本次 commit/push
-          pship -m "msg"             覆盖提交信息
-          pship -b branch            指定分支
+          pship                       读取剪贴板补丁 -> 全量校验 -> pre-commit -> 落盘 -> 编译 -> 提交
+          pship -f <file|->           从文件或 stdin 读取补丁
+          pship -p                    推送远程并创建/更新 GitHub PR（请求 @copilot 评审）
+          pship --dry-run             仅校验匹配情况，不触碰分支、不提交、不写文件
+          pship --no-pre-commit       跳过改动前自动快照提交
+          pship --no-build            跳过 dotnet build 验证
+          pship --no-commit           只改文件不自动提交
+          pship --include-skipped     把已包含改动的文件也一并纳入 commit
+          pship --allow-placeholders  允许代码块中包含 "// ... existing code ..." 类占位符
+          pship -m "msg"              覆盖提交信息
+          pship -b branch             指定目标分支
         """);
 }
 
-enum BlockParseState { Idle, InSearch, InReplace }
+enum BlockParseState { Idle, InSearch, InReplace, InNewFileFence }
+enum FileOpKind { Modify, Create, Delete }
+enum MatchStatus { Matched, AlreadyApplied, Failed }
 enum ChunkStatus { Applied, Skipped, Failed }
+
+sealed record SearchReplaceBlock(string RelativePath, string SearchText, string ReplaceText, FileOpKind Op);
+sealed record PendingFileOp(string RelPath, string FullPath, FileOpKind Kind, string Content, bool HasBom, bool IsNewFile);
+sealed record SearchMatchResult(MatchStatus Status, string NewContent, string Error);
 sealed record ChunkApplyResult(ChunkStatus Status, bool ReducedContext, string Error);
-sealed record PatchPayload(string? Subject, string? Branch, string Body);
-sealed record SearchReplaceBlock(string RelativePath, string SearchText, string ReplaceText, bool IsNewFile = false);
 
 sealed class Options
 {
@@ -10730,6 +11461,7 @@ sealed class Options
     public bool NoPreCommit;
     public bool CreatePr;
     public bool IncludeSkipped;
+    public bool AllowPlaceholders;
     public bool ShowHelp;
 }
 

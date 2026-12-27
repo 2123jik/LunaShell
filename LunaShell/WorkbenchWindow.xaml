@@ -535,7 +535,7 @@
                         <DockPanel Margin="0,0,0,12">
                             <TextBlock Text="遮罩外扩 Padding" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
                             <TextBlock x:Name="VoicePadVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
-                            <Slider x:Name="VoicePadSlider" Style="{StaticResource JbSlider}" Minimum="0" Maximum="80" TickFrequency="5" IsSnapToTickEnabled="True" />
+                            <Slider x:Name="VoicePadSlider" Style="{StaticResource JbSlider}" Minimum="0" Maximum="80" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="VoicePadSlider_ValueChanged" />
                         </DockPanel>
 
                         <Grid Margin="0,0,0,12">

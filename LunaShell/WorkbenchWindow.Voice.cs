@@ -24,6 +24,12 @@ namespace LunaShell
         private void LoadVoiceSettingsUI()
         {
             var c = SharedWebViewEnv.Config;
+            if ((c.VoiceTriggerPatterns ?? "").Contains("おち[〇○◯×x\\*＊■●]?んちん"))
+            {
+                c.VoiceTriggerPatterns = VoiceTriggerMatcher.DefaultPatterns;
+                c.VoiceRestoreMap = VoiceTriggerMatcher.DefaultRestoreMap;
+                SharedWebViewEnv.SaveConfig();
+            }
             VoiceRepairEnableBox.IsChecked = c.VoiceRepairEnabled;
             VoiceAutoCapBox.IsChecked = c.VoiceAutoCaptureOnTrigger;
             VoiceAutoPlayBox.IsChecked = c.VoiceAutoPlayRepaired;
@@ -34,6 +40,11 @@ namespace LunaShell
             VoiceTriggersBox.Text = c.VoiceTriggerPatterns ?? "";
             VoiceRestoreMapBox.Text = c.VoiceRestoreMap ?? "";
             SyncVoiceCaptureState();
+        }
+
+        private void VoicePadSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (VoicePadVal != null) VoicePadVal.Text = $"{(int)VoicePadSlider.Value}ms";
         }
 
         private void SyncVoiceCaptureState()
@@ -126,7 +137,7 @@ namespace LunaShell
                 {
                     _lastRepairedWav = res.OutputWavPath;
                     VoiceLastOutBox.Text = res.OutputWavPath;
-                    if (SharedWebViewEnv.Config.VoiceAutoPlayRepaired)
+                    if (SharedWebViewEnv.Config.VoiceAutoPlayRepaired && (res.Method == "DSP-Notch" || res.Method == "AI-Inpaint"))
                         AudioSplicer.PlayWavAsync(res.OutputWavPath);
                 }
             });

@@ -57,8 +57,8 @@ namespace LunaShell
         public string VoiceWatchDir { get; set; } = "";
         public string VoiceInpaintEndpoint { get; set; } = "http://127.0.0.1:8765/inpaint";
         public int VoiceMaskPaddingMs { get; set; } = 30;
-        public string VoiceTriggerPatterns { get; set; } = "おち[〇○◯×x\\*＊■●]?んちん\nochinchin";
-        public string VoiceRestoreMap { get; set; } = "おち[〇○◯×x\\*＊■●]?んちん => おちんちん\nochinchin => おちんちん";
+        public string VoiceTriggerPatterns { get; set; } = VoiceTriggerMatcher.DefaultPatterns;
+        public string VoiceRestoreMap { get; set; } = VoiceTriggerMatcher.DefaultRestoreMap;
         public Dictionary<string, List<string>> SavedHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, List<string>> SavedNameHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, string> Hotkeys { get; set; } = new Dictionary<string, string>();

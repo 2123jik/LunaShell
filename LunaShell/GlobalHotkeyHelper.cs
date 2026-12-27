@@ -5,6 +5,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using NHotkey.Wpf;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace LunaShell
 {
@@ -128,31 +131,13 @@ namespace LunaShell
 
     public sealed class HotkeyRecorder : IDisposable
     {
-        private const int WH_KEYBOARD_LL = 13;
         private const int WM_KEYDOWN = 0x0100;
         private const int WM_KEYUP = 0x0101;
         private const int WM_SYSKEYDOWN = 0x0104;
         private const int WM_SYSKEYUP = 0x0105;
 
-        private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern IntPtr SetWindowsHookExW(int idHook, LowLevelKeyboardProc lpfn, IntPtr hMod, uint dwThreadId);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool UnhookWindowsHookEx(IntPtr hhk);
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
-
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern IntPtr GetModuleHandleW(string lpModuleName);
-
-        [DllImport("user32.dll")]
-        private static extern short GetAsyncKeyState(int vKey);
-
-        private IntPtr _hook;
-        private LowLevelKeyboardProc _proc;
+        private HHOOK _hook;
+        private HOOKPROC _proc;
         private System.Windows.Controls.TextBox _target;
         private string _originalText = "";
         private bool _committed;
@@ -174,26 +159,26 @@ namespace LunaShell
             _onCommit = onCommit;
             _onClear = onClear;
 
-            _lCtrl = (GetAsyncKeyState(0xA2) & 0x8000) != 0;
-            _rCtrl = (GetAsyncKeyState(0xA3) & 0x8000) != 0;
-            _lAlt = (GetAsyncKeyState(0xA4) & 0x8000) != 0;
-            _rAlt = (GetAsyncKeyState(0xA5) & 0x8000) != 0;
-            _lShift = (GetAsyncKeyState(0xA0) & 0x8000) != 0;
-            _rShift = (GetAsyncKeyState(0xA1) & 0x8000) != 0;
-            _lWin = (GetAsyncKeyState(0x5B) & 0x8000) != 0;
-            _rWin = (GetAsyncKeyState(0x5C) & 0x8000) != 0;
+            _lCtrl = (PInvoke.GetAsyncKeyState(0xA2) & 0x8000) != 0;
+            _rCtrl = (PInvoke.GetAsyncKeyState(0xA3) & 0x8000) != 0;
+            _lAlt = (PInvoke.GetAsyncKeyState(0xA4) & 0x8000) != 0;
+            _rAlt = (PInvoke.GetAsyncKeyState(0xA5) & 0x8000) != 0;
+            _lShift = (PInvoke.GetAsyncKeyState(0xA0) & 0x8000) != 0;
+            _rShift = (PInvoke.GetAsyncKeyState(0xA1) & 0x8000) != 0;
+            _lWin = (PInvoke.GetAsyncKeyState(0x5B) & 0x8000) != 0;
+            _rWin = (PInvoke.GetAsyncKeyState(0x5C) & 0x8000) != 0;
 
             InputMethod.SetIsInputMethodEnabled(tb, false);
             _proc = HookProc;
-            _hook = SetWindowsHookExW(WH_KEYBOARD_LL, _proc, GetModuleHandleW(null), 0);
+            _hook = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _proc, HINSTANCE.Null, 0);
         }
 
         public void Stop()
         {
-            if (_hook != IntPtr.Zero)
+            if (!_hook.IsNull)
             {
-                try { UnhookWindowsHookEx(_hook); } catch { }
-                _hook = IntPtr.Zero;
+                try { PInvoke.UnhookWindowsHookEx(_hook); } catch { }
+                _hook = default;
             }
             if (_target != null && !_committed)
             {
@@ -215,18 +200,18 @@ namespace LunaShell
 
         private bool IsAnyModDown => _lCtrl || _rCtrl || _lAlt || _rAlt || _lShift || _rShift || _lWin || _rWin;
 
-        private IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
+        private LRESULT HookProc(int nCode, WPARAM wParam, LPARAM lParam)
         {
             if (nCode < 0 || _target == null)
-                return CallNextHookEx(_hook, nCode, wParam, lParam);
+                return PInvoke.CallNextHookEx(_hook, nCode, wParam, lParam);
 
-            int msg = wParam.ToInt32();
+            int msg = (int)wParam.Value;
             bool isDown = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
             bool isUp = msg == WM_KEYUP || msg == WM_SYSKEYUP;
             if (!isDown && !isUp)
-                return CallNextHookEx(_hook, nCode, wParam, lParam);
+                return PInvoke.CallNextHookEx(_hook, nCode, wParam, lParam);
 
-            uint vk = (uint)Marshal.ReadInt32(lParam);
+            uint vk = (uint)Marshal.ReadInt32(lParam.Value);
             bool wasAnyMod = IsAnyModDown;
 
             bool isMod = true;
@@ -254,16 +239,16 @@ namespace LunaShell
                     string m = FormatModifiers();
                     _target.Text = string.IsNullOrEmpty(m) ? _originalText : $"{m} + ...";
                 }
-                return (IntPtr)1;
+                return new LRESULT(1);
             }
 
-            if (isUp) return (IntPtr)1;
+            if (isUp) return new LRESULT(1);
 
             bool hasMod = IsAnyModDown;
             if (vk == 0x09 && (_lAlt || _rAlt))
             {
                 Stop();
-                return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
+                return PInvoke.CallNextHookEx(default, nCode, wParam, lParam);
             }
 
             if (!hasMod && vk == 0x1B)
@@ -271,7 +256,7 @@ namespace LunaShell
                 _committed = true;
                 _target.Text = _originalText;
                 _target.Dispatcher.BeginInvoke(() => Keyboard.ClearFocus());
-                return (IntPtr)1;
+                return new LRESULT(1);
             }
 
             if (!hasMod && (vk == 0x08 || vk == 0x2E))
@@ -283,11 +268,11 @@ namespace LunaShell
                     _onClear?.Invoke(tb);
                     _originalText = tb.Text ?? "";
                 });
-                return (IntPtr)1;
+                return new LRESULT(1);
             }
 
             Key k = KeyInterop.KeyFromVirtualKey((int)vk);
-            if (k == Key.None) return (IntPtr)1;
+            if (k == Key.None) return new LRESULT(1);
 
             string keyName = k.ToString();
             if (keyName.Length == 2 && keyName[0] == 'D' && char.IsDigit(keyName[1]))
@@ -304,7 +289,7 @@ namespace LunaShell
                 var tb = _target;
                 tb.Dispatcher.BeginInvoke(() => _onCommit?.Invoke(tb, formatted));
             }
-            return (IntPtr)1;
+            return new LRESULT(1);
         }
 
         public void Dispose() => Stop();

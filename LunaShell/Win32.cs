@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using LunaHookCore;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.Input.KeyboardAndMouse;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace LunaShell
 {
@@ -23,90 +25,57 @@ namespace LunaShell
 
     public static class Win32
     {
-        public const int SW_MINIMIZE = 6;
-        public const int SW_RESTORE = 9;
-        private const int GWL_EXSTYLE = -20;
         private const long WS_EX_TRANSPARENT = 0x00000020L;
         private const long WS_EX_LAYERED = 0x00080000L;
-        private const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
-        private const uint KEYEVENTF_KEYUP = 0x0002;
         private const byte VK_MENU = 0x12;
         private const byte VK_CONTROL = 0x11;
         private const byte VK_SHIFT = 0x10;
         private const byte VK_LWIN = 0x5B;
 
-        private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
-
-        [DllImport("user32.dll")]
-        public static extern bool IsWindow(IntPtr hWnd);
-        [DllImport("user32.dll")]
-        public static extern bool IsIconic(IntPtr hWnd);
-        [DllImport("user32.dll")]
-        private static extern bool IsWindowVisible(IntPtr hWnd);
-        [DllImport("user32.dll")]
-        public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-        [DllImport("user32.dll")]
-        public static extern bool SetForegroundWindow(IntPtr hWnd);
-        [DllImport("user32.dll")]
-        public static extern bool BringWindowToTop(IntPtr hWnd);
-        [DllImport("user32.dll")]
-        private static extern bool EnumWindows(EnumWindowsProc proc, IntPtr lParam);
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern int GetWindowTextW(IntPtr hWnd, StringBuilder sb, int max);
-        [DllImport("user32.dll")]
-        private static extern int GetWindowTextLengthW(IntPtr hWnd);
-        [DllImport("user32.dll")]
-        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-        [DllImport("user32.dll")]
-        private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
-        [DllImport("user32.dll")]
-        private static extern uint MapVirtualKeyW(uint uCode, uint uMapType);
-        [DllImport("user32.dll")]
-        private static extern short GetAsyncKeyState(int vKey);
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-        internal static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
-        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-        internal static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+        public static bool IsWindow(IntPtr hWnd) => PInvoke.IsWindow(new HWND(hWnd));
+        public static bool IsIconic(IntPtr hWnd) => PInvoke.IsIconic(new HWND(hWnd));
 
         public static void Minimize(long hwnd)
         {
-            var h = new IntPtr(hwnd);
-            if (hwnd != 0 && IsWindow(h))
-                ShowWindow(h, SW_MINIMIZE);
+            var h = new HWND(new IntPtr(hwnd));
+            if (hwnd != 0 && PInvoke.IsWindow(h))
+                PInvoke.ShowWindow(h, SHOW_WINDOW_CMD.SW_MINIMIZE);
         }
 
         public static void Restore(long hwnd)
         {
-            var h = new IntPtr(hwnd);
-            if (hwnd == 0 || !IsWindow(h)) return;
-            if (IsIconic(h)) ShowWindow(h, SW_RESTORE);
-            BringWindowToTop(h);
-            SetForegroundWindow(h);
+            var h = new HWND(new IntPtr(hwnd));
+            if (hwnd == 0 || !PInvoke.IsWindow(h)) return;
+            if (PInvoke.IsIconic(h)) PInvoke.ShowWindow(h, SHOW_WINDOW_CMD.SW_RESTORE);
+            PInvoke.BringWindowToTop(h);
+            PInvoke.SetForegroundWindow(h);
         }
 
         public static void SetClickThrough(IntPtr hwnd, bool enable)
         {
-            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
-            long style = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+            var h = new HWND(hwnd);
+            if (h.IsNull || !PInvoke.IsWindow(h)) return;
+            long style = PInvoke.GetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
             if (enable)
                 style |= WS_EX_TRANSPARENT | WS_EX_LAYERED;
             else
                 style &= ~WS_EX_TRANSPARENT;
-            SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style));
+            PInvoke.SetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, (nint)style);
         }
 
-        public static long FindWindowByPid(uint targetPid)
+        public static unsafe long FindWindowByPid(uint targetPid)
         {
             long titled = 0, untitled = 0;
-            EnumWindows((hwnd, _) =>
+            PInvoke.EnumWindows((hwnd, _) =>
             {
-                if (!IsWindowVisible(hwnd)) return true;
-                GetWindowThreadProcessId(hwnd, out uint pid);
+                if (!PInvoke.IsWindowVisible(hwnd)) return true;
+                uint pid = 0;
+                PInvoke.GetWindowThreadProcessId(hwnd, &pid);
                 if (pid != targetPid) return true;
-                if (GetWindowTextLengthW(hwnd) > 0) { titled = hwnd.ToInt64(); return false; }
-                if (untitled == 0) untitled = hwnd.ToInt64();
+                if (PInvoke.GetWindowTextLength(hwnd) > 0) { titled = ((IntPtr)hwnd.Value).ToInt64(); return false; }
+                if (untitled == 0) untitled = ((IntPtr)hwnd.Value).ToInt64();
                 return true;
-            }, IntPtr.Zero);
+            }, 0);
             return titled != 0 ? titled : untitled;
         }
 
@@ -117,9 +86,10 @@ namespace LunaShell
 
         private static void SendKeyVk(byte vk, bool up)
         {
-            byte scan = (byte)MapVirtualKeyW(vk, 0);
-            uint flags = (IsExtendedKey(vk) ? KEYEVENTF_EXTENDEDKEY : 0u) | (up ? KEYEVENTF_KEYUP : 0u);
-            keybd_event(vk, scan, flags, UIntPtr.Zero);
+            byte scan = (byte)PInvoke.MapVirtualKey(vk, MAP_VIRTUAL_KEY_TYPE.MAPVK_VK_TO_VSC);
+            KEYBD_EVENT_FLAGS flags = (IsExtendedKey(vk) ? KEYBD_EVENT_FLAGS.KEYEVENTF_EXTENDEDKEY : 0) |
+                                      (up ? KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP : 0);
+            PInvoke.keybd_event(vk, scan, flags, 0);
         }
 
         public static void SendShortcutSync(string shortcut, int holdMs = 60)
@@ -127,10 +97,10 @@ namespace LunaShell
             if (!GlobalHotkeyHelper.TryParseShortcut(shortcut, out uint mods, out uint vk))
                 return;
 
-            if ((mods & 2) == 0 && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) SendKeyVk(VK_CONTROL, true);
-            if ((mods & 1) == 0 && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0) SendKeyVk(VK_MENU, true);
-            if ((mods & 4) == 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0) SendKeyVk(VK_SHIFT, true);
-            if ((mods & 8) == 0 && (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0) SendKeyVk(VK_LWIN, true);
+            if ((mods & 2) == 0 && (PInvoke.GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) SendKeyVk(VK_CONTROL, true);
+            if ((mods & 1) == 0 && (PInvoke.GetAsyncKeyState(VK_MENU) & 0x8000) != 0) SendKeyVk(VK_MENU, true);
+            if ((mods & 4) == 0 && (PInvoke.GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0) SendKeyVk(VK_SHIFT, true);
+            if ((mods & 8) == 0 && (PInvoke.GetAsyncKeyState(VK_LWIN) & 0x8000) != 0) SendKeyVk(VK_LWIN, true);
 
             var pressed = new List<byte>();
             if ((mods & 2) != 0) pressed.Add(VK_CONTROL);
@@ -148,35 +118,37 @@ namespace LunaShell
 
         public static void SendAltShiftS() => SendShortcut(SharedWebViewEnv.Config.ScreenshotSendKey);
 
-        public static List<WindowProcessInfo> ListWindowedProcesses()
+        public static unsafe List<WindowProcessInfo> ListWindowedProcesses()
         {
             uint myPid = (uint)Environment.ProcessId;
             var seen = new HashSet<uint>();
             var list = new List<WindowProcessInfo>();
-            EnumWindows((hwnd, _) =>
+            PInvoke.EnumWindows((hwnd, _) =>
             {
-                if (!IsWindowVisible(hwnd)) return true;
-                int len = GetWindowTextLengthW(hwnd);
+                if (!PInvoke.IsWindowVisible(hwnd)) return true;
+                int len = PInvoke.GetWindowTextLength(hwnd);
                 if (len <= 0) return true;
-                GetWindowThreadProcessId(hwnd, out uint pid);
+                uint pid = 0;
+                PInvoke.GetWindowThreadProcessId(hwnd, &pid);
                 if (pid == 0 || pid == myPid || !seen.Add(pid)) return true;
-                var sb = new StringBuilder(len + 1);
-                GetWindowTextW(hwnd, sb, sb.Capacity);
-                string title = sb.ToString();
+                Span<char> buf = len <= 256 ? stackalloc char[len + 1] : new char[len + 1];
+                int copied = PInvoke.GetWindowText(hwnd, buf);
+                if (copied <= 0) return true;
+                string title = new string(buf[..copied]);
                 if (string.IsNullOrWhiteSpace(title)) return true;
                 string exePath = NativeInjector.GetProcessExePath(pid);
                 string exeName = string.IsNullOrEmpty(exePath) ? $"pid_{pid}" : Path.GetFileName(exePath);
                 list.Add(new WindowProcessInfo
                 {
                     Pid = pid,
-                    Hwnd = hwnd.ToInt64(),
+                    Hwnd = ((IntPtr)hwnd.Value).ToInt64(),
                     Is64Bit = NativeInjector.IsProcess64Bit(pid),
                     ExeName = exeName,
                     ExePath = exePath,
                     Title = title
                 });
                 return true;
-            }, IntPtr.Zero);
+            }, 0);
             return list;
         }
     }

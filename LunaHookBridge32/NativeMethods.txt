@@ -1,0 +1,11 @@
+OpenProcess
+CloseHandle
+IsWow64Process
+VirtualAllocEx
+VirtualFreeEx
+WriteProcessMemory
+GetModuleHandleW
+GetProcAddress
+CreateRemoteThread
+WaitForSingleObject
+QueryFullProcessImageNameW

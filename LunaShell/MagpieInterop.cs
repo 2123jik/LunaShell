@@ -2,60 +2,56 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using LunaHookCore;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace LunaShell
 {
     public static class MagpieInterop
     {
         public const string MagpieWindowClass = "Window_Magpie_967EB565-6F73-4E94-AE53-00CC42592A22";
-        public static readonly uint WM_MAGPIE_SCALINGCHANGED = RegisterWindowMessageW("MagpieScalingChanged");
+        public static readonly uint WM_MAGPIE_SCALINGCHANGED = PInvoke.RegisterWindowMessage("MagpieScalingChanged");
 
-        private const int GWL_EXSTYLE = -20;
         private const long WS_EX_NOACTIVATE = 0x08000000L;
-        private const uint MSGFLT_ADD = 1;
-        private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
-        private const uint SWP_NOSIZE = 0x0001;
-        private const uint SWP_NOMOVE = 0x0002;
-        private const uint SWP_NOACTIVATE = 0x0010;
 
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern uint RegisterWindowMessageW(string lpString);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern IntPtr FindWindowW(string lpClassName, string lpWindowName);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool ChangeWindowMessageFilterEx(IntPtr hWnd, uint message, uint action, IntPtr pChangeFilterStruct);
-
-        public static void AllowMagpieMessages(IntPtr hwnd)
+        public static unsafe void AllowMagpieMessages(IntPtr hwnd)
         {
             if (hwnd == IntPtr.Zero || WM_MAGPIE_SCALINGCHANGED == 0) return;
-            try { ChangeWindowMessageFilterEx(hwnd, WM_MAGPIE_SCALINGCHANGED, MSGFLT_ADD, IntPtr.Zero); } catch { }
+            try
+            {
+                PInvoke.ChangeWindowMessageFilterEx(
+                    new HWND(hwnd),
+                    WM_MAGPIE_SCALINGCHANGED,
+                    WINDOW_MESSAGE_FILTER_ACTION.MSGFLT_ALLOW,
+                    null);
+            }
+            catch { }
         }
 
-        public static IntPtr FindMagpieWindow() => FindWindowW(MagpieWindowClass, null);
+        public static unsafe IntPtr FindMagpieWindow() => (IntPtr)PInvoke.FindWindow(MagpieWindowClass, null).Value;
 
-        public static bool IsMagpieScaling() => FindMagpieWindow() != IntPtr.Zero;
+        public static bool IsMagpieScaling() => !PInvoke.FindWindow(MagpieWindowClass, null).IsNull;
 
         public static void EnsureTopmostNoActivate(IntPtr hwnd)
         {
-            if (hwnd == IntPtr.Zero || !Win32.IsWindow(hwnd)) return;
-            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            var h = new HWND(hwnd);
+            if (h.IsNull || !PInvoke.IsWindow(h)) return;
+            PInvoke.SetWindowPos(
+                h, new HWND(new IntPtr(-1)), 0, 0, 0, 0,
+                SET_WINDOW_POS_FLAGS.SWP_NOMOVE | SET_WINDOW_POS_FLAGS.SWP_NOSIZE | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
         }
 
         public static void SetNoActivate(IntPtr hwnd, bool enable)
         {
-            if (hwnd == IntPtr.Zero || !Win32.IsWindow(hwnd)) return;
-            long style = Win32.GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+            var h = new HWND(hwnd);
+            if (h.IsNull || !PInvoke.IsWindow(h)) return;
+            long style = PInvoke.GetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
             if (enable) style |= WS_EX_NOACTIVATE;
             else style &= ~WS_EX_NOACTIVATE;
-            Win32.SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style));
+            PInvoke.SetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, (nint)style);
         }
 
         public static string DetectMagpiePath()

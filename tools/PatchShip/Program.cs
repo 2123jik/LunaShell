@@ -561,6 +561,10 @@ static (string? Subject, string? Branch, List<SearchReplaceBlock> Blocks, string
     return (subject, branch, srBlocks, diffText);
 }
 
+static bool IsDirectiveOrBlankLine(string line) =>
+    string.IsNullOrWhiteSpace(line) ||
+    Regex.IsMatch(line, @"^\s*(?:(?://|#)\s*)?(?:\*{0,2})(?:FILE|NEW_FILE|CREATE_FILE|DELETE_FILE|REMOVE_FILE):(?:\*{0,2})\s*.+$", RegexOptions.IgnoreCase);
+
 static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
 {
     var blocks = new List<SearchReplaceBlock>();
@@ -569,118 +573,131 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
     var currentOp = FileOpKind.Modify;
     bool awaitingNewFileFence = false;
     string? bareCandidate = null;
+    int searchStartLine = 0;
 
     var searchLines = new List<string>();
     var replaceLines = new List<string>();
     var fenceLines = new List<string>();
 
-    foreach (var line in lines)
+    void ProcessIdleLine(string line, int lineNum, out bool enterSearch, out bool enterFence)
     {
+        enterSearch = false;
+        enterFence = false;
+
+        if (awaitingNewFileFence && Regex.IsMatch(line, @"^\s*```"))
+        {
+            fenceLines.Clear();
+            awaitingNewFileFence = false;
+            enterFence = true;
+            return;
+        }
+
+        if (Regex.IsMatch(line, @"^\s*```"))
+        {
+            bareCandidate = null;
+            return;
+        }
+
+        var searchStart = Regex.Match(line, @"^\s*<{5,9}\s*SEARCH(?:\s+(.+?))?\s*$");
+        if (searchStart.Success)
+        {
+            awaitingNewFileFence = false;
+            if (searchStart.Groups[1].Success)
+            {
+                var inlinePath = CleanPath(searchStart.Groups[1].Value);
+                if (IsPlausibleFilePath(inlinePath, allowSpaces: true))
+                {
+                    currentFile = inlinePath;
+                    currentOp = FileOpKind.Modify;
+                }
+            }
+            else if (string.IsNullOrWhiteSpace(currentFile) && !string.IsNullOrWhiteSpace(bareCandidate))
+            {
+                currentFile = bareCandidate;
+                currentOp = FileOpKind.Modify;
+            }
+
+            if (string.IsNullOrWhiteSpace(currentFile))
+                throw new InvalidOperationException($"第 {lineNum} 行发现 <<<<<<< SEARCH 块，但前面缺少有效的文件路径声明（如 FILE: path/to/file）。");
+
+            searchLines.Clear();
+            searchStartLine = lineNum;
+            enterSearch = true;
+            return;
+        }
+
+        var newFileMatch = Regex.Match(line, @"^\s*(?:(?://|#)\s*)?(?:\*{0,2})(?:NEW_FILE|CREATE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
+        if (newFileMatch.Success)
+        {
+            currentFile = CleanPath(newFileMatch.Groups[1].Value);
+            currentOp = FileOpKind.Create;
+            awaitingNewFileFence = true;
+            bareCandidate = null;
+            return;
+        }
+
+        var delFileMatch = Regex.Match(line, @"^\s*(?:(?://|#)\s*)?(?:\*{0,2})(?:DELETE_FILE|REMOVE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
+        if (delFileMatch.Success)
+        {
+            var delPath = CleanPath(delFileMatch.Groups[1].Value);
+            if (!string.IsNullOrWhiteSpace(delPath))
+                blocks.Add(new SearchReplaceBlock(delPath, "", "", FileOpKind.Delete));
+            currentFile = null;
+            currentOp = FileOpKind.Modify;
+            awaitingNewFileFence = false;
+            bareCandidate = null;
+            return;
+        }
+
+        var fileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*FILE:\s*|(?:\*{0,2})FILE:(?:\*{0,2})\s*|(?:\*{3}|#{2,6})\s+)(.+)$", RegexOptions.IgnoreCase);
+        if (fileMatch.Success)
+        {
+            var cand = CleanPath(fileMatch.Groups[1].Value);
+            if (IsPlausibleFilePath(cand, allowSpaces: true))
+            {
+                currentFile = cand;
+                currentOp = FileOpKind.Modify;
+                awaitingNewFileFence = false;
+                bareCandidate = null;
+            }
+            return;
+        }
+
+        var trimmed = line.Trim();
+        if (string.IsNullOrEmpty(trimmed) ||
+            trimmed.StartsWith("Subject:", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("Branch:", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith(">>>>>>>", StringComparison.Ordinal) ||
+            trimmed.StartsWith("=======", StringComparison.Ordinal))
+        {
+            bareCandidate = null;
+        }
+        else
+        {
+            awaitingNewFileFence = false;
+            var cand = CleanPath(trimmed);
+            bareCandidate = IsPlausibleFilePath(cand, allowSpaces: false) ? cand : null;
+        }
+    }
+
+    for (int i = 0; i < lines.Length; i++)
+    {
+        var line = lines[i];
+        int lineNum = i + 1;
+
         switch (state)
         {
             case BlockParseState.Idle:
             {
-                // 匹配 NEW_FILE 后直接跟代码块 ``` 的懒人写法
-                if (awaitingNewFileFence && Regex.IsMatch(line, @"^\s*```"))
-                {
-                    fenceLines.Clear();
-                    state = BlockParseState.InNewFileFence;
-                    awaitingNewFileFence = false;
-                    break;
-                }
-
-                if (Regex.IsMatch(line, @"^\s*```"))
-                {
-                    bareCandidate = null;
-                    break;
-                }
-
-                var searchStart = Regex.Match(line, @"^\s*<{5,9}\s*SEARCH(?:\s+(.+?))?\s*$");
-                if (searchStart.Success)
-                {
-                    awaitingNewFileFence = false;
-                    if (searchStart.Groups[1].Success)
-                    {
-                        var inlinePath = CleanPath(searchStart.Groups[1].Value);
-                        if (IsPlausibleFilePath(inlinePath))
-                        {
-                            currentFile = inlinePath;
-                            currentOp = FileOpKind.Modify;
-                        }
-                    }
-                    else if (string.IsNullOrWhiteSpace(currentFile) && !string.IsNullOrWhiteSpace(bareCandidate))
-                    {
-                        currentFile = bareCandidate;
-                        currentOp = FileOpKind.Modify;
-                    }
-
-                    if (string.IsNullOrWhiteSpace(currentFile))
-                        throw new InvalidOperationException("发现 <<<<<<< SEARCH 块，但前面缺少有效的文件路径声明（如 FILE: path/to/file）。");
-
-                    searchLines.Clear();
-                    state = BlockParseState.InSearch;
-                    break;
-                }
-
-                var newFileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*)?(?:\*{0,2})(?:NEW_FILE|CREATE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
-                if (newFileMatch.Success)
-                {
-                    currentFile = CleanPath(newFileMatch.Groups[1].Value);
-                    currentOp = FileOpKind.Create;
-                    awaitingNewFileFence = true;
-                    bareCandidate = null;
-                    break;
-                }
-
-                var delFileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*)?(?:\*{0,2})(?:DELETE_FILE|REMOVE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
-                if (delFileMatch.Success)
-                {
-                    var delPath = CleanPath(delFileMatch.Groups[1].Value);
-                    if (!string.IsNullOrWhiteSpace(delPath))
-                        blocks.Add(new SearchReplaceBlock(delPath, "", "", FileOpKind.Delete));
-                    currentFile = null;
-                    currentOp = FileOpKind.Modify;
-                    awaitingNewFileFence = false;
-                    bareCandidate = null;
-                    break;
-                }
-
-                var fileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*FILE:\s*|(?:\*{0,2})FILE:(?:\*{0,2})\s*|(?:\*{3}|#{2,6})\s+)(.+)$", RegexOptions.IgnoreCase);
-                if (fileMatch.Success)
-                {
-                    var cand = CleanPath(fileMatch.Groups[1].Value);
-                    if (IsPlausibleFilePath(cand))
-                    {
-                        currentFile = cand;
-                        currentOp = FileOpKind.Modify;
-                        awaitingNewFileFence = false;
-                        bareCandidate = null;
-                    }
-                    break;
-                }
-
-                var trimmed = line.Trim();
-                if (string.IsNullOrEmpty(trimmed) ||
-                    trimmed.StartsWith("Subject:", StringComparison.OrdinalIgnoreCase) ||
-                    trimmed.StartsWith("Branch:", StringComparison.OrdinalIgnoreCase) ||
-                    trimmed.StartsWith(">>>>>>>", StringComparison.Ordinal) ||
-                    trimmed.StartsWith("=======", StringComparison.Ordinal))
-                {
-                    bareCandidate = null;
-                }
-                else
-                {
-                    awaitingNewFileFence = false;
-                    var cand = CleanPath(trimmed);
-                    bareCandidate = IsPlausibleFilePath(cand) ? cand : null;
-                }
+                ProcessIdleLine(line, lineNum, out bool enterSearch, out bool enterFence);
+                if (enterSearch) state = BlockParseState.InSearch;
+                else if (enterFence) state = BlockParseState.InNewFileFence;
                 break;
             }
 
             case BlockParseState.InNewFileFence:
                 if (Regex.IsMatch(line, @"^\s*```\s*$"))
                 {
-                    // 如果 fenced 里面其实包了 SEARCH/REPLACE，递归解析它
                     if (fenceLines.Any(l => Regex.IsMatch(l, @"^\s*<{5,9}\s*SEARCH")) &&
                         fenceLines.Any(l => Regex.IsMatch(l, @"^\s*>{5,9}\s*REPLACE\s*$")))
                     {
@@ -707,6 +724,19 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                     replaceLines.Clear();
                     state = BlockParseState.InReplace;
                 }
+                else if (Regex.IsMatch(line, @"^\s*<{5,9}\s*SEARCH(?:\s+.+?)?\s*$") &&
+                         searchLines.All(IsDirectiveOrBlankLine))
+                {
+                    WriteLineColor($"  [Heal] 自动忽略第 {searchStartLine} 行多余的 <<<<<<< SEARCH 标记。", ConsoleColor.Yellow);
+                    var replay = searchLines.ToArray();
+                    searchLines.Clear();
+                    state = BlockParseState.Idle;
+                    foreach (var rl in replay)
+                    {
+                        ProcessIdleLine(rl, searchStartLine, out _, out _);
+                    }
+                    i--; // 在 Idle 状态下重新处理当前行
+                }
                 else
                 {
                     searchLines.Add(line);
@@ -721,7 +751,6 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                         string.Join('\n', searchLines),
                         string.Join('\n', replaceLines),
                         currentOp));
-                    // 同文件后续块默认转为 Modify（支持连续多块不重复写 FILE:）
                     currentOp = FileOpKind.Modify;
                     bareCandidate = null;
                     state = BlockParseState.Idle;
@@ -735,7 +764,7 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
     }
 
     if (state != BlockParseState.Idle)
-        throw new InvalidOperationException("检测到未闭合的 SEARCH/REPLACE 或代码块（大模型输出可能被截断）。");
+        throw new InvalidOperationException($"检测到未闭合的 SEARCH/REPLACE 或代码块（起始于第 {searchStartLine} 行，输出可能被截断）。");
 
     return blocks;
 }
@@ -756,11 +785,11 @@ static bool HasLazyPlaceholder(string text, out string matchedLine)
     return false;
 }
 
-static bool IsPlausibleFilePath(string path)
+static bool IsPlausibleFilePath(string path, bool allowSpaces = true)
 {
     if (string.IsNullOrWhiteSpace(path) || path.Length > 260) return false;
     if (path.IndexOfAny(['。', '，', '！', '？', '：', '；', '（', '）', '<', '>', '|', '?', '*']) >= 0) return false;
-    // 排除明显带空格的自然语言句子（有路径分隔符的除外，如 "my folder/a.cs"）
+    if (!allowSpaces && (path.Contains(' ') || path.Any(c => c > 0x7F))) return false;
     if (path.Contains(' ') && !path.Contains('/')) return false;
     return path.Contains('/') || path.Contains('.') ||
            path.Equals("Dockerfile", StringComparison.OrdinalIgnoreCase) ||
@@ -835,10 +864,97 @@ static SearchMatchResult ApplySingleSearchReplace(string source, string search, 
     }
 
     // 4. 所有匹配均失败后，才谨慎判断是否已应用（严防删行子集或短行误判跳过）
+    var nonEmptyMatch = FindNonEmptyLineMatch(normSource, normSearch);
+    if (nonEmptyMatch.MatchCount == 1)
+    {
+        var adjustedReplace = ReindentReplace(normReplace, normSearch, nonEmptyMatch.MatchedSlice);
+        var result = string.Concat(normSource.AsSpan(0, nonEmptyMatch.Index), adjustedReplace, normSource.AsSpan(nonEmptyMatch.Index + nonEmptyMatch.Length));
+        return new(MatchStatus.Matched, RestoreLineEndings(result, source), "");
+    }
+
+    // 5. 所有匹配均失败后，才谨慎判断是否已应用（严防删行子集或短行误判跳过）
     if (IsSafelyAlreadyApplied(normSource, normSearch, normReplace))
         return new(MatchStatus.AlreadyApplied, source, "");
 
-    return new(MatchStatus.Failed, source, "未在目标文件中找到 SEARCH 指定的代码片段");
+    var hint = BuildClosestMatchHint(normSource, normSearch);
+    return new(MatchStatus.Failed, source, $"未在目标文件中找到 SEARCH 指定的代码片段{hint}");
+}
+
+static (int MatchCount, int Index, int Length, string MatchedSlice) FindNonEmptyLineMatch(string source, string search)
+{
+    var sNonEmpty = search.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToArray();
+    if (sNonEmpty.Length < 2) return (0, -1, 0, "");
+
+    var srcLines = source.Split('\n');
+    var srcNonEmpty = new List<(int OrigLineIdx, string Trimmed)>(srcLines.Length);
+    for (int i = 0; i < srcLines.Length; i++)
+    {
+        var t = srcLines[i].Trim();
+        if (t.Length > 0) srcNonEmpty.Add((i, t));
+    }
+
+    int matchCount = 0, firstIdx = -1, firstLen = 0;
+    string firstSlice = "";
+
+    for (int i = 0; i <= srcNonEmpty.Count - sNonEmpty.Length; i++)
+    {
+        bool ok = true;
+        for (int j = 0; j < sNonEmpty.Length; j++)
+        {
+            if (!string.Equals(srcNonEmpty[i + j].Trimmed, sNonEmpty[j], StringComparison.Ordinal))
+            {
+                ok = false;
+                break;
+            }
+        }
+        if (!ok) continue;
+
+        matchCount++;
+        if (matchCount == 1)
+        {
+            int startLine = srcNonEmpty[i].OrigLineIdx;
+            int endLine = srcNonEmpty[i + sNonEmpty.Length - 1].OrigLineIdx;
+            int charIndex = 0;
+            for (int k = 0; k < startLine; k++) charIndex += srcLines[k].Length + 1;
+            int length = 0;
+            for (int k = startLine; k <= endLine; k++)
+            {
+                length += srcLines[k].Length;
+                if (k < endLine) length += 1;
+            }
+            firstIdx = charIndex;
+            firstLen = length;
+            firstSlice = source.Substring(charIndex, length);
+        }
+        if (matchCount > 1) break;
+    }
+
+    return (matchCount, firstIdx, firstLen, firstSlice);
+}
+
+static string BuildClosestMatchHint(string normSource, string normSearch)
+{
+    var anchor = normSearch.Split('\n')
+        .Select(l => l.Trim())
+        .Where(l => l.Length >= 8)
+        .OrderByDescending(l => l.Length)
+        .FirstOrDefault();
+    if (string.IsNullOrEmpty(anchor)) return "";
+
+    var srcLines = normSource.Split('\n');
+    for (int i = 0; i < srcLines.Length; i++)
+    {
+        if (srcLines[i].Contains(anchor, StringComparison.Ordinal))
+            return $"（锚点 \"{anchor[..Math.Min(40, anchor.Length)]}\" 在第 {i + 1} 行附近，其余上下文存在差异）";
+    }
+
+    string prefix = anchor[..Math.Min(20, anchor.Length)];
+    for (int i = 0; i < srcLines.Length; i++)
+    {
+        if (srcLines[i].TrimStart().StartsWith(prefix, StringComparison.Ordinal))
+            return $"（最接近第 {i + 1} 行: \"{srcLines[i].Trim()[..Math.Min(60, srcLines[i].Trim().Length)]}\"）";
+    }
+    return "";
 }
 
 static bool IsSafelyAlreadyApplied(string normSource, string normSearch, string normReplace)

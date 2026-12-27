@@ -10,9 +10,10 @@ namespace LunaShell
     public static class AppLog
     {
         private static readonly object _lock = new object();
+        private static readonly object _fileLock = new object();
         private static readonly List<string> _lines = new List<string>();
         private static readonly string _logDir = Path.Combine(AppContext.BaseDirectory, "logs");
-        private static readonly Logger _fileLogger;
+        private static Logger _fileLogger;
 
         public static event Action<string> OnLine;
 
@@ -28,8 +29,7 @@ namespace LunaShell
                         retainedFileCountLimit: 7,
                         fileSizeLimitBytes: 10 * 1024 * 1024,
                         rollOnFileSizeLimit: true,
-                        buffered: true,
-                        flushToDiskInterval: TimeSpan.FromSeconds(1),
+                        buffered: false,
                         encoding: new UTF8Encoding(false),
                         outputTemplate: "{Message:lj}{NewLine}")
                     .CreateLogger();
@@ -50,13 +50,22 @@ namespace LunaShell
                 _lines.Add(line);
                 if (_lines.Count > 600) _lines.RemoveAt(0);
             }
-            try { _fileLogger?.Information("{Line}", line); } catch { }
+            lock (_fileLock)
+            {
+                try { _fileLogger?.Information("{Line}", line); } catch { }
+            }
             OnLine?.Invoke(line);
         }
 
         public static void Flush()
         {
-            try { _fileLogger?.Dispose(); } catch { }
+            Logger logger;
+            lock (_fileLock)
+            {
+                logger = _fileLogger;
+                _fileLogger = null;
+            }
+            try { logger?.Dispose(); } catch { }
         }
     }
 }

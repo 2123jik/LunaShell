@@ -130,7 +130,7 @@ namespace LunaShell
             }
             AttachHotkeyRecorder(MagpieHotkeyBox);
             AttachHotkeyRecorder(ScreenshotSendBox);
-            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Win+Shift+S";
+            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Alt+Shift+S";
         }
 
         private void UpdateSettingLabels()

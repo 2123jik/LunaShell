@@ -66,8 +66,13 @@ namespace LunaShell
                 switch (root.GetProperty("action").GetString())
                 {
                     case "resize":
-                        Width = Math.Max(120, Math.Min(root.GetProperty("w").GetDouble(), SystemParameters.VirtualScreenWidth));
-                        Height = Math.Max(48, Math.Min(root.GetProperty("h").GetDouble(), SystemParameters.VirtualScreenHeight));
+                        double w = root.GetProperty("w").GetDouble();
+                        double h = root.GetProperty("h").GetDouble();
+                        if (double.IsFinite(w) && double.IsFinite(h))
+                        {
+                            Width = Math.Max(120, Math.Min(w, SystemParameters.VirtualScreenWidth));
+                            Height = Math.Max(48, Math.Min(h, SystemParameters.VirtualScreenHeight));
+                        }
                         break;
                     case "drag_start":
                         Dispatcher.BeginInvoke(() =>

@@ -82,8 +82,8 @@ namespace LunaShell
             }
             else if (ReferenceEquals(tb, ScreenshotSendBox))
             {
-                ScreenshotSendBox.Text = "Win+Shift+S";
-                SharedWebViewEnv.Config.ScreenshotSendKey = "Win+Shift+S";
+                ScreenshotSendBox.Text = "Alt+Shift+S";
+                SharedWebViewEnv.Config.ScreenshotSendKey = "Alt+Shift+S";
                 SharedWebViewEnv.SaveConfig();
             }
             else if (tb.Tag is string action)

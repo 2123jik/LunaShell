@@ -20,6 +20,7 @@ namespace LunaShell
             AppDomain.CurrentDomain.UnhandledException += (s, e) =>
             {
                 AppLog.Write($"[后台致命异常 IsTerminating={e.IsTerminating}] {e.ExceptionObject}");
+                if (e.IsTerminating) AppLog.Flush();
             };
             TaskScheduler.UnobservedTaskException += (s, e) =>
             {
@@ -33,6 +34,8 @@ namespace LunaShell
             _mutex = new Mutex(true, "LunaShell_SingleInstance_Mutex", out bool isNew);
             if (!isNew)
             {
+                try { _mutex.Dispose(); } catch { }
+                _mutex = null;
                 MessageBox.Show("LunaShell 已经在运行了，请在右下角系统托盘查看。", "LunaShell", MessageBoxButton.OK, MessageBoxImage.Information);
                 Shutdown();
                 return;
@@ -42,8 +45,11 @@ namespace LunaShell
 
         protected override void OnExit(ExitEventArgs e)
         {
-            try { _mutex?.ReleaseMutex(); _mutex?.Dispose(); } catch { }
+            try { _mutex?.ReleaseMutex(); } catch { }
+            try { _mutex?.Dispose(); } catch { }
+            _mutex = null;
             base.OnExit(e);
+            AppLog.Flush();
         }
     }
 }

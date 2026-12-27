@@ -61,11 +61,19 @@ namespace LunaShell
                 return cfg;
             try
             {
-                foreach (var p in Process.GetProcessesByName("Magpie"))
+                var procs = Process.GetProcessesByName("Magpie");
+                try
                 {
-                    string exe = NativeInjector.GetProcessExePath((uint)p.Id);
-                    if (!string.IsNullOrWhiteSpace(exe) && File.Exists(exe))
-                        return exe;
+                    foreach (var p in procs)
+                    {
+                        string exe = NativeInjector.GetProcessExePath((uint)p.Id);
+                        if (!string.IsNullOrWhiteSpace(exe) && File.Exists(exe))
+                            return exe;
+                    }
+                }
+                finally
+                {
+                    foreach (var p in procs) p.Dispose();
                 }
             }
             catch { }
@@ -87,7 +95,11 @@ namespace LunaShell
             string hotkey = SharedWebViewEnv.Config.MagpieHotkey;
             if (string.IsNullOrWhiteSpace(hotkey)) hotkey = "Win+Shift+A";
 
-            if (Process.GetProcessesByName("Magpie").Length == 0)
+            var runningMagpie = Process.GetProcessesByName("Magpie");
+            bool magpieRunning = runningMagpie.Length > 0;
+            foreach (var p in runningMagpie) p.Dispose();
+
+            if (!magpieRunning)
             {
                 string path = DetectMagpiePath();
                 if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
@@ -97,7 +109,7 @@ namespace LunaShell
                 }
                 try
                 {
-                    Process.Start(new ProcessStartInfo
+                    using var _ = Process.Start(new ProcessStartInfo
                     {
                         FileName = path,
                         WorkingDirectory = Path.GetDirectoryName(path) ?? AppContext.BaseDirectory,

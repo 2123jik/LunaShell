@@ -106,10 +106,11 @@ namespace LunaShell
 
             if (!cableActive && SharedWebViewEnv.Config.VoiceAutoCaptureOnTrigger)
             {
-                _voiceCaptureCts?.Cancel();
-                _voiceCaptureCts?.Dispose();
-                _voiceCaptureCts = new CancellationTokenSource();
-                var ct = _voiceCaptureCts.Token;
+                var prevCts = _voiceCaptureCts;
+                var cts = new CancellationTokenSource();
+                _voiceCaptureCts = cts;
+                try { prevCts?.Cancel(); } catch { }
+                var ct = cts.Token;
                 _ = Task.Run(async () =>
                 {
                     try
@@ -124,9 +125,14 @@ namespace LunaShell
                         }
                         await RunVoiceRepairSamplesAsync(samples, sr, restored, gameTitle);
                     }
+                    catch (OperationCanceledException) { }
                     catch (Exception ex)
                     {
                         AppLog.Write($"[VoiceRepair] 捕获处理失败: {ex.Message}");
+                    }
+                    finally
+                    {
+                        cts.Dispose();
                     }
                 });
             }

@@ -14,6 +14,7 @@ namespace LunaShell
         private bool _isMuted;
         private int _hitStreak;
         private AudioSessionControl _cachedSession;
+        private DateTime _lastSessionProbeAt = DateTime.MinValue;
         private float _targetFreqHz = 1000f;
 
         public bool IsMuted { get { lock (_lock) return _isMuted; } }
@@ -26,6 +27,7 @@ namespace LunaShell
                 SetMutedLocked(false);
                 ReleaseSessionLocked();
                 _targetPid = pid;
+                _lastSessionProbeAt = DateTime.MinValue;
                 _hitStreak = 0;
             }
         }
@@ -136,20 +138,25 @@ namespace LunaShell
                 ReleaseSessionLocked();
             }
             if (_targetPid == 0) return null;
+
+            var now = DateTime.UtcNow;
+            if ((now - _lastSessionProbeAt).TotalMilliseconds < 500) return null;
+            _lastSessionProbeAt = now;
+
             using var enumerator = new MMDeviceEnumerator();
             using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
             var sessions = device.AudioSessionManager.Sessions;
+            AudioSessionControl found = null;
             for (int i = 0; i < sessions.Count; i++)
             {
                 var s = sessions[i];
-                if (s.GetProcessID == _targetPid)
-                {
-                    _cachedSession = s;
-                    return s;
-                }
-                s.Dispose();
+                if (found == null && s.GetProcessID == _targetPid)
+                    found = s;
+                else
+                    s.Dispose();
             }
-            return null;
+            _cachedSession = found;
+            return found;
         }
 
         private void ReleaseSessionLocked()

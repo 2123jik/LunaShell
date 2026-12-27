@@ -72,16 +72,21 @@ namespace LunaShell
             return DefaultHotkeys().TryGetValue(action, out var d) ? d : "";
         }
 
+        private static readonly object _configLock = new object();
+
         public static void SaveConfig()
         {
-            try
+            lock (_configLock)
             {
-                File.WriteAllText(
-                    ConfigPath,
-                    JsonSerializer.Serialize(Config, new JsonSerializerOptions { WriteIndented = true })
-                );
+                try
+                {
+                    File.WriteAllText(
+                        ConfigPath,
+                        JsonSerializer.Serialize(Config, new JsonSerializerOptions { WriteIndented = true })
+                    );
+                }
+                catch { }
             }
-            catch { }
         }
 
         public static async Task<CoreWebView2Environment> GetAsync()

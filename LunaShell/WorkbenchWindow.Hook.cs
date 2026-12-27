@@ -90,6 +90,7 @@ namespace LunaShell
                     _pendingThreadSpeaker = "";
                     string sp = string.IsNullOrEmpty(res.Value.speaker) ? "" : $"[{res.Value.speaker}] ";
                     TbLiveFinal.Text = $"{sp}{res.Value.text.Replace("\r", "").Replace("\n", " ")}";
+                    OnLineMatchedForVoice(text, res.Value.text, _attachedGameRecord?.Title ?? "");
                 }
             }
         }
@@ -105,6 +106,7 @@ namespace LunaShell
             _threadMap.Clear();
             AppLog.Write($"正在附加 {proc.Display} ...");
             _hook.Attach(proc.Pid, proc.Is64Bit);
+            SyncVoiceCaptureState();
             UpdateStatusBar();
         }
 
@@ -121,6 +123,7 @@ namespace LunaShell
             _threadMap.Clear();
             _currentGame = null;
             _attachedGameRecord = null;
+            SyncVoiceCaptureState();
             AppLog.Write("已断开所有连接");
             UpdateStatusBar();
         }

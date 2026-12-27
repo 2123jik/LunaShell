@@ -88,6 +88,7 @@ namespace LunaShell
             });
 
             LoadSettingsIntoUI();
+            LoadVoiceSettingsUI();
             RefreshGamesList();
             SwitchPage("games");
             RefreshProcesses();
@@ -117,12 +118,14 @@ namespace LunaShell
             PageHook.Visibility = page == "hook" ? Visibility.Visible : Visibility.Collapsed;
             PageHistory.Visibility = page == "history" ? Visibility.Visible : Visibility.Collapsed;
             PageScripts.Visibility = page == "scripts" ? Visibility.Visible : Visibility.Collapsed;
+            PageVoice.Visibility = page == "voice" ? Visibility.Visible : Visibility.Collapsed;
             PageSettings.Visibility = page == "settings" ? Visibility.Visible : Visibility.Collapsed;
             var sel = (Brush)FindResource("JbBgSelected");
             NavGames.Background = page == "games" ? sel : Brushes.Transparent;
             NavHook.Background = page == "hook" ? sel : Brushes.Transparent;
             NavHistory.Background = page == "history" ? sel : Brushes.Transparent;
             NavScripts.Background = page == "scripts" ? sel : Brushes.Transparent;
+            NavVoice.Background = page == "voice" ? sel : Brushes.Transparent;
             NavSettings.Background = page == "settings" ? sel : Brushes.Transparent;
             if (page == "games") RefreshGamesList();
             if (page == "history") RefreshHistoryGameCombo();
@@ -152,7 +155,13 @@ namespace LunaShell
             }
         }
 
-        public void ForceClose() { SaveMetrics(); _allowClose = true; Close(); }
+        public void ForceClose()
+        {
+            SaveMetrics();
+            try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); } catch { }
+            _allowClose = true;
+            Close();
+        }
 
         private void SaveMetrics()
         {

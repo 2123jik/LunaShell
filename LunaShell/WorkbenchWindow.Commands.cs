@@ -17,7 +17,8 @@ namespace LunaShell
                     case Key.D2: e.Handled = true; SwitchPage("hook"); break;
                     case Key.D3: e.Handled = true; SwitchPage("history"); break;
                     case Key.D4: e.Handled = true; SwitchPage("scripts"); break;
-                    case Key.D5: e.Handled = true; SwitchPage("settings"); break;
+                    case Key.D5: e.Handled = true; SwitchPage("voice"); break;
+                    case Key.D6: e.Handled = true; SwitchPage("settings"); break;
                     case Key.F:
                         e.Handled = true;
                         if (PageGames.Visibility == Visibility.Visible) GamesSearchBox.Focus();

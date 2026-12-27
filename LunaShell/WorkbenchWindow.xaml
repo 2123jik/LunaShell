@@ -64,6 +64,7 @@
                         <Button x:Name="NavHook" Content="🔌" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="hook" ToolTip="Hook 工作台 (Ctrl+2)" />
                         <Button x:Name="NavHistory" Content="📜" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="history" ToolTip="台词数据库 (Ctrl+3)" />
                         <Button x:Name="NavScripts" Content="🧩" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="scripts" ToolTip="文本脚本与沙盒 (Ctrl+4)" />
+                        <Button x:Name="NavVoice" Content="🎙" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="voice" ToolTip="语音消哔修复 (Ctrl+5)" />
                         <Button Content="📖" Style="{StaticResource JbStripBtn}" Click="OpenDict_Click" ToolTip="打开零AI分屏查词浏览器" />
                     </StackPanel>
                 </DockPanel>
@@ -510,6 +511,72 @@
                         </Border>
                     </Grid>
                 </Grid>
+
+                <!-- Page 5: Voice Unbleep -->
+                <ScrollViewer x:Name="PageVoice" Grid.Column="1" Visibility="Collapsed" Padding="24,18">
+                    <StackPanel MaxWidth="740" HorizontalAlignment="Left">
+                        <TextBlock Text="语音消哔 / 消音局部修复（关键词门控触发）" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="仅当 Hook 文本命中下方触发词且拿到语音时才执行 DSP 检哔与修复，正常台词零开销跳过。"
+                                   Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,0,0,14" />
+
+                        <CheckBox x:Name="VoiceRepairEnableBox" Style="{StaticResource JbCheckBox}" Content="启用关键词门控语音修复" Margin="0,0,0,8" />
+                        <CheckBox x:Name="VoiceAutoCapBox" Style="{StaticResource JbCheckBox}" Content="文本命中时自动录制游戏当前句语音 (WASAPI 预录 + 尾音截断)" Margin="0,0,0,8" />
+                        <CheckBox x:Name="VoiceAutoPlayBox" Style="{StaticResource JbCheckBox}" Content="修复完成后自动试听输出音频" Margin="0,0,0,14" />
+
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="监听语音目录" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBox x:Name="VoiceWatchDirBox" Style="{StaticResource JbTextBox}" ToolTip="可选：填写解包/导出的语音文件夹路径，文本命中时若出现新音频将自动修复" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="本地 AI 服务地址" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="导出 Python 服务端模板" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="VoiceExportServer_Click" />
+                            <TextBox x:Name="VoiceEndpointBox" Style="{StaticResource JbTextBox}" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock Text="遮罩外扩 Padding" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBlock x:Name="VoicePadVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider x:Name="VoicePadSlider" Style="{StaticResource JbSlider}" Minimum="0" Maximum="80" TickFrequency="5" IsSnapToTickEnabled="True" />
+                        </DockPanel>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="触发关键词 / 正则（每行一条）" Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,0,0,5" />
+                                <Border Height="110" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
+                                    <TextBox x:Name="VoiceTriggersBox" Background="Transparent" Foreground="{StaticResource JbText}" BorderThickness="0" Padding="8,6" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="屏蔽词还原字典（格式: 原正则 => 还原词）" Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,0,0,5" />
+                                <Border Height="110" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
+                                    <TextBox x:Name="VoiceRestoreMapBox" Background="Transparent" Foreground="{StaticResource JbText}" BorderThickness="0" Padding="8,6" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <WrapPanel Margin="0,0,0,14">
+                            <Button Content="保存语音修复配置" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,8,0" Click="VoiceSave_Click" />
+                            <Button Content="打开输出目录" Style="{StaticResource JbBtn}" Margin="0,0,8,0" Click="VoiceOpenOutDir_Click" />
+                            <Button Content="试听最近修复" Style="{StaticResource JbBtn}" Click="VoicePlayLast_Click" />
+                        </WrapPanel>
+
+                        <Border Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="8" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="手动语音文件测试" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="选择音频测试修复..." Style="{StaticResource JbPrimaryBtn}" Margin="8,0,0,0" Click="VoicePickTestFile_Click" />
+                                    <TextBox x:Name="VoiceTestTextBox" Style="{StaticResource JbTextBox}" Text="おち〇ちん" ToolTip="模拟 Hook 到的文本（必须命中触发词才会执行）" />
+                                </DockPanel>
+                                <TextBlock x:Name="VoiceStatusText" Text="就绪（等待 Hook 文本命中目标词）" Foreground="{StaticResource JbAccentHover}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBox x:Name="VoiceLastOutBox" Style="{StaticResource JbTextBox}" IsReadOnly="True" Opacity="0.85" ToolTip="最近输出的修复后 WAV 路径" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- Page 4: Settings -->
                 <ScrollViewer x:Name="PageSettings" Grid.Column="1" Visibility="Collapsed" Padding="24,18">

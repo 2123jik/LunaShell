@@ -208,7 +208,7 @@ namespace LunaShell
     } else if (e.data.type === 'style') {
       styleCfg = Object.assign(styleCfg, e.data);
       const ff = (e.data.fontFamily || '').trim();
-      const safeFf = ff.replace(/['"\\]/g, '');
+      const safeFf = ff.replace(/['\x22\\]/g, '');
       const stack = safeFf ? `'${safeFf}', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif` : `'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif`;
       document.body.style.fontFamily = stack;
       textEl.style.fontFamily = stack;

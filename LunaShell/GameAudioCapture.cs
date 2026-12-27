@@ -61,8 +61,12 @@ namespace LunaShell
 
         private void OnData(object sender, WaveInEventArgs e)
         {
-            if (e.BytesRecorded <= 0 || _cap == null) return;
-            var wf = _cap.WaveFormat;
+            var cap = _cap;
+            if (e.BytesRecorded <= 0 || cap == null) return;
+            WaveFormat wf;
+            try { wf = cap.WaveFormat; }
+            catch { return; }
+            if (wf == null) return;
             int ch = wf.Channels;
             int bps = wf.BitsPerSample / 8;
             int frameBytes = ch * bps;
@@ -209,9 +213,14 @@ namespace LunaShell
 
         public void Stop()
         {
-            try { _cap?.StopRecording(); } catch { }
-            try { _cap?.Dispose(); } catch { }
-            _cap = null;
+            WasapiLoopbackCapture cap;
+            lock (_lock)
+            {
+                cap = _cap;
+                _cap = null;
+            }
+            try { cap?.StopRecording(); } catch { }
+            try { cap?.Dispose(); } catch { }
         }
 
         public void Dispose() => Stop();

@@ -61,13 +61,18 @@ namespace LunaShell
             try
             {
                 LunaHostNative.EnsureResolver(_hookDir);
-                _onConn = pid => { lock (_pids) _pids.Add(pid); Log($"进程 {pid} 已连接"); OnConnected?.Invoke(pid); };
-                _onDisc = pid => { lock (_pids) _pids.Remove(pid); lock (_pidArch) _pidArch.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); };
-                _onCreate = (hc, hn, tp, _) => OnThreadCreated?.Invoke(MakeArgs(hc, hn, tp));
-                _onDestroy = (hc, hn, tp) => OnThreadRemoved?.Invoke(MakeArgs(hc, hn, tp));
-                _onOutput = (hc, hn, tp, text) => OnOutput?.Invoke(MakeArgs(hc, hn, tp), LunaHostNative.Uni(text));
-                _onInfo = (_, log) => Log(LunaHostNative.Uni(log));
-                _onHookInsert = (pid, addr, hc) => Log($"[HookInsert] pid={pid} {addr:X} {LunaHostNative.Uni(hc)}");
+                void SafeCb(Action act)
+                {
+                    try { act(); }
+                    catch (Exception ex) { Log($"[Hook回调异常] {ex.Message}"); }
+                }
+                _onConn = pid => SafeCb(() => { lock (_pids) _pids.Add(pid); Log($"进程 {pid} 已连接"); OnConnected?.Invoke(pid); });
+                _onDisc = pid => SafeCb(() => { lock (_pids) _pids.Remove(pid); lock (_pidArch) _pidArch.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); });
+                _onCreate = (hc, hn, tp, _) => SafeCb(() => OnThreadCreated?.Invoke(MakeArgs(hc, hn, tp)));
+                _onDestroy = (hc, hn, tp) => SafeCb(() => OnThreadRemoved?.Invoke(MakeArgs(hc, hn, tp)));
+                _onOutput = (hc, hn, tp, text) => SafeCb(() => OnOutput?.Invoke(MakeArgs(hc, hn, tp), LunaHostNative.Uni(text)));
+                _onInfo = (_, log) => SafeCb(() => Log(LunaHostNative.Uni(log)));
+                _onHookInsert = (pid, addr, hc) => SafeCb(() => Log($"[HookInsert] pid={pid} {addr:X} {LunaHostNative.Uni(hc)}"));
                 _onEmbed = (_, __) => { };
                 _onI18n = _ => IntPtr.Zero;
                 _onEmu = (_, __, ___) => { };
@@ -107,22 +112,29 @@ namespace LunaShell
             lock (_pidArch) _pidArch[pid] = is64Bit;
             Task.Run(() =>
             {
-                LunaHostNative.Luna_ConnectProcess(pid);
-                if (!LunaHostNative.Luna_CheckIfNeedInject(pid))
+                try
                 {
-                    Log($"进程 {pid} 已注入过，直接连接");
-                    return;
+                    LunaHostNative.Luna_ConnectProcess(pid);
+                    if (!LunaHostNative.Luna_CheckIfNeedInject(pid))
+                    {
+                        Log($"进程 {pid} 已注入过，直接连接");
+                        return;
+                    }
+                    if (is64Bit)
+                    {
+                        string dll = Path.Combine(_hookDir, "LunaHook64.dll");
+                        var (_, msg) = NativeInjector.InjectDll(pid, dll);
+                        Log($"[x64注入] {msg}");
+                    }
+                    else
+                    {
+                        var (_, msg) = _bridge32.Inject(pid);
+                        Log($"[x86注入] {msg}");
+                    }
                 }
-                if (is64Bit)
+                catch (Exception ex)
                 {
-                    string dll = Path.Combine(_hookDir, "LunaHook64.dll");
-                    var (_, msg) = NativeInjector.InjectDll(pid, dll);
-                    Log($"[x64注入] {msg}");
-                }
-                else
-                {
-                    var (_, msg) = _bridge32.Inject(pid);
-                    Log($"[x86注入] {msg}");
+                    Log($"[附加失败 pid={pid}] {ex.Message}");
                 }
             });
         }

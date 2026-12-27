@@ -51,23 +51,41 @@ namespace LunaShell
 
         private async Task InitAsync()
         {
-            AppLog.Write("LunaShell Workbench v2 启动中...");
-            GameDb.Init();
-            TextScriptEngine.StartWatcher();
-
-            OverlayView.DefaultBackgroundColor = Color.Transparent;
-            var env = await SharedWebViewEnv.GetAsync();
-            await OverlayView.EnsureCoreWebView2Async(env);
-            await SharedWebViewEnv.EnsureYomitanAsync(OverlayView.CoreWebView2.Profile);
-            OverlayView.CoreWebView2.WebMessageReceived += OnWebMessage;
-
-            WatchAnimScript();
-            OverlayView.CoreWebView2.NavigationCompleted += async (_, __) =>
+            try
             {
-                await LoadAnimScriptAsync(false);
-                ApplyStyleToOverlay();
-            };
-            OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
+                AppLog.Write("LunaShell Workbench v2 启动中...");
+                GameDb.Init();
+                TextScriptEngine.StartWatcher();
+
+                OverlayView.DefaultBackgroundColor = Color.Transparent;
+                var env = await SharedWebViewEnv.GetAsync();
+                await OverlayView.EnsureCoreWebView2Async(env);
+                try
+                {
+                    await SharedWebViewEnv.EnsureYomitanAsync(OverlayView.CoreWebView2.Profile);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Write($"[警告] 启动预加载 Yomitan 失败（不影响悬浮窗）: {ex.Message}");
+                }
+                OverlayView.CoreWebView2.ProcessFailed += (_, e) =>
+                {
+                    AppLog.Write($"[WebView2进程异常] {e.ProcessFailedKind}");
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        if (!_exiting && OverlayView.CoreWebView2 != null)
+                            OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
+                    });
+                };
+                OverlayView.CoreWebView2.WebMessageReceived += OnWebMessage;
+
+                WatchAnimScript();
+                OverlayView.CoreWebView2.NavigationCompleted += async (_, __) =>
+                {
+                    await LoadAnimScriptAsync(false);
+                    ApplyStyleToOverlay();
+                };
+                OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
 
             _history = new HistoryStore();
             _history.LoadFromDb();
@@ -103,12 +121,19 @@ namespace LunaShell
             _magpieWatchTimer.Start();
 
             _hook.InitHost64();
-            if (SharedWebViewEnv.Config.ShowWorkbenchOnStart)
-            {
-                _wbWin.Show();
-                _wbWin.Activate();
+                if (SharedWebViewEnv.Config.ShowWorkbenchOnStart)
+                {
+                    _wbWin.Show();
+                    _wbWin.Activate();
+                }
+                AppLog.Write("LunaShell v2 就绪。");
             }
-            AppLog.Write("LunaShell v2 就绪。");
+            catch (Exception ex)
+            {
+                AppLog.Write($"[启动初始化失败] {ex}");
+                MessageBox.Show($"LunaShell 启动初始化失败：\n{ex.Message}\n\n详情已写入 logs/lunashell.log", "LunaShell 启动错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                ExitApp();
+            }
         }
 
         private WorkbenchWindow CreateWorkbenchWindow() => new WorkbenchWindow(

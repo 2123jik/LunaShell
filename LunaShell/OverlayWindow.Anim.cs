@@ -46,10 +46,15 @@ namespace LunaShell
                 };
                 FileSystemEventHandler onChanged = (_, __) =>
                 {
-                    _animReloadTimer?.Dispose();
-                    _animReloadTimer = new System.Threading.Timer(_ =>
-                        Dispatcher.BeginInvoke(async () => await LoadAnimScriptAsync(true)),
-                        null, 180, System.Threading.Timeout.Infinite);
+                    if (_exiting) return;
+                    var old = System.Threading.Interlocked.Exchange(
+                        ref _animReloadTimer,
+                        new System.Threading.Timer(_ =>
+                        {
+                            if (!_exiting)
+                                Dispatcher.BeginInvoke(async () => await LoadAnimScriptAsync(true));
+                        }, null, 180, System.Threading.Timeout.Infinite));
+                    try { old?.Dispose(); } catch { }
                 };
                 _animWatcher.Changed += onChanged;
                 _animWatcher.Created += onChanged;
@@ -88,8 +93,16 @@ namespace LunaShell
 
         private void PostJson(object obj)
         {
-            if (OverlayView.CoreWebView2 != null)
-                OverlayView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(obj));
+            if (_exiting) return;
+            try
+            {
+                if (OverlayView.CoreWebView2 != null)
+                    OverlayView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(obj));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[Overlay PostJson异常] {ex.Message}");
+            }
         }
 
         private void ShowToast(string msg) => PostJson(new { type = "toast", msg });

@@ -158,8 +158,12 @@ namespace LunaShell
 
         private void OnCaptureData(object sender, WaveInEventArgs e)
         {
-            if (e.BytesRecorded <= 0 || _cap == null) return;
-            var wf = _cap.WaveFormat;
+            var cap = _cap;
+            if (e.BytesRecorded <= 0 || cap == null) return;
+            WaveFormat wf;
+            try { wf = cap.WaveFormat; }
+            catch { return; }
+            if (wf == null) return;
             int ch = wf.Channels, bps = wf.BitsPerSample / 8, frameBytes = ch * bps;
             if (frameBytes <= 0) return;
             bool isFloat = CableDspEngine.IsIeeeFloat(wf);
@@ -167,6 +171,7 @@ namespace LunaShell
 
             lock (_lock)
             {
+                if (_cap == null) return;
                 for (int f = 0; f < frames; f++)
                 {
                     int off0 = f * frameBytes;
@@ -257,16 +262,24 @@ namespace LunaShell
 
         public void Stop()
         {
+            WasapiCapture cap;
+            WasapiOut outDev;
+            MMDevice capDev, renDev;
             lock (_lock)
             {
-                try { _cap?.StopRecording(); } catch { }
-                try { _cap?.Dispose(); } catch { }
-                try { _out?.Stop(); } catch { }
-                try { _out?.Dispose(); } catch { }
-                try { _capDev?.Dispose(); } catch { }
-                try { _renDev?.Dispose(); } catch { }
-                _cap = null; _out = null; _capDev = null; _renDev = null; _outBuf = null; _lookahead.Clear();
+                cap = _cap; _cap = null;
+                outDev = _out; _out = null;
+                capDev = _capDev; _capDev = null;
+                renDev = _renDev; _renDev = null;
+                _outBuf = null;
+                _lookahead.Clear();
             }
+            try { cap?.StopRecording(); } catch { }
+            try { cap?.Dispose(); } catch { }
+            try { outDev?.Stop(); } catch { }
+            try { outDev?.Dispose(); } catch { }
+            try { capDev?.Dispose(); } catch { }
+            try { renDev?.Dispose(); } catch { }
         }
 
         public void Dispose() => Stop();

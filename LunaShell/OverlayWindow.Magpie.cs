@@ -34,7 +34,7 @@ namespace LunaShell
 
             if (MagpieInterop.WM_MAGPIE_SCALINGCHANGED != 0 && (uint)msg == MagpieInterop.WM_MAGPIE_SCALINGCHANGED)
             {
-                int state = wParam.ToInt32();
+                long state = wParam.ToInt64();
                 if (state == 1 || state == 2 || state == 3)
                 {
                     _magpieScalingActive = true;

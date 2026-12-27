@@ -147,6 +147,7 @@ namespace LunaShell
                     _cachedSession = s;
                     return s;
                 }
+                s.Dispose();
             }
             return null;
         }

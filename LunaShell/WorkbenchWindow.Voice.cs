@@ -169,15 +169,22 @@ namespace LunaShell
                 var ct = _voiceCaptureCts.Token;
                 _ = Task.Run(async () =>
                 {
-                    var (samples, sr) = await _voiceCapture.CaptureTriggeredUtteranceAsync(ct);
-                    if (ct.IsCancellationRequested) return;
-                    if (samples.Length == 0)
+                    try
                     {
-                        string diag = _voiceCapture.LastDiagnostic;
-                        _ = Dispatcher.BeginInvoke(() => VoiceStatusText.Text = $"命中「{restored}」，但未捕获到语音信号 ({diag})");
-                        return;
+                        var (samples, sr) = await _voiceCapture.CaptureTriggeredUtteranceAsync(ct);
+                        if (ct.IsCancellationRequested) return;
+                        if (samples.Length == 0)
+                        {
+                            string diag = _voiceCapture.LastDiagnostic;
+                            _ = Dispatcher.BeginInvoke(() => VoiceStatusText.Text = $"命中「{restored}」，但未捕获到语音信号 ({diag})");
+                            return;
+                        }
+                        await RunVoiceRepairSamplesAsync(samples, sr, restored, gameTitle);
                     }
-                    await RunVoiceRepairSamplesAsync(samples, sr, restored, gameTitle);
+                    catch (Exception ex)
+                    {
+                        AppLog.Write($"[VoiceRepair] 捕获处理失败: {ex.Message}");
+                    }
                 });
             }
         }
@@ -252,8 +259,16 @@ namespace LunaShell
                 VoiceStatusText.Text = $"测试文本「{sampleText}」未命中触发词门控，已跳过";
                 return;
             }
-            var (mono, sr) = BleepDetector.LoadMonoSamples(dlg.FileName);
-            await RunVoiceRepairSamplesAsync(mono, sr, restored, _attachedGameRecord?.Title ?? "manual_test");
+            try
+            {
+                var (mono, sr) = BleepDetector.LoadMonoSamples(dlg.FileName);
+                await RunVoiceRepairSamplesAsync(mono, sr, restored, _attachedGameRecord?.Title ?? "manual_test");
+            }
+            catch (Exception ex)
+            {
+                VoiceStatusText.Text = $"读取或处理音频失败: {ex.Message}";
+                AppLog.Write($"[VoiceRepair] 手动测试失败: {ex.Message}");
+            }
         }
 
         private void VoicePlayOrig_Click(object sender, RoutedEventArgs e)

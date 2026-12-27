@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace LunaShell
@@ -12,9 +13,18 @@ namespace LunaShell
         {
             DispatcherUnhandledException += (s, e) =>
             {
-                AppLog.Write($"[未捕获异常] {e.Exception}");
+                AppLog.Write($"[UI未捕获异常] {e.Exception}");
                 MessageBox.Show(e.Exception.ToString(), "LunaShell 错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 e.Handled = true;
+            };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            {
+                AppLog.Write($"[后台致命异常 IsTerminating={e.IsTerminating}] {e.ExceptionObject}");
+            };
+            TaskScheduler.UnobservedTaskException += (s, e) =>
+            {
+                AppLog.Write($"[后台Task未观察异常] {e.Exception}");
+                e.SetObserved();
             };
         }
 

@@ -20,13 +20,20 @@ namespace LunaShell
             var c = SharedWebViewEnv.Config;
             if (FontFamilyBox.Items.Count == 0)
             {
-                var fontNames = Fonts.SystemFontFamilies
-                    .Select(f => f.FamilyNames.Values.FirstOrDefault() ?? f.Source)
-                    .Where(n => !string.IsNullOrWhiteSpace(n))
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-                foreach (var fn in fontNames) FontFamilyBox.Items.Add(fn);
+                try
+                {
+                    var fontNames = Fonts.SystemFontFamilies
+                        .Select(f => f.FamilyNames.Values.FirstOrDefault() ?? f.Source)
+                        .Where(n => !string.IsNullOrWhiteSpace(n))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    foreach (var fn in fontNames) FontFamilyBox.Items.Add(fn);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Write($"[字体枚举警告] {ex.Message}");
+                }
             }
             FontFamilyBox.Text = string.IsNullOrWhiteSpace(c.FontFamily) ? "Yu Gothic UI" : c.FontFamily;
             foreach (ComboBoxItem item in FontWeightBox.Items)

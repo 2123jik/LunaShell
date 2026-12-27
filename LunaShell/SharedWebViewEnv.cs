@@ -1,16 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+using SharedWebView;
 
 namespace LunaShell
 {
     public static class SharedWebViewEnv
     {
-        private static Task<CoreWebView2Environment> _envTask;
+        public const string ProfileName = "LunaShell";
+
+        private static readonly object _configLock = new object();
         private static AppConfig _cfg;
         private static CoreWebView2Profile _lastProfile;
 
@@ -20,15 +25,8 @@ namespace LunaShell
         {
             get
             {
-                string envDir = Environment.GetEnvironmentVariable("LUNASHELL_WEBVIEW_DATA");
-                if (!string.IsNullOrWhiteSpace(envDir))
-                    return Path.GetFullPath(Environment.ExpandEnvironmentVariables(envDir.Trim()), AppContext.BaseDirectory);
-
-                string cfgDir = Config.WebViewDataDir;
-                if (!string.IsNullOrWhiteSpace(cfgDir))
-                    return Path.GetFullPath(Environment.ExpandEnvironmentVariables(cfgDir.Trim()), AppContext.BaseDirectory);
-
-                return Path.Combine(AppContext.BaseDirectory, "webview_data");
+                ApplyFolderOverride();
+                return SharedWebViewHost.UserDataFolder;
             }
         }
 
@@ -72,8 +70,6 @@ namespace LunaShell
             return DefaultHotkeys().TryGetValue(action, out var d) ? d : "";
         }
 
-        private static readonly object _configLock = new object();
-
         public static void SaveConfig()
         {
             lock (_configLock)
@@ -89,35 +85,50 @@ namespace LunaShell
             }
         }
 
-        public static async Task<CoreWebView2Environment> GetAsync()
+        private static void ApplyFolderOverride()
         {
-            var task = _envTask ??= CreateEnvAsync();
-            try
+            string envDir = Environment.GetEnvironmentVariable("LUNASHELL_WEBVIEW_DATA");
+            if (!string.IsNullOrWhiteSpace(envDir))
             {
-                return await task;
+                SharedWebViewHost.Configure(Path.GetFullPath(Environment.ExpandEnvironmentVariables(envDir.Trim()), AppContext.BaseDirectory));
+                return;
             }
-            catch
+
+            string cfgDir = Config.WebViewDataDir;
+            if (!string.IsNullOrWhiteSpace(cfgDir))
             {
-                if (ReferenceEquals(_envTask, task)) _envTask = null;
-                throw;
+                SharedWebViewHost.Configure(Path.GetFullPath(Environment.ExpandEnvironmentVariables(cfgDir.Trim()), AppContext.BaseDirectory));
+                return;
             }
+
+            SharedWebViewHost.Configure(null);
         }
 
-        private static async Task<CoreWebView2Environment> CreateEnvAsync()
+        public static Task<CoreWebView2Environment> GetAsync()
         {
-            Directory.CreateDirectory(UserDataFolder);
-            var options = new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true };
-            return await CoreWebView2Environment.CreateAsync(null, UserDataFolder, options);
+            ApplyFolderOverride();
+            return SharedWebViewHost.GetEnvironmentAsync();
         }
 
-        public static async Task ClearDiskCacheAsync()
+        public static Task<CoreWebView2> EnsureOverlayAsync(WebView2CompositionControl webView)
         {
-            if (_lastProfile == null) return;
-            await _lastProfile.ClearBrowsingDataAsync(
-                CoreWebView2BrowsingDataKinds.DiskCache |
-                CoreWebView2BrowsingDataKinds.BrowsingHistory |
-                CoreWebView2BrowsingDataKinds.DownloadHistory);
+            ApplyFolderOverride();
+            return SharedWebViewHost.EnsureAsync(webView, ProfileName, inPrivate: true, defaultBackground: Color.Transparent);
         }
+
+        public static async Task<CoreWebView2> EnsureAppViewAsync(WebView2 webView)
+        {
+            ApplyFolderOverride();
+            var core = await SharedWebViewHost.EnsureAsync(
+                webView,
+                ProfileName,
+                inPrivate: false,
+                defaultBackground: Color.FromArgb(255, 30, 31, 34));
+            _lastProfile = core.Profile;
+            return core;
+        }
+
+        public static Task ClearDiskCacheAsync() => SharedWebViewHost.ClearCacheAsync(_lastProfile);
 
         public static async Task<string> EnsureYomitanAsync(CoreWebView2Profile profile)
         {

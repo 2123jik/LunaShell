@@ -299,8 +299,7 @@ namespace LunaShell
 
             try
             {
-                var env = await SharedWebViewEnv.GetAsync();
-                await wv.EnsureCoreWebView2Async(env);
+                await SharedWebViewEnv.EnsureAppViewAsync(wv);
                 if (_isClosed || !_tabs.Contains(tab)) return;
 
                 wv.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;

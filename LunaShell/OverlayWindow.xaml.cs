@@ -57,17 +57,7 @@ namespace LunaShell
                 TextScriptEngine.StartWatcher();
 
                 OverlayView.DefaultBackgroundColor = Color.Transparent;
-                var env = await SharedWebViewEnv.GetAsync();
-                await OverlayView.EnsureCoreWebView2Async(env);
-                try
-                {
-                    OverlayView.CoreWebView2.Profile.PreferredColorScheme = Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark;
-                    await SharedWebViewEnv.EnsureYomitanAsync(OverlayView.CoreWebView2.Profile);
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Write($"[警告] 启动预加载 Yomitan 失败（不影响悬浮窗）: {ex.Message}");
-                }
+                await SharedWebViewEnv.EnsureOverlayAsync(OverlayView);
                 OverlayView.CoreWebView2.ProcessFailed += (_, e) =>
                 {
                     AppLog.Write($"[WebView2进程异常] {e.ProcessFailedKind}");

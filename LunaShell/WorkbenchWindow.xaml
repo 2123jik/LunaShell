@@ -818,12 +818,12 @@
                             <TextBox x:Name="ScriptEditorCmdBox" Style="{StaticResource JbTextBox}" />
                         </DockPanel>
 
-                        <TextBlock Text="WebView2 共享数据目录（留空为程序目录下的 webview_data；多编译目录可填同一路径如 %LocalAppData%\LunaShell\webview_data，修改后重启生效）："
+                        <TextBlock Text="WebView2 共享数据目录（留空则全电脑自研 App 共用 %LocalAppData%\SharedWebView；需要单独隔离时再指定自定义目录，修改后重启生效）："
                                    FontSize="12" Foreground="{StaticResource JbTextMuted}" TextWrapping="Wrap" Margin="0,0,0,6" />
                         <DockPanel Margin="0,0,0,14">
                             <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="SaveWebViewDataDir_Click" />
                             <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="BrowseWebViewDataDir_Click" />
-                            <TextBox x:Name="WebViewDataDirBox" Style="{StaticResource JbTextBox}" ToolTip="留空使用便携目录 webview_data" />
+                            <TextBox x:Name="WebViewDataDirBox" Style="{StaticResource JbTextBox}" ToolTip="留空使用全机共享目录 %LocalAppData%\SharedWebView" />
                         </DockPanel>
                         <WrapPanel>
                             <Button Content="重置悬浮窗位置" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ResetPos_Click" />

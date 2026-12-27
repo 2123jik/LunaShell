@@ -224,15 +224,8 @@ namespace LunaShell
             var bg = System.Drawing.Color.FromArgb(255, 30, 31, 34);
             YomitanView.DefaultBackgroundColor = bg;
             WebPane.DefaultBackgroundColor = bg;
-            var env = await SharedWebViewEnv.GetAsync();
-            await YomitanView.EnsureCoreWebView2Async(env);
-            await WebPane.EnsureCoreWebView2Async(env);
-
-            try
-            {
-                YomitanView.CoreWebView2.Profile.PreferredColorScheme = Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark;
-            }
-            catch { }
+            await SharedWebViewEnv.EnsureAppViewAsync(YomitanView);
+            await SharedWebViewEnv.EnsureAppViewAsync(WebPane);
 
             WebPane.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
             WebPane.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;

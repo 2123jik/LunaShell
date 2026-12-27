@@ -43,7 +43,7 @@ namespace LunaShell
         public string DefaultLeProfile { get; set; } = "";
         public string DefaultLaunchTemplate { get; set; } = "";
         public bool AutoAttachLaunchedGame { get; set; } = true;
-        public string ScreenshotSendKey { get; set; } = "Win+Shift+S";
+        public string ScreenshotSendKey { get; set; } = "Alt+Shift+S";
         public string ScriptEditorCmd { get; set; } = "";
         public double DictWidth { get; set; } = 1280;
         public double DictHeight { get; set; } = 780;

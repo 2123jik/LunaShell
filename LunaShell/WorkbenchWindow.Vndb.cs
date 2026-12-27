@@ -12,7 +12,7 @@ namespace LunaShell
         {
             if (_selectedGame == null) return;
             string input = !string.IsNullOrWhiteSpace(DetailVndbBox.Text) ? DetailVndbBox.Text : _selectedGame.VndbId;
-            _onLookup?.Invoke(VndbClient.BuildVndbUrl(input, _selectedGame.Title));
+            WebBrowserWindow.OpenUrl(VndbClient.BuildVndbUrl(input, _selectedGame.Title));
         }
 
         private void GameOpenVndbInternal_Click(object sender, RoutedEventArgs e) => GameOpenVndb_Click(sender, e);

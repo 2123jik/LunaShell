@@ -196,7 +196,7 @@ namespace LunaShell
             YomitanView.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
             await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
 
-            WebPane.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; WebPane.CoreWebView2.Navigate(e.Uri); };
+            WebPane.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; WebBrowserWindow.OpenUrl(e.Uri); };
             WebPane.CoreWebView2.NavigationCompleted += (s, e) =>
             {
                 if (WebPane.Source != null && !SearchBox.IsKeyboardFocused)

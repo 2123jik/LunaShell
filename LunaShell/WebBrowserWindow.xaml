@@ -1,0 +1,90 @@
+<Window x:Class="LunaShell.WebBrowserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LunaShell 内置浏览器"
+        WindowStyle="None" ResizeMode="CanResize"
+        Width="1280" Height="820" MinWidth="760" MinHeight="480"
+        Background="{StaticResource JbBgBase}"
+        WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+    <Border x:Name="RootBorder" BorderBrush="{StaticResource JbBorder}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38" />
+                <RowDefinition Height="38" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 + 多标签页栏 -->
+            <DockPanel Grid.Row="0" Background="{StaticResource JbBgHeader}">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Content="新窗口" Style="{StaticResource JbBtn}" Padding="8,3" Margin="4,5,6,5" FontSize="11.5" Click="NewWindowBtn_Click" ToolTip="打开新浏览器窗口 (Ctrl+N)" />
+                    <Button Content="—" Style="{StaticResource JbWinCtrlBtn}" Click="Min_Click" />
+                    <Button Content="□" Style="{StaticResource JbWinCtrlBtn}" Click="Max_Click" />
+                    <Button Content="✕" Style="{StaticResource JbWinCloseBtn}" Click="CloseWin_Click" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,6,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Border Background="{StaticResource JbAccent}" CornerRadius="5" Width="20" Height="20" Margin="0,0,8,0">
+                        <TextBlock Text="W" Foreground="#FFF" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+                <DockPanel WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button DockPanel.Dock="Right" Content="+" Style="{StaticResource JbIconBtn}" Margin="2,5,6,5" Click="NewTabBtn_Click" ToolTip="新建标签页 (Ctrl+T)" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="TabsStrip">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="TabBd" CornerRadius="6,6,0,0" Padding="10,4,6,4" Margin="2,4,2,0"
+                                            Background="#232529" BorderBrush="{StaticResource JbBorder}" BorderThickness="1,1,1,0"
+                                            MaxWidth="210" MinWidth="95" Cursor="Hand"
+                                            MouseLeftButtonUp="TabItem_MouseLeftButtonUp"
+                                            MouseDown="TabItem_MouseDown">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="✕" Width="18" Height="18" FontSize="10"
+                                                    Margin="6,0,0,0" Padding="0" Style="{StaticResource JbIconBtn}"
+                                                    Tag="{Binding}" Click="CloseTabBtn_Click" ToolTip="关闭标签页 (Ctrl+W)" />
+                                            <TextBlock Text="{Binding Title}" Foreground="{StaticResource JbText}" FontSize="11.5"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter TargetName="TabBd" Property="Background" Value="{StaticResource JbBgBase}" />
+                                            <Setter TargetName="TabBd" Property="BorderBrush" Value="{StaticResource JbAccent}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </DockPanel>
+
+            <!-- 地址栏与快捷站点 -->
+            <DockPanel Grid.Row="1" Background="#232529" LastChildFill="True">
+                <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource JbBorder}" />
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="8,4,6,4" VerticalAlignment="Center">
+                    <Button Content="←" Style="{StaticResource JbIconBtn}" Click="NavBack_Click" ToolTip="后退 (Alt+Left)" />
+                    <Button Content="→" Style="{StaticResource JbIconBtn}" Click="NavFwd_Click" ToolTip="前进 (Alt+Right)" />
+                    <Button Content="↻" Style="{StaticResource JbIconBtn}" Click="NavReload_Click" ToolTip="刷新 (F5)" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,4,8,4" VerticalAlignment="Center">
+                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="9,3" Margin="0,0,4,0" Click="OpenVndbTab_Click" ToolTip="新标签页打开 VNDB" />
+                    <Button Content="Bangumi" Style="{StaticResource JbBtn}" Padding="9,3" Click="OpenBangumiTab_Click" ToolTip="新标签页打开 Bangumi" />
+                </StackPanel>
+                <TextBox x:Name="AddressBox" Style="{StaticResource JbTextBox}" Margin="0,4"
+                         KeyDown="AddressBox_KeyDown" ToolTip="输入网址或搜索词 (Ctrl+L)" />
+            </DockPanel>
+
+            <!-- 标签页 WebView2 容器 -->
+            <Grid x:Name="BrowserHost" Grid.Row="2" Background="{StaticResource JbBgBase}" />
+        </Grid>
+    </Border>
+</Window>

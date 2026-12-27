@@ -134,11 +134,10 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
 
         private void OpenVndbHome_Click(object sender, RoutedEventArgs e)
         {
-            if (WebPane.CoreWebView2 == null) return;
             string url = string.IsNullOrEmpty(_currentWord) || _currentWord.StartsWith("http", StringComparison.OrdinalIgnoreCase)
                 ? "https://vndb.org/"
                 : $"https://vndb.org/v?sq={Uri.EscapeDataString(_currentWord)}";
-            WebPane.CoreWebView2.Navigate(url);
+            WebBrowserWindow.OpenUrl(url);
         }
 
         private void YomiSearch_Click(object sender, RoutedEventArgs e)

@@ -516,11 +516,11 @@
                 <ScrollViewer x:Name="PageVoice" Grid.Column="1" Visibility="Collapsed" Padding="24,18">
                     <StackPanel MaxWidth="740" HorizontalAlignment="Left">
                         <TextBlock Text="语音消哔 / 消音局部修复（关键词门控触发）" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <TextBlock Text="仅当 Hook 文本命中下方触发词且拿到语音时才执行 DSP 检哔与修复，正常台词零开销跳过。"
+                        <TextBlock Text="针对 BGI 等封包引擎：Hook 文本命中触发词的瞬间，直接从 WASAPI 1秒预录环形缓冲抓取当前句音频并修复。"
                                    Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,0,0,14" />
 
                         <CheckBox x:Name="VoiceRepairEnableBox" Style="{StaticResource JbCheckBox}" Content="启用关键词门控语音修复" Margin="0,0,0,8" />
-                        <CheckBox x:Name="VoiceAutoCapBox" Style="{StaticResource JbCheckBox}" Content="文本命中时自动录制游戏当前句语音 (WASAPI 预录 + 尾音截断)" Margin="0,0,0,8" />
+                        <CheckBox x:Name="VoiceAutoCapBox" Style="{StaticResource JbCheckBox}" Content="Hook 命中瞬间自动抓取游戏输出音频 (1000ms 预录 + 自适应尾音截断)" Margin="0,0,0,8" />
                         <CheckBox x:Name="VoiceAutoPlayBox" Style="{StaticResource JbCheckBox}" Content="修复完成后自动试听输出音频" Margin="0,0,0,14" />
 
                         <DockPanel Margin="0,0,0,8">
@@ -561,6 +561,7 @@
                         <WrapPanel Margin="0,0,0,14">
                             <Button Content="保存语音修复配置" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,8,0" Click="VoiceSave_Click" />
                             <Button Content="打开输出目录" Style="{StaticResource JbBtn}" Margin="0,0,8,0" Click="VoiceOpenOutDir_Click" />
+                            <Button Content="试听抓取原声" Style="{StaticResource JbBtn}" Margin="0,0,8,0" Click="VoicePlayOrig_Click" />
                             <Button Content="试听最近修复" Style="{StaticResource JbBtn}" Click="VoicePlayLast_Click" />
                         </WrapPanel>
 

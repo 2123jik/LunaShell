@@ -82,7 +82,7 @@ namespace LunaShell
                     bandE += mags[k];
 
                 float peakFreq = (float)maxBin * sampleRate / fftSize;
-                if (rms > 0.01 && peakFreq >= minFreq && peakFreq <= maxFreq && bandE / (totalE + 1e-9) > 0.62)
+                if (rms > 0.01 && peakFreq >= minFreq && peakFreq <= maxFreq && bandE / (totalE + 1e-9) > 0.48)
                     bleepFrames.Add((tMs, peakFreq));
             }
 
@@ -123,10 +123,18 @@ namespace LunaShell
             int lastVoiced = frames.FindLastIndex(f => f.rms > 0.015);
             if (firstVoiced < 0 || lastVoiced - firstVoiced < 8) return res;
 
+            var active = new List<double>();
+            for (int i = firstVoiced; i <= lastVoiced; i++)
+                if (frames[i].rms > 0.012) active.Add(frames[i].rms);
+            if (active.Count == 0) return res;
+            active.Sort();
+            double voicedMedian = active[active.Count / 2];
+            double dipThreshold = Math.Max(0.0025, voicedMedian * 0.14);
+
             int muteStart = -1;
             for (int i = firstVoiced; i <= lastVoiced; i++)
             {
-                bool isSilent = frames[i].rms < 0.0025;
+                bool isSilent = frames[i].rms < dipThreshold;
                 if (isSilent && muteStart < 0) muteStart = i;
                 else if (!isSilent && muteStart >= 0)
                 {

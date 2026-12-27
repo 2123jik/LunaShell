@@ -19,6 +19,7 @@ namespace LunaShell
         private TaskCompletionSource<(float[] samples, int sampleRate)> _tcs;
         private bool _speechSeen;
         private int _silentSamplesAfterSpeech;
+        private double _speechThreshold = 0.014;
 
         public bool IsRunning => _cap != null;
 
@@ -29,7 +30,7 @@ namespace LunaShell
             {
                 _cap = new WasapiLoopbackCapture();
                 _sampleRate = _cap.WaveFormat.SampleRate;
-                _ring = new float[(int)(_sampleRate * 0.35)]; // 350ms 预录缓冲
+                _ring = new float[_sampleRate]; // 1000ms 环形预录缓冲，防 FlushDelay 吞字首
                 _cap.DataAvailable += OnData;
                 _cap.StartRecording();
             }
@@ -84,15 +85,15 @@ namespace LunaShell
                 if (_capturingUtterance && _utterance != null)
                 {
                     _utterance.AddRange(monoChunk);
-                    if (rms > 0.012) { _speechSeen = true; _silentSamplesAfterSpeech = 0; }
+                    if (rms > _speechThreshold) { _speechSeen = true; _silentSamplesAfterSpeech = 0; }
                     else if (_speechSeen) _silentSamplesAfterSpeech += frameCount;
 
-                    bool trailingSilence = _speechSeen && _silentSamplesAfterSpeech >= (int)(_sampleRate * 0.55);
+                    bool trailingSilence = _speechSeen && _silentSamplesAfterSpeech >= (int)(_sampleRate * 0.50);
                     bool maxReached = _utterance.Count >= _sampleRate * 5;
                     if (trailingSilence || maxReached)
                     {
                         finishTcs = _tcs;
-                        finishSamples = _speechSeen ? _utterance.ToArray() : Array.Empty<float>();
+                        finishSamples = _speechSeen ? TrimPreRollSilence(_utterance, _sampleRate, _speechThreshold) : Array.Empty<float>();
                         _capturingUtterance = false;
                         _utterance = null;
                         _tcs = null;
@@ -100,6 +101,36 @@ namespace LunaShell
                 }
             }
             finishTcs?.TrySetResult((finishSamples, _sampleRate));
+        }
+
+        private static float[] TrimPreRollSilence(List<float> samples, int sr, double thr)
+        {
+            int win = Math.Max(128, sr / 50); // 20ms
+            int firstActive = 0;
+            for (int i = 0; i + win <= samples.Count; i += win)
+            {
+                double sq = 0;
+                for (int j = 0; j < win; j++) sq += samples[i + j] * samples[i + j];
+                if (Math.Sqrt(sq / win) > thr * 0.85) { firstActive = i; break; }
+            }
+            int keepFrom = Math.Max(0, firstActive - (int)(sr * 0.12));
+            return samples.GetRange(keepFrom, samples.Count - keepFrom).ToArray();
+        }
+
+        private static double EstimateFloorThreshold(List<float> preRoll, int sr)
+        {
+            int win = Math.Max(128, sr / 50);
+            var rmsList = new List<double>();
+            for (int i = 0; i + win <= preRoll.Count; i += win)
+            {
+                double sq = 0;
+                for (int j = 0; j < win; j++) sq += preRoll[i + j] * preRoll[i + j];
+                rmsList.Add(Math.Sqrt(sq / win));
+            }
+            if (rmsList.Count == 0) return 0.014;
+            rmsList.Sort();
+            double floor = rmsList[Math.Min(rmsList.Count - 1, rmsList.Count / 4)];
+            return Math.Clamp(Math.Max(0.012, floor * 1.8), 0.012, 0.12);
         }
 
         public Task<(float[] samples, int sampleRate)> CaptureTriggeredUtteranceAsync(CancellationToken ct)
@@ -111,7 +142,7 @@ namespace LunaShell
             {
                 if (_capturingUtterance && _tcs != null)
                 {
-                    var prev = _utterance?.ToArray() ?? Array.Empty<float>();
+                    var prev = _utterance != null ? TrimPreRollSilence(_utterance, _sampleRate, _speechThreshold) : Array.Empty<float>();
                     _tcs.TrySetResult((_speechSeen ? prev : Array.Empty<float>(), _sampleRate));
                 }
 
@@ -120,6 +151,7 @@ namespace LunaShell
                 for (int i = 0; i < _ringCount; i++)
                     pre.Add(_ring[(start + i) % _ring.Length]);
 
+                _speechThreshold = EstimateFloorThreshold(pre, _sampleRate);
                 _utterance = pre;
                 _speechSeen = false;
                 _silentSamplesAfterSpeech = 0;
@@ -131,7 +163,9 @@ namespace LunaShell
                     {
                         if (_tcs != null && !_tcs.Task.IsCompleted)
                         {
-                            var arr = _speechSeen ? (_utterance?.ToArray() ?? Array.Empty<float>()) : Array.Empty<float>();
+                            var arr = (_speechSeen && _utterance != null)
+                                ? TrimPreRollSilence(_utterance, _sampleRate, _speechThreshold)
+                                : Array.Empty<float>();
                             _capturingUtterance = false;
                             _tcs.TrySetResult((arr, _sampleRate));
                             _utterance = null;

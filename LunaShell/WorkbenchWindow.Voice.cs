@@ -18,6 +18,7 @@ namespace LunaShell
         private string _pendingVoiceRestoredText = "";
         private string _pendingVoiceGameTitle = "";
         private DateTime _pendingVoiceAt = DateTime.MinValue;
+        private string _lastOrigWav = "";
         private string _lastRepairedWav = "";
 
         private void LoadVoiceSettingsUI()
@@ -119,6 +120,8 @@ namespace LunaShell
                     ? "0 处"
                     : string.Join(", ", res.Spans.Select(s => $"{s.StartMs:0}~{s.EndMs:0}ms({(s.IsPureMute ? "静音" : $"{s.DominantFreqHz:0}Hz")})"));
                 VoiceStatusText.Text = $"[{res.Method}] {res.Message} | 区间: {spanDesc}";
+                if (!string.IsNullOrEmpty(res.OriginalWavPath))
+                    _lastOrigWav = res.OriginalWavPath;
                 if (res.Success && !string.IsNullOrEmpty(res.OutputWavPath))
                 {
                     _lastRepairedWav = res.OutputWavPath;
@@ -158,6 +161,12 @@ namespace LunaShell
             }
             var (mono, sr) = BleepDetector.LoadMonoSamples(dlg.FileName);
             await RunVoiceRepairSamplesAsync(mono, sr, restored, _attachedGameRecord?.Title ?? "manual_test");
+        }
+
+        private void VoicePlayOrig_Click(object sender, RoutedEventArgs e)
+        {
+            if (!string.IsNullOrEmpty(_lastOrigWav) && File.Exists(_lastOrigWav))
+                AudioSplicer.PlayWavAsync(_lastOrigWav);
         }
 
         private void VoicePlayLast_Click(object sender, RoutedEventArgs e)

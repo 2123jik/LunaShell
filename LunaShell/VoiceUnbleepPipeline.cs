@@ -35,7 +35,11 @@ namespace LunaShell
             Directory.CreateDirectory(OutputDir);
             string safeName = string.Concat((gameTitle ?? "voice").Where(c => !Path.GetInvalidFileNameChars().Contains(c)));
             if (string.IsNullOrWhiteSpace(safeName)) safeName = "voice";
-            string outPath = Path.Combine(OutputDir, $"{safeName}_{DateTime.Now:yyyyMMdd_HHmmss_fff}.wav");
+            string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
+            string origPath = Path.Combine(OutputDir, $"{safeName}_{stamp}_orig.wav");
+            string outPath = Path.Combine(OutputDir, $"{safeName}_{stamp}_fixed.wav");
+            AudioSplicer.WriteWav16(origPath, mono, sampleRate);
+            res.OriginalWavPath = origPath;
 
             // 1. 先尝试纯 DSP 陷波，判断是否属于叠加型“哔”声
             if (AudioSplicer.TryNotchFilter(mono, sampleRate, spans, out var notched))

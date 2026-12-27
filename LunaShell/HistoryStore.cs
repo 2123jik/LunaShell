@@ -1,67 +1,132 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
-using System.Text;
 
 namespace LunaShell
 {
     public class HistoryEntry
     {
+        public long Id { get; set; }
+        public long GameId { get; set; }
+        public string GameTitle { get; set; } = "";
         public DateTime Time { get; set; }
-        public string TimeText => Time.ToString("HH:mm:ss");
+        public string TimeText => Time.ToLocalTime().ToString("HH:mm:ss");
+        public string Speaker { get; set; } = "";
         public string Text { get; set; } = "";
+        public string RawText { get; set; } = "";
+        public string HookCode { get; set; } = "";
         public string Preview => Text.Replace("\r", "").Replace("\n", " ");
+        public string CopyText => string.IsNullOrEmpty(Speaker) ? Text : $"{Speaker}: {Text}";
     }
 
     public class HistoryStore
     {
-        private const int MaxEntries = 1000;
+        private const int MaxMemoryEntries = 1000;
         public ObservableCollection<HistoryEntry> Items { get; } = new ObservableCollection<HistoryEntry>();
-        public int Offset { get; private set; } = 0; // 0 = 最新
+        public int Offset { get; private set; } = 0;
 
         public event Action Changed;
 
-        public void Add(string text)
+        public void LoadFromDb(long? gameId = null, string keyword = "")
         {
-            text = (text ?? "").Trim();
-            if (string.IsNullOrEmpty(text)) return;
-            if (Items.Count > 0 && Items[0].Text == text) return;
-            Items.Insert(0, new HistoryEntry { Time = DateTime.Now, Text = text });
-            if (Items.Count > MaxEntries) Items.RemoveAt(Items.Count - 1);
+            var rows = LineDb.QueryLines(gameId, keyword, MaxMemoryEntries);
+            Items.Clear();
+            foreach (var r in rows)
+            {
+                Items.Add(new HistoryEntry
+                {
+                    Id = r.Id,
+                    GameId = r.GameId,
+                    GameTitle = r.GameTitle,
+                    Time = r.TimeUtc,
+                    Speaker = r.Speaker,
+                    Text = r.Text,
+                    RawText = r.RawText,
+                    HookCode = r.HookCode
+                });
+            }
             Offset = 0;
             Changed?.Invoke();
         }
 
-        public (string text, int offset, int total)? Step(int delta)
+        public bool IsDuplicateLatest(string speaker, string text)
+        {
+            if (Items.Count == 0) return false;
+            return Items[0].Text == text && Items[0].Speaker == (speaker ?? "");
+        }
+
+        public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName)
+        {
+            speaker = (speaker ?? "").Trim();
+            text = (text ?? "").Trim();
+            if (string.IsNullOrEmpty(text)) return;
+            if (IsDuplicateLatest(speaker, text)) return;
+
+            long id = LineDb.InsertLine(gameId, gameTitle, speaker, text, rawText, hookCode, hookName);
+            Items.Insert(0, new HistoryEntry
+            {
+                Id = id,
+                GameId = gameId,
+                GameTitle = gameTitle ?? "",
+                Time = DateTime.UtcNow,
+                Speaker = speaker,
+                Text = text,
+                RawText = rawText ?? "",
+                HookCode = hookCode ?? ""
+            });
+            if (Items.Count > MaxMemoryEntries) Items.RemoveAt(Items.Count - 1);
+            Offset = 0;
+            Changed?.Invoke();
+        }
+
+        public void UpdateLineInMemory(long id, string speaker, string text)
+        {
+            LineDb.UpdateLine(id, speaker, text);
+            var existing = Items.FirstOrDefault(x => x.Id == id);
+            if (existing != null)
+            {
+                existing.Speaker = speaker ?? "";
+                existing.Text = text ?? "";
+                int idx = Items.IndexOf(existing);
+                if (idx >= 0)
+                    Items[idx] = existing;
+            }
+            Changed?.Invoke();
+        }
+
+        public (string speaker, string text, int offset, int total)? Step(int delta)
         {
             if (Items.Count == 0) return null;
             int next = Math.Clamp(Offset + delta, 0, Items.Count - 1);
             Offset = next;
-            return (Items[next].Text, Offset, Items.Count);
+            return (Items[next].Speaker, Items[next].Text, Offset, Items.Count);
         }
 
         public void ResetCursor() => Offset = 0;
 
-        public void Clear()
+        public void Clear(long? gameId = null)
         {
-            Items.Clear();
-            Offset = 0;
-            Changed?.Invoke();
+            LineDb.ClearLines(gameId);
+            LoadFromDb(gameId);
         }
 
-        public void ExportTxt(string path)
-        {
-            var lines = Items.Reverse().Select(i => $"[{i.TimeText}] {i.Preview}");
-            File.WriteAllLines(path, lines, new UTF8Encoding(false));
-        }
+        public void ExportTxt(string path, long? gameId = null) => LineDb.ExportLinesTxt(path, gameId);
 
-        public List<HistoryEntry> Filter(string q)
+        public List<HistoryEntry> Filter(long? gameId, string q)
         {
-            q = (q ?? "").Trim();
-            if (string.IsNullOrEmpty(q)) return Items.ToList();
-            return Items.Where(i => i.Text.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            var rows = LineDb.QueryLines(gameId, q, MaxMemoryEntries);
+            return rows.Select(r => new HistoryEntry
+            {
+                Id = r.Id,
+                GameId = r.GameId,
+                GameTitle = r.GameTitle,
+                Time = r.TimeUtc,
+                Speaker = r.Speaker,
+                Text = r.Text,
+                RawText = r.RawText,
+                HookCode = r.HookCode
+            }).ToList();
         }
     }
 }

@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 using LunaHookCore;
 
@@ -23,8 +20,7 @@ namespace LunaShell
     {
         private readonly string _hookDir = Path.Combine(AppContext.BaseDirectory, "LunaHook");
         private bool _host64Ready;
-        private Process _bridge32;
-        private readonly object _bridgeLock = new object();
+        private readonly LunaBridge32Client _bridge32 = new LunaBridge32Client();
         private readonly HashSet<uint> _pids = new HashSet<uint>();
         private readonly Dictionary<uint, bool> _pidArch = new Dictionary<uint, bool>();
 
@@ -65,39 +61,11 @@ namespace LunaShell
             try
             {
                 LunaHostNative.EnsureResolver(_hookDir);
-                _onConn = pid =>
-                {
-                    lock (_pids) _pids.Add(pid);
-                    Log($"进程 {pid} 已连接");
-                    OnConnected?.Invoke(pid);
-                };
-                _onDisc = pid =>
-                {
-                    lock (_pids) _pids.Remove(pid);
-                    Log($"进程 {pid} 已断开");
-                    OnDisconnected?.Invoke(pid);
-                };
-                _onCreate = (hc, hn, tp, _) => OnThreadCreated?.Invoke(new HookThreadEventArgs
-                {
-                    Is64Bit = IsPid64(tp.processId),
-                    HookCode = LunaHostNative.Uni(hc),
-                    HookName = LunaHostNative.Utf8(hn),
-                    Tp = tp
-                });
-                _onDestroy = (hc, hn, tp) => OnThreadRemoved?.Invoke(new HookThreadEventArgs
-                {
-                    Is64Bit = IsPid64(tp.processId),
-                    HookCode = LunaHostNative.Uni(hc),
-                    HookName = LunaHostNative.Utf8(hn),
-                    Tp = tp
-                });
-                _onOutput = (hc, hn, tp, text) => OnOutput?.Invoke(new HookThreadEventArgs
-                {
-                    Is64Bit = IsPid64(tp.processId),
-                    HookCode = LunaHostNative.Uni(hc),
-                    HookName = LunaHostNative.Utf8(hn),
-                    Tp = tp
-                }, LunaHostNative.Uni(text));
+                _onConn = pid => { lock (_pids) _pids.Add(pid); Log($"进程 {pid} 已连接"); OnConnected?.Invoke(pid); };
+                _onDisc = pid => { lock (_pids) _pids.Remove(pid); Log($"进程 {pid} 已断开"); OnDisconnected?.Invoke(pid); };
+                _onCreate = (hc, hn, tp, _) => OnThreadCreated?.Invoke(MakeArgs(hc, hn, tp));
+                _onDestroy = (hc, hn, tp) => OnThreadRemoved?.Invoke(MakeArgs(hc, hn, tp));
+                _onOutput = (hc, hn, tp, text) => OnOutput?.Invoke(MakeArgs(hc, hn, tp), LunaHostNative.Uni(text));
                 _onInfo = (_, log) => Log(LunaHostNative.Uni(log));
                 _onHookInsert = (pid, addr, hc) => Log($"[HookInsert] pid={pid} {addr:X} {LunaHostNative.Uni(hc)}");
                 _onEmbed = (_, __) => { };
@@ -115,43 +83,13 @@ namespace LunaShell
             }
         }
 
-        private (bool ok, string msg) Inject32ViaBridge(uint pid)
+        private HookThreadEventArgs MakeArgs(IntPtr hc, IntPtr hn, ThreadParam tp) => new HookThreadEventArgs
         {
-            lock (_bridgeLock)
-            {
-                try
-                {
-                    if (_bridge32 == null || _bridge32.HasExited)
-                    {
-                        string bridgeExe = Path.Combine(AppContext.BaseDirectory, "LunaHookBridge32.exe");
-                        if (!File.Exists(bridgeExe))
-                            return (false, $"找不到 {bridgeExe}");
-                        var utf8 = new UTF8Encoding(false);
-                        _bridge32 = Process.Start(new ProcessStartInfo
-                        {
-                            FileName = bridgeExe,
-                            UseShellExecute = false,
-                            CreateNoWindow = true,
-                            RedirectStandardInput = true,
-                            RedirectStandardOutput = true,
-                            StandardInputEncoding = utf8,
-                            StandardOutputEncoding = utf8
-                        });
-                    }
-                    _bridge32.StandardInput.WriteLine(JsonSerializer.Serialize(new { cmd = "inject", pid }));
-                    _bridge32.StandardInput.Flush();
-                    string resp = _bridge32.StandardOutput.ReadLine();
-                    if (string.IsNullOrEmpty(resp))
-                        return (false, "x86 注入器未返回结果");
-                    using var doc = JsonDocument.Parse(resp);
-                    return (doc.RootElement.GetProperty("ok").GetBoolean(), doc.RootElement.GetProperty("msg").GetString() ?? "");
-                }
-                catch (Exception ex)
-                {
-                    return (false, ex.Message);
-                }
-            }
-        }
+            Is64Bit = IsPid64(tp.processId),
+            HookCode = LunaHostNative.Uni(hc),
+            HookName = LunaHostNative.Utf8(hn),
+            Tp = tp
+        };
 
         public void ApplySettings(int codepage, int flushDelay)
         {
@@ -178,12 +116,12 @@ namespace LunaShell
                 if (is64Bit)
                 {
                     string dll = Path.Combine(_hookDir, "LunaHook64.dll");
-                    var (ok, msg) = NativeInjector.InjectDll(pid, dll);
+                    var (_, msg) = NativeInjector.InjectDll(pid, dll);
                     Log($"[x64注入] {msg}");
                 }
                 else
                 {
-                    var (ok, msg) = Inject32ViaBridge(pid);
+                    var (_, msg) = _bridge32.Inject(pid);
                     Log($"[x86注入] {msg}");
                 }
             });
@@ -214,19 +152,7 @@ namespace LunaShell
         public void Dispose()
         {
             try { DetachAll(); } catch { }
-            lock (_bridgeLock)
-            {
-                try
-                {
-                    if (_bridge32 != null && !_bridge32.HasExited)
-                    {
-                        _bridge32.StandardInput.WriteLine("{\"cmd\":\"quit\"}");
-                        _bridge32.StandardInput.Flush();
-                        if (!_bridge32.WaitForExit(500)) _bridge32.Kill();
-                    }
-                }
-                catch { }
-            }
+            _bridge32.Dispose();
         }
     }
 }

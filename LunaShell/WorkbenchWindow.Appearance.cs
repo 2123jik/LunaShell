@@ -1,0 +1,130 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace LunaShell
+{
+    public partial class WorkbenchWindow
+    {
+        private void SetChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!_ready) return;
+            var c = SharedWebViewEnv.Config;
+            c.FontSize = (int)FontSizeSlider.Value;
+            c.LineHeight = Math.Round(LineHeightSlider.Value, 2);
+            c.StrokeWidth = Math.Round(StrokeSlider.Value, 1);
+            c.BgOpacity = Math.Round(OpacitySlider.Value / 100.0, 2);
+            c.MaxWidth = (int)MaxWidthSlider.Value;
+            c.TypewriterSpeedMs = (int)TypewriterSpeedSlider.Value;
+            int newDelay = (int)FlushDelaySlider.Value;
+            if (c.FlushDelay != newDelay)
+                _hook.ApplySettings(c.Codepage, newDelay);
+            SharedWebViewEnv.SaveConfig();
+            UpdateSettingLabels();
+            _onStyleUpdated?.Invoke();
+        }
+
+        private void OptChanged(object sender, RoutedEventArgs e)
+        {
+            if (!_ready) return;
+            var c = SharedWebViewEnv.Config;
+            c.TextShadow = TextShadowBox.IsChecked == true;
+            c.Topmost = TopmostBox.IsChecked == true;
+            c.AutoHideToolbar = AutoHideBarBox.IsChecked == true;
+            c.AutoMinimizeOnLookup = AutoMinBox.IsChecked == true;
+            c.AutoExtractSpeaker = AutoExtractSpeakerBox.IsChecked == true;
+            c.EnableGlobalHotkeys = GlobalHotkeyBox.IsChecked == true;
+            c.ShowWorkbenchOnStart = ShowOnStartBox.IsChecked == true;
+            c.TypewriterEnabled = TypewriterBox.IsChecked == true;
+            c.TypewriterFade = TypewriterFadeBox.IsChecked == true;
+            c.TypewriterIncremental = TypewriterIncBox.IsChecked == true;
+            c.AutoAttachLaunchedGame = AutoAttachBox.IsChecked == true;
+            c.MagpieKeepOverlayAbove = MagpieKeepAboveBox.IsChecked == true;
+            c.AutoScaleWithMagpie = AutoScaleMagpieBox.IsChecked == true;
+            c.MagpieRestoreOnBack = MagpieRestoreBackBox.IsChecked == true;
+            SharedWebViewEnv.SaveConfig();
+            _onStyleUpdated?.Invoke();
+            _onHotkeySettingChanged?.Invoke();
+        }
+
+        private void FontFamilyBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready || FontFamilyBox.SelectedItem == null) return;
+            SharedWebViewEnv.Config.FontFamily = FontFamilyBox.SelectedItem.ToString();
+            SharedWebViewEnv.SaveConfig();
+            _onStyleUpdated?.Invoke();
+        }
+
+        private void FontFamilyBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            if (!_ready) return;
+            SharedWebViewEnv.Config.FontFamily = (FontFamilyBox.Text ?? "").Trim();
+            SharedWebViewEnv.SaveConfig();
+            _onStyleUpdated?.Invoke();
+        }
+
+        private void FontFamilyBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter || !_ready) return;
+            e.Handled = true;
+            SharedWebViewEnv.Config.FontFamily = (FontFamilyBox.Text ?? "").Trim();
+            SharedWebViewEnv.SaveConfig();
+            _onStyleUpdated?.Invoke();
+        }
+
+        private void FontWeightBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready) return;
+            if (FontWeightBox.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out int w))
+            {
+                SharedWebViewEnv.Config.FontWeight = w;
+                SharedWebViewEnv.SaveConfig();
+                _onStyleUpdated?.Invoke();
+            }
+        }
+
+        private void FontColorBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_ready) return;
+            var c = SharedWebViewEnv.Config;
+            c.TextColor = (TextColorBox.Text ?? "").Trim();
+            c.StrokeColor = (StrokeColorBox.Text ?? "").Trim();
+            c.SpeakerBgColor = (SpeakerBgColorBox.Text ?? "").Trim();
+            SharedWebViewEnv.SaveConfig();
+            _onStyleUpdated?.Invoke();
+        }
+
+        private void ApplyFontColorPreset(string text, string stroke, string speakerBg)
+        {
+            bool prev = _ready;
+            _ready = false;
+            TextColorBox.Text = text;
+            StrokeColorBox.Text = stroke;
+            SpeakerBgColorBox.Text = speakerBg;
+            _ready = prev;
+            var c = SharedWebViewEnv.Config;
+            c.TextColor = text;
+            c.StrokeColor = stroke;
+            c.SpeakerBgColor = speakerBg;
+            SharedWebViewEnv.SaveConfig();
+            _onStyleUpdated?.Invoke();
+        }
+
+        private void FontPresetWhite_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#FFFFFF", "#000000", "#3574F0");
+        private void FontPresetWarm_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#F7F3E9", "#1B1B1E", "#6B5CE7");
+        private void FontPresetYellow_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#FFF3B0", "#141414", "#D97706");
+
+        private void DetailLePresetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DetailLePresetBox.SelectedItem is LeProfileEntry le)
+                DetailLeProfileBox.Text = le.Guid;
+        }
+
+        private void DefaultLePresetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DefaultLePresetBox.SelectedItem is LeProfileEntry le)
+                DefaultLeProfileBox.Text = le.Guid;
+        }
+    }
+}

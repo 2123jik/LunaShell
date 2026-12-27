@@ -2,99 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using Microsoft.Data.Sqlite;
 
 namespace LunaShell
 {
-    public class GameRecord
-    {
-        private string _cachedCoverPath;
-        private ImageSource _cachedCoverImage;
-
-        public long Id { get; set; }
-        public string Title { get; set; } = "";
-        public string AltTitle { get; set; } = "";
-        public string ExePath { get; set; } = "";
-        public string ExeName { get; set; } = "";
-        public string LaunchArgs { get; set; } = "";
-        public bool UseLe { get; set; } = true;
-        public string LeProfile { get; set; } = "";
-        public string CustomLaunchCmd { get; set; } = "";
-        public string VndbId { get; set; } = "";
-        public string Developer { get; set; } = "";
-        public string Released { get; set; } = "";
-        public string CoverPath { get; set; } = "";
-        public string Description { get; set; } = "";
-        public string ScriptFile { get; set; } = "";
-        public string LastPlayedAt { get; set; } = "";
-        public string CreatedAt { get; set; } = "";
-        public int LineCount { get; set; }
-
-        public string Subtitle => !string.IsNullOrWhiteSpace(AltTitle) ? AltTitle : ExeName;
-        public string LaunchBadge => !string.IsNullOrWhiteSpace(CustomLaunchCmd) ? "自定义" : (UseLe ? "LE转区" : "直启");
-        public string MetaLine => string.Join(" · ", new[] { Developer, Released, $"{LineCount} 句" }.Where(x => !string.IsNullOrWhiteSpace(x)));
-
-        public ImageSource CoverImage
-        {
-            get
-            {
-                string full = ResolvePath(CoverPath);
-                if (string.IsNullOrEmpty(full) || !File.Exists(full)) return null;
-                if (_cachedCoverPath == full && _cachedCoverImage != null) return _cachedCoverImage;
-                try
-                {
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                    bmp.UriSource = new Uri(full, UriKind.Absolute);
-                    bmp.DecodePixelWidth = 220;
-                    bmp.EndInit();
-                    bmp.Freeze();
-                    _cachedCoverPath = full;
-                    _cachedCoverImage = bmp;
-                    return bmp;
-                }
-                catch { return null; }
-            }
-        }
-
-        public static string ResolvePath(string p)
-        {
-            if (string.IsNullOrWhiteSpace(p)) return "";
-            return Path.IsPathRooted(p) ? p : Path.Combine(AppContext.BaseDirectory, p);
-        }
-    }
-
-    public class DbLine
-    {
-        public long Id { get; set; }
-        public long GameId { get; set; }
-        public string GameTitle { get; set; } = "";
-        public DateTime TimeUtc { get; set; }
-        public string Speaker { get; set; } = "";
-        public string Text { get; set; } = "";
-        public string RawText { get; set; } = "";
-        public string HookCode { get; set; } = "";
-        public string HookName { get; set; } = "";
-    }
-
     public static class GameDb
     {
-        private static readonly object _lock = new object();
+        internal static readonly object SyncRoot = new object();
         private static bool _inited;
 
         public static string DataDir => Path.Combine(AppContext.BaseDirectory, "data");
         public static string CoversDir => Path.Combine(DataDir, "covers");
         public static string DbPath => Path.Combine(DataDir, "lunashell.db");
-        private static string ConnStr => $"Data Source={DbPath}";
+        internal static string ConnStr => $"Data Source={DbPath}";
 
         public static void Init()
         {
-            lock (_lock)
+            lock (SyncRoot)
             {
                 if (_inited) return;
                 Directory.CreateDirectory(DataDir);
@@ -168,7 +92,7 @@ CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);
         {
             Init();
             var list = new List<GameRecord>();
-            lock (_lock)
+            lock (SyncRoot)
             {
                 using var conn = new SqliteConnection(ConnStr);
                 conn.Open();
@@ -196,10 +120,7 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
                 if (byPath != null) return byPath;
             }
             if (!string.IsNullOrWhiteSpace(exeName))
-            {
-                var byName = games.FirstOrDefault(g => string.Equals(g.ExeName, exeName, StringComparison.OrdinalIgnoreCase));
-                if (byName != null) return byName;
-            }
+                return games.FirstOrDefault(g => string.Equals(g.ExeName, exeName, StringComparison.OrdinalIgnoreCase));
             return null;
         }
 
@@ -213,7 +134,7 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
             if (string.IsNullOrWhiteSpace(g.CreatedAt))
                 g.CreatedAt = DateTime.UtcNow.ToString("o");
 
-            lock (_lock)
+            lock (SyncRoot)
             {
                 using var conn = new SqliteConnection(ConnStr);
                 conn.Open();
@@ -261,7 +182,7 @@ SELECT $id;";
         {
             if (id <= 0) return;
             Init();
-            lock (_lock)
+            lock (SyncRoot)
             {
                 using var conn = new SqliteConnection(ConnStr);
                 conn.Open();
@@ -276,7 +197,7 @@ SELECT $id;";
         public static void DeleteGame(long id)
         {
             Init();
-            lock (_lock)
+            lock (SyncRoot)
             {
                 using var conn = new SqliteConnection(ConnStr);
                 conn.Open();
@@ -285,173 +206,6 @@ SELECT $id;";
                 cmd.Parameters.AddWithValue("$id", id);
                 cmd.ExecuteNonQuery();
             }
-        }
-
-        public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName)
-        {
-            Init();
-            lock (_lock)
-            {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
-INSERT INTO lines (game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name)
-VALUES ($gid, $gt, $t, $sp, $tx, $raw, $hc, $hn);
-SELECT last_insert_rowid();";
-                cmd.Parameters.AddWithValue("$gid", gameId);
-                cmd.Parameters.AddWithValue("$gt", gameTitle ?? "");
-                cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.ToString("o"));
-                cmd.Parameters.AddWithValue("$sp", speaker ?? "");
-                cmd.Parameters.AddWithValue("$tx", text ?? "");
-                cmd.Parameters.AddWithValue("$raw", rawText ?? "");
-                cmd.Parameters.AddWithValue("$hc", hookCode ?? "");
-                cmd.Parameters.AddWithValue("$hn", hookName ?? "");
-                return Convert.ToInt64(cmd.ExecuteScalar());
-            }
-        }
-
-        public static List<DbLine> QueryLines(long? gameId, string keyword, int limit = 1000)
-        {
-            Init();
-            var list = new List<DbLine>();
-            keyword = (keyword ?? "").Trim();
-            lock (_lock)
-            {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                var sb = new StringBuilder("SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name FROM lines WHERE 1=1");
-                if (gameId.HasValue && gameId.Value > 0)
-                {
-                    sb.Append(" AND game_id = $gid");
-                    cmd.Parameters.AddWithValue("$gid", gameId.Value);
-                }
-                if (!string.IsNullOrEmpty(keyword))
-                {
-                    sb.Append(" AND (text LIKE $kw OR speaker LIKE $kw)");
-                    cmd.Parameters.AddWithValue("$kw", $"%{keyword}%");
-                }
-                sb.Append(" ORDER BY id DESC LIMIT $lim;");
-                cmd.Parameters.AddWithValue("$lim", limit);
-                cmd.CommandText = sb.ToString();
-                using var r = cmd.ExecuteReader();
-                while (r.Read())
-                {
-                    DateTime.TryParse(r.GetString(3), null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt);
-                    list.Add(new DbLine
-                    {
-                        Id = r.GetInt64(0),
-                        GameId = r.GetInt64(1),
-                        GameTitle = r.GetString(2),
-                        TimeUtc = dt == default ? DateTime.UtcNow : dt,
-                        Speaker = r.GetString(4),
-                        Text = r.GetString(5),
-                        RawText = r.GetString(6),
-                        HookCode = r.GetString(7),
-                        HookName = r.GetString(8)
-                    });
-                }
-            }
-            return list;
-        }
-
-        public static void UpdateLine(long id, string speaker, string text)
-        {
-            if (id <= 0) return;
-            Init();
-            lock (_lock)
-            {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "UPDATE lines SET speaker = $sp, text = $tx WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$sp", speaker ?? "");
-                cmd.Parameters.AddWithValue("$tx", text ?? "");
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        public static void DeleteLine(long id)
-        {
-            if (id <= 0) return;
-            Init();
-            lock (_lock)
-            {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "DELETE FROM lines WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        public static List<DbLine> QueryLinesForGameAsc(long gameId)
-        {
-            Init();
-            var list = new List<DbLine>();
-            lock (_lock)
-            {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name FROM lines WHERE game_id = $gid ORDER BY id ASC;";
-                cmd.Parameters.AddWithValue("$gid", gameId);
-                using var r = cmd.ExecuteReader();
-                while (r.Read())
-                {
-                    DateTime.TryParse(r.GetString(3), null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt);
-                    list.Add(new DbLine
-                    {
-                        Id = r.GetInt64(0),
-                        GameId = r.GetInt64(1),
-                        GameTitle = r.GetString(2),
-                        TimeUtc = dt == default ? DateTime.UtcNow : dt,
-                        Speaker = r.GetString(4),
-                        Text = r.GetString(5),
-                        RawText = r.GetString(6),
-                        HookCode = r.GetString(7),
-                        HookName = r.GetString(8)
-                    });
-                }
-            }
-            return list;
-        }
-
-        public static void ClearLines(long? gameId)
-        {
-            Init();
-            lock (_lock)
-            {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                if (gameId.HasValue && gameId.Value > 0)
-                {
-                    cmd.CommandText = "DELETE FROM lines WHERE game_id = $gid;";
-                    cmd.Parameters.AddWithValue("$gid", gameId.Value);
-                }
-                else
-                {
-                    cmd.CommandText = "DELETE FROM lines;";
-                }
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        public static void ExportLinesTxt(string path, long? gameId)
-        {
-            var rows = QueryLines(gameId, "", 100000);
-            rows.Reverse();
-            var lines = rows.Select(i =>
-            {
-                string t = i.TimeUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
-                string sp = string.IsNullOrEmpty(i.Speaker) ? "" : $"[{i.Speaker}] ";
-                return $"[{t}] {sp}{i.Text.Replace("\r", "").Replace("\n", " ")}";
-            });
-            File.WriteAllLines(path, lines, new UTF8Encoding(false));
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows.Media;
@@ -6,10 +7,12 @@ using System.Windows.Media.Imaging;
 
 namespace LunaShell
 {
-    public class GameRecord
+    public class GameRecord : INotifyPropertyChanged
     {
         private string _cachedCoverPath;
-        private ImageSource _cachedCoverImage;
+        private BitmapSource _cachedCoverImage;
+
+        public event PropertyChangedEventHandler PropertyChanged;
 
         public long Id { get; set; }
         public string Title { get; set; } = "";
@@ -28,11 +31,37 @@ namespace LunaShell
         public string ScriptFile { get; set; } = "";
         public string LastPlayedAt { get; set; } = "";
         public string CreatedAt { get; set; } = "";
+        public int CustomWidth { get; set; }
+        public int CustomHeight { get; set; }
         public int LineCount { get; set; }
 
         public string Subtitle => !string.IsNullOrWhiteSpace(AltTitle) ? AltTitle : ExeName;
         public string LaunchBadge => !string.IsNullOrWhiteSpace(CustomLaunchCmd) ? "自定义" : (UseLe ? "LE转区" : "直启");
         public string MetaLine => string.Join(" · ", new[] { Developer, Released, $"{LineCount} 句" }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+        public double EffectiveCoverHeight =>
+            CustomHeight > 0 ? CustomHeight : Math.Clamp(SharedWebViewEnv.Config.GameCardHeight, 130, 360);
+
+        public double EffectiveCoverWidth
+        {
+            get
+            {
+                if (CustomWidth > 0) return CustomWidth;
+                double h = EffectiveCoverHeight;
+                if (CoverImage is BitmapSource bmp && bmp.PixelWidth > 0 && bmp.PixelHeight > 0)
+                {
+                    double ratio = (double)bmp.PixelWidth / bmp.PixelHeight;
+                    return Math.Round(Math.Clamp(h * ratio, h * 0.56, h * 1.85));
+                }
+                return Math.Round(h * 0.72);
+            }
+        }
+
+        public void NotifyCardSizeChanged()
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EffectiveCoverWidth)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EffectiveCoverHeight)));
+        }
 
         public ImageSource CoverImage
         {
@@ -48,7 +77,7 @@ namespace LunaShell
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
                     bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                     bmp.UriSource = new Uri(full, UriKind.Absolute);
-                    bmp.DecodePixelWidth = 220;
+                    bmp.DecodePixelWidth = 600;
                     bmp.EndInit();
                     bmp.Freeze();
                     _cachedCoverPath = full;

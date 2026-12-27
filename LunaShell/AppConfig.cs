@@ -50,6 +50,7 @@ namespace LunaShell
         public double DictSplitWidth { get; set; } = 460;
         public double WorkbenchWidth { get; set; } = 1120;
         public double WorkbenchHeight { get; set; } = 700;
+        public int GameCardHeight { get; set; } = 220;
         public Dictionary<string, List<string>> SavedHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, List<string>> SavedNameHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, string> Hotkeys { get; set; } = new Dictionary<string, string>();

@@ -3,12 +3,18 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using Microsoft.Win32;
 
 namespace LunaShell
 {
     public partial class WorkbenchWindow
     {
+        private Point _resizeStartPos;
+        private double _resizeStartW;
+        private double _resizeStartH;
+
         private void ShowGameDetail(GameRecord g)
         {
             _selectedGame = g;
@@ -31,6 +37,8 @@ namespace LunaShell
                 DetailUseLeBox.IsChecked = true;
                 DetailLeProfileBox.Text = "";
                 DetailCustomCmdBox.Text = "";
+                DetailCardWidthBox.Text = "0";
+                DetailCardHeightBox.Text = "0";
                 DetailScriptBox.Text = "";
                 return;
             }
@@ -53,6 +61,8 @@ namespace LunaShell
             DetailUseLeBox.IsChecked = g.UseLe;
             DetailLeProfileBox.Text = g.LeProfile;
             DetailCustomCmdBox.Text = g.CustomLaunchCmd;
+            DetailCardWidthBox.Text = g.CustomWidth.ToString();
+            DetailCardHeightBox.Text = g.CustomHeight.ToString();
             DetailScriptBox.Text = TextScriptEngine.GetGameScriptPath(g, false);
         }
 
@@ -72,6 +82,8 @@ namespace LunaShell
             _selectedGame.UseLe = DetailUseLeBox.IsChecked == true;
             _selectedGame.LeProfile = (DetailLeProfileBox.Text ?? "").Trim();
             _selectedGame.CustomLaunchCmd = (DetailCustomCmdBox.Text ?? "").Trim();
+            if (int.TryParse(DetailCardWidthBox.Text, out int cw)) _selectedGame.CustomWidth = cw > 0 ? Math.Clamp(cw, 100, 640) : 0;
+            if (int.TryParse(DetailCardHeightBox.Text, out int ch)) _selectedGame.CustomHeight = ch > 0 ? Math.Clamp(ch, 110, 560) : 0;
             GameDb.UpsertGame(_selectedGame);
             RefreshGamesList(_selectedGame.Id);
             AppLog.Write($"已保存游戏配置: {_selectedGame.Title}");
@@ -122,6 +134,54 @@ namespace LunaShell
             string dir = Path.GetDirectoryName(_selectedGame.ExePath);
             if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                 Process.Start(new ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true });
+        }
+
+        private void CoverHeightSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!_ready) return;
+            SharedWebViewEnv.Config.GameCardHeight = (int)CoverHeightSlider.Value;
+            SharedWebViewEnv.SaveConfig();
+            foreach (var g in _games) g.NotifyCardSizeChanged();
+        }
+
+        private void CardResizeThumb_DragStarted(object sender, DragStartedEventArgs e)
+        {
+            if (sender is not Thumb t || t.DataContext is not GameRecord g) return;
+            GamesList.SelectedItem = g;
+            _resizeStartPos = Mouse.GetPosition(GamesList);
+            _resizeStartW = g.EffectiveCoverWidth;
+            _resizeStartH = g.EffectiveCoverHeight;
+        }
+
+        private void CardResizeThumb_DragDelta(object sender, DragDeltaEventArgs e)
+        {
+            if (sender is not Thumb t || t.DataContext is not GameRecord g) return;
+            var cur = Mouse.GetPosition(GamesList);
+            g.CustomWidth = (int)Math.Clamp(Math.Round(_resizeStartW + (cur.X - _resizeStartPos.X)), 100, 640);
+            g.CustomHeight = (int)Math.Clamp(Math.Round(_resizeStartH + (cur.Y - _resizeStartPos.Y)), 110, 560);
+            g.NotifyCardSizeChanged();
+            if (ReferenceEquals(_selectedGame, g))
+            {
+                DetailCardWidthBox.Text = g.CustomWidth.ToString();
+                DetailCardHeightBox.Text = g.CustomHeight.ToString();
+            }
+        }
+
+        private void CardResizeThumb_DragCompleted(object sender, DragCompletedEventArgs e)
+        {
+            if (sender is Thumb t && t.DataContext is GameRecord g)
+                GameDb.UpsertGame(g);
+        }
+
+        private void GameResetCardSize_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedGame == null) return;
+            _selectedGame.CustomWidth = 0;
+            _selectedGame.CustomHeight = 0;
+            _selectedGame.NotifyCardSizeChanged();
+            DetailCardWidthBox.Text = "0";
+            DetailCardHeightBox.Text = "0";
+            GameDb.UpsertGame(_selectedGame);
         }
     }
 }

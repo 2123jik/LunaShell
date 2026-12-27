@@ -36,6 +36,8 @@ namespace LunaShell
             if (FontWeightBox.SelectedItem == null && FontWeightBox.Items.Count > 3)
                 FontWeightBox.SelectedIndex = 3;
 
+            if (CoverHeightSlider != null)
+                CoverHeightSlider.Value = Math.Clamp(c.GameCardHeight, 130, 360);
             FontSizeSlider.Value = Math.Clamp(c.FontSize, 16, 52);
             LineHeightSlider.Value = Math.Clamp(c.LineHeight, 1.0, 2.0);
             StrokeSlider.Value = Math.Clamp(c.StrokeWidth, 0, 4);

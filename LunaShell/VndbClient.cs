@@ -104,7 +104,7 @@ namespace LunaShell
                 if (item.TryGetProperty("image", out var pImg) && pImg.ValueKind == JsonValueKind.Object &&
                     pImg.TryGetProperty("url", out var pUrl) && pUrl.ValueKind == JsonValueKind.String)
                 {
-                    img = pUrl.GetString() ?? "";
+                    img = UpgradeCoverUrl(pUrl.GetString() ?? "");
                 }
                 string dev = "";
                 if (item.TryGetProperty("developers", out var pDevs) && pDevs.ValueKind == JsonValueKind.Array)
@@ -132,15 +132,26 @@ namespace LunaShell
             return list;
         }
 
+        public static string UpgradeCoverUrl(string url)
+        {
+            url = (url ?? "").Trim();
+            if (string.IsNullOrEmpty(url)) return "";
+            if (url.StartsWith("//")) url = "https:" + url;
+            return Regex.Replace(url, @"(https?://t\.vndb\.org/)(cv)\.t(/)", "$1$2$3", RegexOptions.IgnoreCase);
+        }
+
         public static async Task<string> DownloadCoverAsync(string imageUrl, string vndbId)
         {
             if (string.IsNullOrWhiteSpace(imageUrl) || string.IsNullOrWhiteSpace(vndbId)) return "";
             GameDb.Init();
-            string ext = Path.GetExtension(new Uri(imageUrl).AbsolutePath);
+            string upgraded = UpgradeCoverUrl(imageUrl);
+            string ext = Path.GetExtension(new Uri(upgraded).AbsolutePath);
             if (string.IsNullOrWhiteSpace(ext) || ext.Length > 5) ext = ".jpg";
             string relPath = Path.Combine("data", "covers", $"{vndbId}{ext}");
             string fullPath = Path.Combine(AppContext.BaseDirectory, relPath);
-            byte[] bytes = await _http.GetByteArrayAsync(imageUrl);
+            byte[] bytes;
+            try { bytes = await _http.GetByteArrayAsync(upgraded); }
+            catch when (upgraded != imageUrl) { bytes = await _http.GetByteArrayAsync(imageUrl); }
             File.WriteAllBytes(fullPath, bytes);
             return relPath;
         }

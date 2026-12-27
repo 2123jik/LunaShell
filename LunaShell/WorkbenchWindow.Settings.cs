@@ -61,6 +61,7 @@ namespace LunaShell
             TopmostBox.IsChecked = c.Topmost;
             AutoHideBarBox.IsChecked = c.AutoHideToolbar;
             AutoMinBox.IsChecked = c.AutoMinimizeOnLookup;
+            AutoWebSearchOnLookupBox.IsChecked = c.AutoWebSearchOnLookup;
             AutoExtractSpeakerBox.IsChecked = c.AutoExtractSpeaker;
             GlobalHotkeyBox.IsChecked = c.EnableGlobalHotkeys;
             ShowOnStartBox.IsChecked = c.ShowWorkbenchOnStart;
@@ -130,7 +131,7 @@ namespace LunaShell
             }
             AttachHotkeyRecorder(MagpieHotkeyBox);
             AttachHotkeyRecorder(ScreenshotSendBox);
-            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Alt+Shift+S";
+            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Win+Shift+S";
         }
 
         private void UpdateSettingLabels()

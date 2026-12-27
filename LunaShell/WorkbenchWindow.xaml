@@ -680,6 +680,7 @@
                         <CheckBox x:Name="TopmostBox" Style="{StaticResource JbCheckBox}" Content="悬浮窗始终置顶" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="AutoHideBarBox" Style="{StaticResource JbCheckBox}" Content="鼠标移出时淡出悬浮窗左侧按钮栏" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="AutoMinBox" Style="{StaticResource JbCheckBox}" Content="选词查词时自动最小化游戏" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="AutoWebSearchOnLookupBox" Style="{StaticResource JbCheckBox}" Content="查词时自动在右栏网络搜索" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="AutoExtractSpeakerBox" Style="{StaticResource JbCheckBox}" Content="智能兜底提取对话人名（【人名】、人名「台词」、人名：台词 等）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="GlobalHotkeyBox" Style="{StaticResource JbCheckBox}" Content="启用全局快捷键" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="ShowOnStartBox" Style="{StaticResource JbCheckBox}" Content="启动时自动显示主工作台" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />

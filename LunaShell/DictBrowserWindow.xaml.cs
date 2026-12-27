@@ -247,7 +247,7 @@ namespace LunaShell
             if (string.IsNullOrEmpty(_currentWord))
             {
                 WebPane.CoreWebView2.NavigateToString(
-                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅</div></body></html>");
+                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅（点击上方引擎可手动搜索）</div></body></html>");
             }
             OnYomitanChanged?.Invoke();
         }
@@ -314,7 +314,9 @@ namespace LunaShell
                 YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html?query={Uri.EscapeDataString(word)}");
             else
                 ShowYomitanHint();
-            WebPane.CoreWebView2.Navigate(BuildEngineUrl(_currentEngine, word));
+
+            if (SharedWebViewEnv.Config.AutoWebSearchOnLookup)
+                WebPane.CoreWebView2.Navigate(BuildEngineUrl(_currentEngine, word));
         }
 
         public async Task PromptLoadYomitanAsync()

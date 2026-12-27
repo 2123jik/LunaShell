@@ -33,6 +33,7 @@ namespace LunaShell
             c.Topmost = TopmostBox.IsChecked == true;
             c.AutoHideToolbar = AutoHideBarBox.IsChecked == true;
             c.AutoMinimizeOnLookup = AutoMinBox.IsChecked == true;
+            c.AutoWebSearchOnLookup = AutoWebSearchOnLookupBox.IsChecked == true;
             c.AutoExtractSpeaker = AutoExtractSpeakerBox.IsChecked == true;
             c.EnableGlobalHotkeys = GlobalHotkeyBox.IsChecked == true;
             c.ShowWorkbenchOnStart = ShowOnStartBox.IsChecked == true;

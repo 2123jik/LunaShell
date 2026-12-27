@@ -34,6 +34,7 @@ namespace LunaShell
         public bool Topmost { get; set; } = true;
         public bool AutoHideToolbar { get; set; } = false;
         public bool AutoMinimizeOnLookup { get; set; } = true;
+        public bool AutoWebSearchOnLookup { get; set; } = false;
         public bool EnableGlobalHotkeys { get; set; } = true;
         public bool ShowWorkbenchOnStart { get; set; } = true;
         public bool TypewriterEnabled { get; set; } = true;

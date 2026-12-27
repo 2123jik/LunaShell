@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Jint;
 
@@ -159,8 +160,15 @@ function process(ctx) {
 
         public static string CleanSpeakerName(string raw)
         {
-            string s = (raw ?? "").Replace("\r", "").Replace("\n", " ").Trim();
-            if (string.IsNullOrEmpty(s)) return "";
+            if (string.IsNullOrWhiteSpace(raw)) return "";
+            var lines = raw.Replace("\r\n", "\n").Replace("\r", "\n")
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Select(l => l.Trim())
+                .Where(l => l.Length > 0)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            if (lines.Length == 0) return "";
+            string s = lines.Length == 1 ? lines[0] : lines[^1];
             var m = Regex.Match(s, @"^[【\[〔＜<]\s*(.+?)\s*[】\]〕＞>]$");
             if (m.Success) s = m.Groups[1].Value.Trim();
             return s.Trim('：', ':', '　', ' ');

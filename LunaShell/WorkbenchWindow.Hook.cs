@@ -8,6 +8,11 @@ namespace LunaShell
 {
     public partial class WorkbenchWindow
     {
+        private DateTime _lastDialogueAt = DateTime.MinValue;
+        private string _lastDialogueRaw = "";
+        private string _lastDialogueText = "";
+        private string _lastDialogueSpeaker = "";
+
         private void RefreshProcesses()
         {
             _allProcs = Win32.ListWindowedProcesses().OrderBy(p => p.ExeName, StringComparer.OrdinalIgnoreCase).ToList();
@@ -24,6 +29,22 @@ namespace LunaShell
 
         private static string MakeSig(HookThreadEventArgs info) =>
             $"{info.HookCode}|{info.Tp.ctx & 0xFFFF:X}|{info.Tp.ctx2 & 0xFFFF:X}";
+
+        private static bool LooksLikeSpokenLine(string tx)
+        {
+            tx = (tx ?? "").TrimStart();
+            return tx.Length > 0 && (tx[0] == '「' || tx[0] == '『');
+        }
+
+        private void ResetSpeakerSyncState()
+        {
+            _pendingThreadSpeaker = "";
+            _pendingSpeakerAt = DateTime.MinValue;
+            _lastDialogueAt = DateTime.MinValue;
+            _lastDialogueRaw = "";
+            _lastDialogueText = "";
+            _lastDialogueSpeaker = "";
+        }
 
         private HookThreadItem AddOrGetThread(HookThreadEventArgs info)
         {
@@ -60,8 +81,7 @@ namespace LunaShell
             _threadMap.Clear();
             _currentGame = null;
             _attachedGameRecord = null;
-            _pendingThreadSpeaker = "";
-            _pendingSpeakerAt = DateTime.MinValue;
+            ResetSpeakerSyncState();
             SyncVoiceCaptureState();
             UpdateStatusBar();
         }
@@ -92,8 +112,27 @@ namespace LunaShell
                     !name.Contains('「') && !name.Contains('」') &&
                     !name.Contains('『') && !name.Contains('』'))
                 {
+                    var now = DateTime.UtcNow;
+                    bool isLateForPrevDialogue =
+                        (now - _lastDialogueAt).TotalMilliseconds <= 350 &&
+                        string.IsNullOrEmpty(_lastDialogueSpeaker) &&
+                        LooksLikeSpokenLine(_lastDialogueText) &&
+                        _history.Items.Count > 0 &&
+                        _history.Items[0].Text == _lastDialogueText;
+
+                    if (isLateForPrevDialogue)
+                    {
+                        _lastDialogueSpeaker = name;
+                        _pendingThreadSpeaker = "";
+                        _pendingSpeakerAt = DateTime.MinValue;
+                        _history.UpdateLineInMemory(_history.Items[0].Id, name, _lastDialogueText);
+                        _onPushHistoryLine?.Invoke(name, _lastDialogueText);
+                        TbLiveFinal.Text = $"[{name}] {_lastDialogueText.Replace("\r", "").Replace("\n", " ")}";
+                        return;
+                    }
+
                     _pendingThreadSpeaker = name;
-                    _pendingSpeakerAt = DateTime.UtcNow;
+                    _pendingSpeakerAt = now;
                 }
                 return;
             }
@@ -102,11 +141,23 @@ namespace LunaShell
             {
                 string hint = (!string.IsNullOrEmpty(_pendingThreadSpeaker) && (DateTime.UtcNow - _pendingSpeakerAt).TotalSeconds < 20)
                     ? _pendingThreadSpeaker : "";
+                bool isContinuation =
+                    !string.IsNullOrEmpty(_lastDialogueRaw) &&
+                    text.StartsWith(_lastDialogueRaw, StringComparison.Ordinal) &&
+                    text.Length > _lastDialogueRaw.Length;
+                if (string.IsNullOrEmpty(hint) && isContinuation && !string.IsNullOrEmpty(_lastDialogueSpeaker))
+                    hint = _lastDialogueSpeaker;
+
                 var res = _onHookText?.Invoke(text, info.HookName, info.HookCode, _attachedGameRecord, _currentGame?.Hwnd ?? 0, hint);
                 TbLiveRaw.Text = item.LatestText;
                 if (res.HasValue)
                 {
+                    _lastDialogueAt = DateTime.UtcNow;
+                    _lastDialogueRaw = text;
+                    _lastDialogueText = res.Value.text ?? "";
+                    _lastDialogueSpeaker = res.Value.speaker ?? "";
                     _pendingThreadSpeaker = "";
+                    _pendingSpeakerAt = DateTime.MinValue;
                     string sp = string.IsNullOrEmpty(res.Value.speaker) ? "" : $"[{res.Value.speaker}] ";
                     TbLiveFinal.Text = $"{sp}{res.Value.text.Replace("\r", "").Replace("\n", " ")}";
                     OnLineMatchedForVoice(text, res.Value.text, _attachedGameRecord?.Title ?? "");
@@ -125,8 +176,7 @@ namespace LunaShell
             _onGameBound?.Invoke(proc.Hwnd, _attachedGameRecord);
             _threads.Clear();
             _threadMap.Clear();
-            _pendingThreadSpeaker = "";
-            _pendingSpeakerAt = DateTime.MinValue;
+            ResetSpeakerSyncState();
             AppLog.Write($"正在附加 {proc.Display} ...");
             _hook.Attach(proc.Pid, proc.Is64Bit);
             SyncVoiceCaptureState();
@@ -146,8 +196,7 @@ namespace LunaShell
             _threadMap.Clear();
             _currentGame = null;
             _attachedGameRecord = null;
-            _pendingThreadSpeaker = "";
-            _pendingSpeakerAt = DateTime.MinValue;
+            ResetSpeakerSyncState();
             SyncVoiceCaptureState();
             AppLog.Write("已断开所有连接");
             UpdateStatusBar();

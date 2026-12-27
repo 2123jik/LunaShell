@@ -517,7 +517,32 @@
                     <StackPanel MaxWidth="740" HorizontalAlignment="Left">
                         <TextBlock Text="语音消哔 / 消音局部修复（关键词门控触发）" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
                         <TextBlock Text="纯 C# 零依赖即时修复：叠加型直接陷波；缺「ん」用原声优基频周期延拓+鼻腔低通塑形；整词消音可放 WAV 进样本库自动贴回。"
-                                   Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,0,0,14" />
+                                   Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,0,0,12" />
+
+                        <Border Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbAccent}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button x:Name="CableToggleBtn" DockPanel.Dock="Right" Content="▶ 启动实时直通 (0ms漏哔)" Style="{StaticResource JbPrimaryBtn}" Padding="10,4" Click="CableToggle_Click" />
+                                    <Button DockPanel.Dock="Right" Content="↻" Style="{StaticResource JbIconBtn}" Margin="0,0,6,0" Click="CableRefreshDevices_Click" ToolTip="刷新音频设备列表" />
+                                    <TextBlock Text="VB-Cable 实时 0ms 消哔并替换「ん」直通（推荐）" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="在 Windows 声音设置「应用音量和设备首选项」把游戏输出设为 CABLE Input，此处输入选 CABLE Output、输出选真实耳机即可同步实时听见修复。"
+                                           Foreground="{StaticResource JbTextMuted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <DockPanel Grid.Column="0"><TextBlock Text="输入" Width="34" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" /><ComboBox x:Name="CableInputBox" Style="{StaticResource JbComboBox}" /></DockPanel>
+                                    <DockPanel Grid.Column="2"><TextBlock Text="输出" Width="34" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" /><ComboBox x:Name="CableOutputBox" Style="{StaticResource JbComboBox}" /></DockPanel>
+                                </Grid>
+                                <DockPanel>
+                                    <CheckBox x:Name="CableAlwaysGuardBox" Style="{StaticResource JbCheckBox}" Content="不限关键词，持续实时监测 1kHz 哔声" Checked="CableAlwaysGuard_Changed" Unchecked="CableAlwaysGuard_Changed" />
+                                    <TextBlock x:Name="CableStatusText" Text="未启动" Foreground="{StaticResource JbAccentHover}" FontSize="11.5" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
 
                         <CheckBox x:Name="VoiceRepairEnableBox" Style="{StaticResource JbCheckBox}" Content="启用关键词门控语音修复" Margin="0,0,0,8" />
                         <CheckBox x:Name="VoiceAutoCapBox" Style="{StaticResource JbCheckBox}" Content="Hook 命中瞬间自动抓取游戏输出音频 (1000ms 预录 + 自适应尾音截断)" Margin="0,0,0,8" />

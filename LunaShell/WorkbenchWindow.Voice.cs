@@ -89,6 +89,7 @@ namespace LunaShell
 
             _beepGuard.BindPid(_currentGame?.Pid ?? 0);
             _beepGuard.Arm(TimeSpan.FromSeconds(12), 1000f);
+            _cable.Arm(TimeSpan.FromSeconds(15));
             _pendingVoiceRestoredText = restored;
             _pendingVoiceGameTitle = gameTitle;
             _pendingVoiceAt = DateTime.UtcNow;

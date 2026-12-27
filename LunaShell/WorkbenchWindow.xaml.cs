@@ -89,6 +89,7 @@ namespace LunaShell
 
             LoadSettingsIntoUI();
             LoadVoiceSettingsUI();
+            LoadCableUI();
             RefreshGamesList();
             SwitchPage("games");
             RefreshProcesses();
@@ -158,7 +159,7 @@ namespace LunaShell
         public void ForceClose()
         {
             SaveMetrics();
-            try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); } catch { }
+            try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); _cable.Dispose(); } catch { }
             _allowClose = true;
             Close();
         }

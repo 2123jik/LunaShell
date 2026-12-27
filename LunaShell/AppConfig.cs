@@ -56,6 +56,9 @@ namespace LunaShell
         public bool VoiceAutoPlayRepaired { get; set; } = true;
         public string VoiceWatchDir { get; set; } = "";
         public int VoiceMaskPaddingMs { get; set; } = 25;
+        public bool CableAlwaysGuard { get; set; } = false;
+        public string CableInputDeviceId { get; set; } = "";
+        public string CableOutputDeviceId { get; set; } = "";
         public string VoiceTriggerPatterns { get; set; } = VoiceTriggerMatcher.DefaultPatterns;
         public string VoiceRestoreMap { get; set; } = VoiceTriggerMatcher.DefaultRestoreMap;
         public Dictionary<string, List<string>> SavedHooksByExe { get; set; } = new Dictionary<string, List<string>>();

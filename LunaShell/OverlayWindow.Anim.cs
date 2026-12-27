@@ -77,7 +77,12 @@ namespace LunaShell
             SharedWebViewEnv.Config.OverlayLeft = Left;
             SharedWebViewEnv.Config.OverlayTop = Top;
             SharedWebViewEnv.SaveConfig();
-            Show(); Activate();
+            bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
+            ShowActivated = !noAct;
+            Show();
+            if (!noAct) Activate();
+            else MagpieInterop.EnsureTopmostNoActivate(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            ShowActivated = true;
             ShowToast("已重置悬浮窗位置");
         }
 

@@ -50,20 +50,20 @@ namespace LunaShell
             Changed?.Invoke();
         }
 
-        public bool IsDuplicateLatest(string speaker, string text)
+        public bool IsDuplicateLatest(long gameId, string speaker, string text)
         {
             if (Items.Count == 0) return false;
-            return Items[0].Text == text && Items[0].Speaker == (speaker ?? "");
+            return Items[0].GameId == gameId && Items[0].Text == text && Items[0].Speaker == (speaker ?? "");
         }
 
-        public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName)
+        public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             speaker = (speaker ?? "").Trim();
             text = (text ?? "").Trim();
             if (string.IsNullOrEmpty(text)) return;
-            if (IsDuplicateLatest(speaker, text)) return;
+            if (IsDuplicateLatest(gameId, speaker, text)) return;
 
-            long id = LineDb.InsertLine(gameId, gameTitle, speaker, text, rawText, hookCode, hookName);
+            long id = LineDb.InsertLine(gameId, gameTitle, speaker, text, rawText, hookCode, hookName, speakerHint);
             Items.Insert(0, new HistoryEntry
             {
                 Id = id,
@@ -108,7 +108,7 @@ namespace LunaShell
         public void Clear(long? gameId = null)
         {
             LineDb.ClearLines(gameId);
-            LoadFromDb(gameId);
+            LoadFromDb();
         }
 
         public void ExportTxt(string path, long? gameId = null) => LineDb.ExportLinesTxt(path, gameId);

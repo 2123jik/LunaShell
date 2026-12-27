@@ -7,8 +7,9 @@ namespace LunaShell
 <html><head><meta charset='utf-8'>
 <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; font-family: 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif; }
-  #root { display: inline-flex; align-items: flex-start; gap: 5px; padding: 3px; position: relative; }
+  html { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { margin: 0; padding: 0; width: max-content; min-width: 100%; background: transparent; overflow: hidden; font-family: 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', sans-serif; }
+  #root { display: inline-flex; width: max-content; align-items: flex-start; gap: 5px; padding: 3px; position: relative; }
   #bar {
     display: flex; flex-direction: column; gap: 2px; width: 28px; padding: 3px 2px;
     background: rgba(30, 31, 34, 0.86); border: 1px solid rgba(255,255,255,0.12);
@@ -177,7 +178,8 @@ namespace LunaShell
       textEl.style.color = e.data.textColor || '#FFFFFF';
       textEl.style.webkitTextStroke = e.data.strokeWidth + 'px ' + (e.data.strokeColor || '#000000');
       textEl.style.textShadow = e.data.textShadow ? '0 2px 6px rgba(0,0,0,0.85)' : 'none';
-      textEl.style.maxWidth = e.data.maxWidth + 'px';
+      const screenCap = Math.max(320, (window.screen && window.screen.availWidth ? window.screen.availWidth : 1920) - 80);
+      textEl.style.maxWidth = Math.min(Number(e.data.maxWidth) || 960, screenCap) + 'px';
       speakerEl.style.fontSize = Math.max(12, Math.round(e.data.fontSize * 0.54)) + 'px';
       speakerEl.style.color = e.data.speakerColor || '#FFFFFF';
       if (e.data.speakerBgColor) speakerEl.style.background = e.data.speakerBgColor;

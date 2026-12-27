@@ -15,6 +15,7 @@ namespace LunaShell
         public string prevText { get; set; } = "";
         public string prevSpeaker { get; set; } = "";
         public string speakerHint { get; set; } = "";
+        public bool autoExtractSpeaker { get; set; } = true;
     }
 
     public class TextProcessResult
@@ -55,32 +56,34 @@ function process(ctx) {
 
   const fmt = t => t.replace(/([」』])\s*([「『])/g, '$1\n$2');
 
-  // 0. 独立括号人名行（如【真帆】），暂存并等待下一句正文
-  let solo = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]$/);
-  if (solo && !/[。！？!?]/.test(solo[1])) {
-    ctx.state.pendingSpeaker = solo[1].trim();
-    return { drop: true };
-  }
+  if (ctx.autoExtractSpeaker !== false) {
+    // 0. 独立括号人名行（如【真帆】），暂存并等待下一句正文
+    let solo = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]$/);
+    if (solo && !/[。！？!?]/.test(solo[1])) {
+      ctx.state.pendingSpeaker = solo[1].trim();
+      return { drop: true };
+    }
 
-  // 1. 拆分【说话人】/ [说话人] / 〔说话人〕/ ＜说话人＞ 与台词
-  let m = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]\s*([\s\S]+)$/);
-  if (m) {
-    ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
-  }
+    // 1. 拆分【说话人】/ [说话人] / 〔说话人〕/ ＜说话人＞ 与台词
+    let m = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]\s*([\s\S]+)$/);
+    if (m) {
+      ctx.state.pendingSpeaker = '';
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    }
 
-  // 2. 拆分 “说话人「台词」” / “说话人\n「台词」” / “说话人：「台词」”
-  m = s.match(/^([^\n「『【\[〔＜<（(。！？…、,.!?]{1,22}?)[：:\s\u3000]*([「『][\s\S]+)$/);
-  if (m) {
-    ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
-  }
+    // 2. 拆分 “说话人「台词」” / “说话人\n「台词」” / “说话人：「台词」”
+    m = s.match(/^([^\n「『【\[〔＜<（(。！？…、,.!?]{1,22}?)[：:\s\u3000]*([「『][\s\S]+)$/);
+    if (m) {
+      ctx.state.pendingSpeaker = '';
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    }
 
-  // 3. 拆分 “说话人：台词”
-  m = s.match(/^([^\s\n「『【\[〔＜<：:。！？…、,.!?]{1,18})[：:]\s*([^\n][\s\S]*)$/);
-  if (m && !/^https?$/i.test(m[1]) && !/^\d+$/.test(m[1])) {
-    ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    // 3. 拆分 “说话人：台词”
+    m = s.match(/^([^\s\n「『【\[〔＜<：:。！？…、,.!?]{1,18})[：:]\s*([^\n][\s\S]*)$/);
+    if (m && !/^https?$/i.test(m[1]) && !/^\d+$/.test(m[1])) {
+      ctx.state.pendingSpeaker = '';
+      return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
+    }
   }
 
   // 4. 若来自专用人名线程或上一条独立人名行，自动附着说话人

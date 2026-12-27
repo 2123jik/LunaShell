@@ -52,7 +52,6 @@ namespace LunaShell
                     existing.ExePath = exePath;
                     GameDb.UpsertGame(existing);
                 }
-                TextScriptEngine.EnsureGameScript(existing);
                 return existing;
             }
             var created = new GameRecord
@@ -64,7 +63,6 @@ namespace LunaShell
                 UseLe = true
             };
             GameDb.UpsertGame(created);
-            TextScriptEngine.EnsureGameScript(created);
             RefreshGamesList(created.Id);
             return created;
         }
@@ -147,7 +145,8 @@ namespace LunaShell
         private void GameLaunch_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedGame == null) return;
-            GameSave_Click(sender, e);
+            if (GameDetailDrawer.Visibility == Visibility.Visible)
+                GameSave_Click(sender, e);
             try
             {
                 var target = _selectedGame;

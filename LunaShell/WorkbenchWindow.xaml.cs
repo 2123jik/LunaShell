@@ -26,6 +26,9 @@ namespace LunaShell
         private readonly Action _onExit;
         private readonly Action _onReloadAnim;
         private readonly Func<(string raw, string hookName, string hookCode, GameRecord game)> _getLastRaw;
+        private readonly Action _onScreenshot;
+        private readonly Action<string> _logHandler;
+        private readonly Action<uint> _hookDiscHandler;
 
         private List<WindowProcessInfo> _allProcs = new List<WindowProcessInfo>();
         private List<GameRecord> _games = new List<GameRecord>();
@@ -55,7 +58,8 @@ namespace LunaShell
             Func<bool> isYomitanReady,
             Action onExit,
             Action onReloadAnim = null,
-            Func<(string raw, string hookName, string hookCode, GameRecord game)> getLastRaw = null)
+            Func<(string raw, string hookName, string hookCode, GameRecord game)> getLastRaw = null,
+            Action onScreenshot = null)
         {
             InitializeComponent();
             _hook = hook;
@@ -74,6 +78,7 @@ namespace LunaShell
             _onExit = onExit;
             _onReloadAnim = onReloadAnim;
             _getLastRaw = getLastRaw;
+            _onScreenshot = onScreenshot;
 
             var cfg = SharedWebViewEnv.Config;
             if (cfg.WorkbenchWidth >= 840) Width = cfg.WorkbenchWidth;
@@ -95,14 +100,19 @@ namespace LunaShell
             RefreshProcesses();
 
             foreach (var l in AppLog.Snapshot()) LogBox.AppendText(l + "\n");
-            AppLog.OnLine += line => Dispatcher.BeginInvoke(() =>
+            _logHandler = line => Dispatcher.BeginInvoke(() =>
             {
+                if (LogBox.Text.Length > 60000)
+                    LogBox.Text = LogBox.Text.Substring(LogBox.Text.Length - 30000);
                 LogBox.AppendText(line + "\n");
                 LogBox.ScrollToEnd();
                 SbHint.Text = line.Length > 15 ? line.Substring(15) : line;
             });
+            AppLog.OnLine += _logHandler;
 
+            _hookDiscHandler = pid => Dispatcher.BeginInvoke(() => HandleProcessDisconnected(pid));
             _hook.OnLog += msg => AppLog.Write(msg);
+            _hook.OnDisconnected += _hookDiscHandler;
             _hook.OnThreadCreated += info => Dispatcher.BeginInvoke(() => AddOrGetThread(info));
             _hook.OnThreadRemoved += info => Dispatcher.BeginInvoke(() => RemoveThread(info));
             _hook.OnOutput += (info, text) => Dispatcher.BeginInvoke(() => HandleOutput(info, text));
@@ -159,6 +169,8 @@ namespace LunaShell
         public void ForceClose()
         {
             SaveMetrics();
+            try { AppLog.OnLine -= _logHandler; _hook.OnDisconnected -= _hookDiscHandler; } catch { }
+            try { RestoreAutoRoutedGameAudio(); } catch { }
             try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); _cable.Dispose(); } catch { }
             _allowClose = true;
             Close();

@@ -30,7 +30,7 @@ namespace LunaShell
             Reg("toggle_passthrough", ToggleClickThrough, "悬浮窗鼠标穿透");
             Reg("toggle_pause_hook", TogglePauseHook, "暂停/恢复 Hook");
             Reg("open_workbench", () => { _wbWin.Show(); _wbWin.Activate(); }, "打开工作台");
-            Reg("screenshot", () => { Win32.SendAltShiftS(); ShowToast("已发送截图热键"); }, "截图");
+            Reg("screenshot", SendScreenshotSafe, "截图");
             Reg("latest_line", JumpToLatestLine, "回到最新台词");
             Reg("lookup_current", LookupCurrentLine, "直接查当前句");
             Reg("copy_full_line", CopyFullLine, "复制说话人与台词");
@@ -57,7 +57,7 @@ namespace LunaShell
             new PaletteCommand { Icon = "◫", Title = "显示 / 隐藏悬浮原文窗", Subtitle = "切换游戏内悬浮显示", Shortcut = SharedWebViewEnv.GetHotkey("toggle_overlay"), Keywords = "overlay toggle hide show", Run = ToggleOverlay },
             new PaletteCommand { Icon = "➡", Title = "切换悬浮窗鼠标穿透", Subtitle = "防止误点悬浮窗遮挡游戏操作", Shortcut = SharedWebViewEnv.GetHotkey("toggle_passthrough"), Keywords = "passthrough click through", Run = ToggleClickThrough },
             new PaletteCommand { Icon = "⏯", Title = "暂停 / 恢复 Hook 捕获", Subtitle = "临时冻结当前台词显示", Shortcut = SharedWebViewEnv.GetHotkey("toggle_pause_hook"), Keywords = "pause resume hook", Run = TogglePauseHook },
-            new PaletteCommand { Icon = "📷", Title = "截图", Subtitle = "发送自定义截图快捷键", Shortcut = SharedWebViewEnv.GetHotkey("screenshot"), Keywords = "screenshot shot", Run = Win32.SendAltShiftS },
+            new PaletteCommand { Icon = "📷", Title = "截图", Subtitle = "发送自定义截图快捷键", Shortcut = SharedWebViewEnv.GetHotkey("screenshot"), Keywords = "screenshot shot", Run = SendScreenshotSafe },
             new PaletteCommand { Icon = "⧉", Title = "复制当前台词", Subtitle = "复制最终台词到剪贴板", Shortcut = SharedWebViewEnv.GetHotkey("copy_line"), Keywords = "copy", Run = CopyCurrentLine },
             new PaletteCommand { Icon = "🔁", Title = "重跑当前句文本脚本", Subtitle = "用当前游戏 JS 脚本重新处理最近裸文本", Shortcut = SharedWebViewEnv.GetHotkey("reprocess_line"), Keywords = "reprocess script test", Run = ReprocessLastLine },
             new PaletteCommand { Icon = "🧩", Title = "打开文本脚本编辑器与沙盒", Subtitle = "针对当前游戏编辑并测试裸文本处理脚本", Shortcut = SharedWebViewEnv.GetHotkey("edit_game_script"), Keywords = "script js edit sandbox", Run = EditCurrentGameScript },
@@ -67,7 +67,36 @@ namespace LunaShell
             new PaletteCommand { Icon = "⏻", Title = "退出 LunaShell", Subtitle = "断开 Hook 并干净退出", Keywords = "exit quit close", Run = ExitApp }
         };
 
-        private void ToggleOverlay() { if (IsVisible) Hide(); else { Show(); Activate(); } }
+        private void ToggleOverlay()
+        {
+            if (IsVisible) { Hide(); return; }
+            bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
+            ShowActivated = !noAct;
+            Show();
+            if (!noAct) Activate();
+            else MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+            ShowActivated = true;
+        }
+
+        private async void SendScreenshotSafe()
+        {
+            if (_sendingShortcut) return;
+            _sendingShortcut = true;
+            try
+            {
+                string key = SharedWebViewEnv.Config.ScreenshotSendKey;
+                if (string.IsNullOrWhiteSpace(key)) return;
+                if (_hotkeys != null)
+                    await _hotkeys.SuspendAllDuringAsync(() => System.Threading.Tasks.Task.Run(() => Win32.SendShortcutSync(key)));
+                else
+                    await System.Threading.Tasks.Task.Run(() => Win32.SendShortcutSync(key));
+                ShowToast("已发送截图热键");
+            }
+            finally
+            {
+                _sendingShortcut = false;
+            }
+        }
 
         private void ToggleClickThrough()
         {
@@ -126,8 +155,15 @@ namespace LunaShell
             if (string.IsNullOrEmpty(_lastRawText)) { ShowToast("尚无已捕获的裸文本"); return; }
             var res = TextScriptEngine.Process(_lastGameRecord, _lastRawText, _lastHookName, _lastHookCode, _lastGameRecord?.ExeName ?? "", _lastSpeakerHint);
             if (res.drop) { ShowToast("脚本返回 drop: true"); return; }
+            string sp = (res.speaker ?? "").Trim();
             string tx = (res.text ?? "").Trim();
-            if (!string.IsNullOrEmpty(tx)) { PushTextToOverlay((res.speaker ?? "").Trim(), tx); ShowToast("已用最新脚本重处理"); }
+            if (!string.IsNullOrEmpty(tx))
+            {
+                if (_history.Items.Count > 0 && _history.Items[0].RawText == _lastRawText && _history.Items[0].GameId == (_lastGameRecord?.Id ?? 0))
+                    _history.UpdateLineInMemory(_history.Items[0].Id, sp, tx);
+                PushTextToOverlay(sp, tx);
+                ShowToast("已用最新脚本重处理");
+            }
         }
 
         private void EditCurrentGameScript() => _wbWin.OpenScriptsPageWithRaw(_lastGameRecord, _lastRawText, _lastHookCode, _lastHookName);

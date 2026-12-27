@@ -22,7 +22,8 @@ namespace LunaShell
                     hookName = hookName ?? "",
                     hookCode = hookCode ?? "",
                     exe = game?.ExeName ?? "",
-                    gameTitle = game?.Title ?? ""
+                    gameTitle = game?.Title ?? "",
+                    autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
                 });
             }
             catch (Exception ex)
@@ -54,10 +55,14 @@ namespace LunaShell
                         gameTitle = game.Title ?? "",
                         prevRaw = prevRaw,
                         prevText = prevText,
-                        prevSpeaker = prevSpeaker
+                        prevSpeaker = prevSpeaker,
+                        speakerHint = row.SpeakerHint ?? "",
+                        autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
                     });
                     prevRaw = rawInput ?? "";
                     string sp = (res.speaker ?? "").Trim();
+                    if (string.IsNullOrEmpty(sp) && !string.IsNullOrWhiteSpace(row.SpeakerHint))
+                        sp = TextScriptEngine.CleanSpeakerName(row.SpeakerHint);
                     string tx = (res.text ?? "").Trim();
                     if (res.drop || string.IsNullOrWhiteSpace(tx))
                     {

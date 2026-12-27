@@ -45,7 +45,8 @@ namespace LunaShell
             c.MagpieRestoreOnBack = MagpieRestoreBackBox.IsChecked == true;
             SharedWebViewEnv.SaveConfig();
             _onStyleUpdated?.Invoke();
-            _onHotkeySettingChanged?.Invoke();
+            if (ReferenceEquals(sender, GlobalHotkeyBox))
+                _onHotkeySettingChanged?.Invoke();
         }
 
         private void FontFamilyBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -21,11 +21,14 @@ namespace LunaShell
         private async Task DoLookupAsync(string word)
         {
             word = (word ?? "").Trim();
-            _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
+            if (!_dictWin.IsVisible)
+                _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
+            else
+                _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling();
             if (!string.IsNullOrEmpty(word))
             {
                 try { Clipboard.SetText(word); } catch { }
-                if (SharedWebViewEnv.Config.AutoMinimizeOnLookup)
+                if (SharedWebViewEnv.Config.AutoMinimizeOnLookup && !_wasMagpieScalingBeforeLookup)
                     Win32.Minimize(_gameHwnd);
             }
             try
@@ -64,7 +67,7 @@ namespace LunaShell
                     case "open_palette": _palette.Open(); break;
                     case "open_wb": _wbWin.Show(); _wbWin.Activate(); break;
                     case "toggle_magpie": ToggleMagpieScaling(); break;
-                    case "screenshot": Win32.SendAltShiftS(); ShowToast("已发送截图热键"); break;
+                    case "screenshot": SendScreenshotSafe(); break;
                     case "open_dict": _ = DoLookupAsync(""); break;
                     case "copy_line": CopyCurrentLine(); break;
                     case "wheel": StepBacklog(root.GetProperty("delta").GetInt32()); break;

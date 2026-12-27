@@ -124,7 +124,7 @@ namespace LunaShell
         private void ResetHotkeys_Click(object sender, RoutedEventArgs e)
         {
             SharedWebViewEnv.Config.Hotkeys = SharedWebViewEnv.DefaultHotkeys();
-            SharedWebViewEnv.Config.ScreenshotSendKey = "Alt+Shift+S";
+            SharedWebViewEnv.Config.ScreenshotSendKey = "Win+Shift+S";
             SharedWebViewEnv.SaveConfig();
             LoadHotkeysIntoUI();
             _onHotkeySettingChanged?.Invoke();

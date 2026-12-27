@@ -28,14 +28,28 @@ namespace LunaShell
                 File.WriteAllText(DefaultScriptPath, DefaultScriptContent, Utf8NoBom);
         }
 
-        public static string GetGameScriptPath(GameRecord game, bool createIfMissing)
+        public static string GetGameScriptCandidatePath(GameRecord game)
         {
             EnsureDefaultScript();
-            if (game == null || game.Id <= 0) return DefaultScriptPath;
+            if (game == null || game.Id <= 0) return Path.GetFullPath(DefaultScriptPath);
             string rel = !string.IsNullOrWhiteSpace(game.ScriptFile)
                 ? game.ScriptFile
                 : Path.Combine("scripts", "games", $"game_{game.Id}.js");
             string full = Path.IsPathRooted(rel) ? rel : Path.Combine(AppContext.BaseDirectory, rel);
+            return Path.GetFullPath(full);
+        }
+
+        public static bool HasGameCustomScript(GameRecord game) =>
+            game != null && game.Id > 0 && File.Exists(GetGameScriptCandidatePath(game));
+
+        public static string GetGameScriptPath(GameRecord game, bool createIfMissing)
+        {
+            EnsureDefaultScript();
+            if (game == null || game.Id <= 0) return Path.GetFullPath(DefaultScriptPath);
+            string rel = !string.IsNullOrWhiteSpace(game.ScriptFile)
+                ? game.ScriptFile
+                : Path.Combine("scripts", "games", $"game_{game.Id}.js");
+            string full = GetGameScriptCandidatePath(game);
             if (createIfMissing && !File.Exists(full))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(full));
@@ -43,7 +57,7 @@ namespace LunaShell
                 game.ScriptFile = rel;
                 GameDb.UpsertGame(game);
             }
-            return File.Exists(full) ? full : DefaultScriptPath;
+            return File.Exists(full) ? full : Path.GetFullPath(DefaultScriptPath);
         }
 
         public static string EnsureGameScript(GameRecord game) => GetGameScriptPath(game, game != null && game.Id > 0);
@@ -106,7 +120,8 @@ namespace LunaShell
   var r = process({
     raw: __in.raw, hookName: __in.hookName, hookCode: __in.hookCode, exe: __in.exe,
     gameTitle: __in.gameTitle, prevRaw: __in.prevRaw, prevText: __in.prevText,
-    prevSpeaker: __in.prevSpeaker, speakerHint: __in.speakerHint, state: __state
+    prevSpeaker: __in.prevSpeaker, speakerHint: __in.speakerHint,
+    autoExtractSpeaker: __in.autoExtractSpeaker, state: __state
   });
   if (r == null) return JSON.stringify({ drop: true, speaker: '', text: '' });
   if (typeof r === 'string') return JSON.stringify({ drop: false, speaker: '', text: r });
@@ -157,19 +172,14 @@ namespace LunaShell
                         prevRaw = rt.PrevRaw,
                         prevText = rt.PrevText,
                         prevSpeaker = rt.PrevSpeaker,
-                        speakerHint = speakerHint
+                        speakerHint = speakerHint,
+                        autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
                     });
                     rt.PrevRaw = rawText ?? "";
 
                     if (!res.drop && !string.IsNullOrWhiteSpace(res.text) && string.IsNullOrWhiteSpace(res.speaker))
                     {
-                        if (SharedWebViewEnv.Config.AutoExtractSpeaker &&
-                            TextScriptDefaults.TryExtractSpeakerFallback(res.text, rt, out var fbSp, out var fbText, out var fbDrop))
-                        {
-                            if (fbDrop) res.drop = true;
-                            else { res.speaker = fbSp; res.text = fbText; }
-                        }
-                        if (!res.drop && string.IsNullOrWhiteSpace(res.speaker) && !string.IsNullOrEmpty(speakerHint))
+                        if (!string.IsNullOrEmpty(speakerHint))
                             res.speaker = speakerHint;
                     }
                     else if (!res.drop && !string.IsNullOrWhiteSpace(res.speaker))

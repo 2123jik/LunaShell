@@ -52,7 +52,7 @@ namespace LunaShell
         private void Palette_Click(object sender, RoutedEventArgs e) => _onOpenPalette?.Invoke();
         private void MagpieScale_Click(object sender, RoutedEventArgs e) =>
             _ = MagpieInterop.TriggerMagpieAsync(_currentGame?.Hwnd ?? 0, m => Dispatcher.BeginInvoke(() => AppLog.Write(m)));
-        private void Shot_Click(object sender, RoutedEventArgs e) => Win32.SendAltShiftS();
+        private void Shot_Click(object sender, RoutedEventArgs e) => (_onScreenshot ?? Win32.SendAltShiftS).Invoke();
         private void ToggleOverlay_Click(object sender, RoutedEventArgs e) => _onToggleOverlay?.Invoke();
         private void OpenDict_Click(object sender, RoutedEventArgs e) => _onLookup?.Invoke("");
         private void Exit_Click(object sender, RoutedEventArgs e) => _onExit?.Invoke();

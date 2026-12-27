@@ -37,6 +37,7 @@ namespace LunaShell
         private bool _hookPaused;
         private bool _magpieScalingActive;
         private bool _wasMagpieScalingBeforeLookup;
+        private bool _sendingShortcut;
 
         private static string AnimScriptPath => Path.Combine(AppContext.BaseDirectory, "overlay_anim.js");
 
@@ -86,7 +87,7 @@ namespace LunaShell
                 () => Dispatcher.Invoke(() => _ = DoLookupAsync("")),
                 () => Dispatcher.Invoke(() => _wbWin.SwitchPage("settings")),
                 () => Dispatcher.Invoke(ResetPosition),
-                Win32.SendAltShiftS,
+                () => Dispatcher.Invoke(SendScreenshotSafe),
                 () => Dispatcher.Invoke(ExitApp));
 
             _hotkeys = new GlobalHotkeyHelper();
@@ -126,9 +127,10 @@ namespace LunaShell
                 if (res.drop) return null;
                 string sp = (res.speaker ?? "").Trim();
                 string tx = (res.text ?? "").Trim();
-                if (string.IsNullOrEmpty(tx) || _history.IsDuplicateLatest(sp, tx)) return null;
+                long gid = game?.Id ?? 0;
+                if (string.IsNullOrEmpty(tx) || _history.IsDuplicateLatest(gid, sp, tx)) return null;
 
-                _history.AddProcessed(game?.Id ?? 0, game?.Title ?? "", sp, tx, rawText, hookCode, hookName);
+                _history.AddProcessed(gid, game?.Title ?? "", sp, tx, rawText, hookCode, hookName, speakerHint);
                 PushTextToOverlay(sp, tx);
                 return (sp, tx);
             },
@@ -137,7 +139,7 @@ namespace LunaShell
             ApplyStyleToOverlay, ToggleOverlay, () => _palette.Open(), w => _ = DoLookupAsync(w),
             ResetPosition, () => _ = _dictWin.PromptLoadYomitanAsync(), ApplyGlobalHotkeys,
             () => _dictWin.IsYomitanReady, ExitApp, () => _ = LoadAnimScriptAsync(true),
-            () => (_lastRawText, _lastHookName, _lastHookCode, _lastGameRecord));
+            () => (_lastRawText, _lastHookName, _lastHookCode, _lastGameRecord), SendScreenshotSafe);
 
         private void OnDictReturnedToGame()
         {

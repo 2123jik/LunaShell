@@ -88,8 +88,11 @@ namespace LunaShell
         private void LoadSelectedScriptIntoEditor()
         {
             var g = SelectedScriptGame();
-            string path = TextScriptEngine.GetGameScriptPath(g, g != null);
-            ScriptPathLabel.Text = path;
+            string path = TextScriptEngine.GetGameScriptPath(g, false);
+            bool hasCustom = TextScriptEngine.HasGameCustomScript(g);
+            ScriptPathLabel.Text = (g != null && !hasCustom)
+                ? $"{TextScriptEngine.GetGameScriptCandidatePath(g)}（当前继承 default.js，保存后创建专属脚本）"
+                : path;
             try { ScriptCodeBox.Text = File.Exists(path) ? File.ReadAllText(path, new UTF8Encoding(false)) : TextScriptEngine.DefaultScriptContent; }
             catch { ScriptCodeBox.Text = TextScriptEngine.DefaultScriptContent; }
         }
@@ -105,6 +108,7 @@ namespace LunaShell
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, ScriptCodeBox.Text ?? "", new UTF8Encoding(false));
                 TextScriptEngine.InvalidateCache(path);
+                ScriptPathLabel.Text = path;
                 AppLog.Write($"已保存并热重载脚本: {Path.GetFileName(path)}");
                 ScriptTestRun_Click(this, null);
             }
@@ -119,7 +123,23 @@ namespace LunaShell
 
         private void ScriptReset_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("确定将该脚本重置为默认模板吗？", "LunaShell", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            var g = SelectedScriptGame();
+            if (g != null)
+            {
+                if (MessageBox.Show($"确定清除「{g.Title}」的专属脚本并恢复继承 default.js 吗？", "LunaShell", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                string cand = TextScriptEngine.GetGameScriptCandidatePath(g);
+                try { if (File.Exists(cand)) File.Delete(cand); } catch { }
+                TextScriptEngine.InvalidateCache(cand);
+                if (!string.IsNullOrEmpty(g.ScriptFile))
+                {
+                    g.ScriptFile = "";
+                    GameDb.UpsertGame(g);
+                }
+                LoadSelectedScriptIntoEditor();
+                ScriptTestRun_Click(this, null);
+                return;
+            }
+            if (MessageBox.Show("确定将默认脚本 (default.js) 重置为内置模板吗？", "LunaShell", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             ScriptCodeBox.Text = TextScriptEngine.DefaultScriptContent;
             ScriptSave_Click(sender, e);
         }

@@ -21,6 +21,9 @@ namespace LunaShell
         private DateTime _pendingVoiceAt = DateTime.MinValue;
         private string _lastOrigWav = "";
         private string _lastRepairedWav = "";
+        private uint _autoRoutedPid;
+        private bool _cableAutoStarted;
+        private bool _cableUserDisabled;
 
         private void LoadVoiceSettingsUI()
         {
@@ -61,8 +64,46 @@ namespace LunaShell
                         _beepGuard.ProcessChunk(chunk, sr);
                 };
             }
-            _beepGuard.BindPid(_currentGame?.Pid ?? 0);
-            if (c.VoiceRepairEnabled && c.VoiceAutoCaptureOnTrigger && _currentGame != null)
+            if (c.VoiceRepairEnabled && _currentGame != null)
+            {
+                if (!_cableUserDisabled && AppAudioRouter.TryGetVbCableDevices(out string cableInId, out string cableOutId))
+                {
+                    if (!_cable.IsRunning)
+                    {
+                        _cable.AlwaysGuard = c.CableAlwaysGuard;
+                        string inId = string.IsNullOrWhiteSpace(c.CableInputDeviceId) ? cableOutId : c.CableInputDeviceId;
+                        if (_cable.Start(inId, c.CableOutputDeviceId, out string msg))
+                        {
+                            _cableAutoStarted = true;
+                            CableToggleBtn.Content = "■ 停止实时直通";
+                            CableStatusText.Text = msg;
+                        }
+                    }
+                    if (_cable.IsRunning && _autoRoutedPid != _currentGame.Pid)
+                    {
+                        if (_autoRoutedPid != 0)
+                            AppAudioRouter.TrySetAppRenderEndpoint(_autoRoutedPid, null, out _);
+                        if (AppAudioRouter.TrySetAppRenderEndpoint(_currentGame.Pid, cableInId, out string routeErr))
+                        {
+                            _autoRoutedPid = _currentGame.Pid;
+                            VoiceStatusText.Text = $"已自动接管「{_currentGame.ExeName}」音频至 VB-Cable（命中关键词即 0ms 消哔）";
+                            AppLog.Write($"[VoiceRepair] 已自动将 {_currentGame.ExeName} (pid={_currentGame.Pid}) 路由至 CABLE Input");
+                        }
+                        else if (!string.IsNullOrEmpty(routeErr))
+                        {
+                            AppLog.Write($"[VoiceRepair] 自动路由失败，回退回环模式: {routeErr}");
+                        }
+                    }
+                }
+            }
+            else
+            {
+                RestoreAutoRoutedGameAudio();
+            }
+
+            bool cableActive = _cable.IsRunning;
+            _beepGuard.BindPid(cableActive ? 0 : (_currentGame?.Pid ?? 0));
+            if (c.VoiceRepairEnabled && c.VoiceAutoCaptureOnTrigger && _currentGame != null && !cableActive)
                 _voiceCapture.Start();
             else
                 _voiceCapture.Stop();
@@ -82,28 +123,54 @@ namespace LunaShell
             }
         }
 
+        private void RestoreAutoRoutedGameAudio()
+        {
+            if (_autoRoutedPid != 0)
+            {
+                uint pid = _autoRoutedPid;
+                _autoRoutedPid = 0;
+                if (AppAudioRouter.TrySetAppRenderEndpoint(pid, null, out _))
+                    AppLog.Write($"[VoiceRepair] 已恢复进程 {pid} 默认音频输出");
+            }
+            if (_cableAutoStarted && _cable.IsRunning)
+            {
+                _cable.Stop();
+                _cableAutoStarted = false;
+                CableToggleBtn.Content = "▶ 启动实时直通 (0ms漏哔)";
+                CableStatusText.Text = "未启动";
+            }
+        }
+
         private void OnLineMatchedForVoice(string rawText, string finalText, string gameTitle)
         {
             if (!SharedWebViewEnv.Config.VoiceRepairEnabled) return;
             if (!VoiceTriggerMatcher.TryMatchAndRestore(rawText, finalText, out string restored)) return;
 
-            _beepGuard.BindPid(_currentGame?.Pid ?? 0);
-            _beepGuard.Arm(TimeSpan.FromSeconds(12), 1000f);
+            bool cableActive = _cable.IsRunning;
+            if (!cableActive)
+            {
+                _beepGuard.BindPid(_currentGame?.Pid ?? 0);
+                _beepGuard.Arm(TimeSpan.FromSeconds(12), 1000f);
+            }
             _cable.Arm(TimeSpan.FromSeconds(15));
             _pendingVoiceRestoredText = restored;
             _pendingVoiceGameTitle = gameTitle;
             _pendingVoiceAt = DateTime.UtcNow;
-            VoiceStatusText.Text = $"命中关键词 -> 已武装实时消哔护耳并抓取语音: {restored}";
+            VoiceStatusText.Text = cableActive
+                ? $"命中关键词 -> VB-Cable 实时消哔已武装 (跳过重复回环重录): {restored}"
+                : $"命中关键词 -> 已武装实时消哔护耳并抓取语音: {restored}";
             AppLog.Write($"[VoiceRepair] 命中文本门控: {restored}");
 
-            if (SharedWebViewEnv.Config.VoiceAutoCaptureOnTrigger)
+            if (!cableActive && SharedWebViewEnv.Config.VoiceAutoCaptureOnTrigger)
             {
                 _voiceCaptureCts?.Cancel();
+                _voiceCaptureCts?.Dispose();
                 _voiceCaptureCts = new CancellationTokenSource();
                 var ct = _voiceCaptureCts.Token;
                 _ = Task.Run(async () =>
                 {
                     var (samples, sr) = await _voiceCapture.CaptureTriggeredUtteranceAsync(ct);
+                    if (ct.IsCancellationRequested) return;
                     if (samples.Length == 0)
                     {
                         string diag = _voiceCapture.LastDiagnostic;

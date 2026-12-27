@@ -36,7 +36,7 @@ namespace LunaShell
 
         public static List<CensoredSpan> Detect(float[] mono, int sampleRate, out string diagnostics, float minFreq = 350f, float maxFreq = 4200f)
         {
-            const int fftSize = 1024;
+            const int fftSize = 2048;
             const int hopSize = 256;
             diagnostics = "";
             if (mono == null || mono.Length < fftSize) return new List<CensoredSpan>();
@@ -78,11 +78,22 @@ namespace LunaShell
                     if (mag > maxE) { maxE = mag; maxBin = k; }
                 }
 
+                // 抛物线插值估计亚 bin 频率精度 (<2Hz)，用于区分恒频哔声与滑音女声
+                double refinedBin = maxBin;
+                if (maxBin > 1 && maxBin < half - 1)
+                {
+                    double a = Math.Sqrt(mags[maxBin - 1]);
+                    double b = Math.Sqrt(mags[maxBin]);
+                    double c = Math.Sqrt(mags[maxBin + 1]);
+                    double denom = a - 2.0 * b + c;
+                    if (Math.Abs(denom) > 1e-12) refinedBin = maxBin + Math.Clamp(0.5 * (a - c) / denom, -0.5, 0.5);
+                }
+
                 double bandE = 0;
-                for (int k = Math.Max(1, maxBin - 2); k <= Math.Min(half - 1, maxBin + 2); k++)
+                for (int k = Math.Max(1, maxBin - 1); k <= Math.Min(half - 1, maxBin + 1); k++)
                     bandE += mags[k];
 
-                float peakFreq = (float)maxBin * sampleRate / fftSize;
+                float peakFreq = (float)(refinedBin * sampleRate / fftSize);
                 double ratio = bandE / (totalE + 1e-9);
                 frameSpec.Add((tMs, rms, peakFreq, ratio));
 
@@ -93,54 +104,70 @@ namespace LunaShell
                 }
             }
 
-            double minBleepRms = Math.Max(0.002, maxRms * 0.08);
-            var bleepFrames = new List<(double tMs, float freq)>();
+            double minBleepRms = Math.Max(0.002, maxRms * 0.12);
+            var bleepCandidates = new List<(double tMs, double rms, float freq)>();
             foreach (var f in frameSpec)
             {
-                if (f.rms > minBleepRms && f.freq >= minFreq && f.freq <= maxFreq && f.ratio > 0.45)
-                    bleepFrames.Add((f.tMs, f.freq));
+                if (f.rms > minBleepRms && f.freq >= minFreq && f.freq <= maxFreq && f.ratio > 0.68)
+                    bleepCandidates.Add((f.tMs, f.rms, f.freq));
             }
 
-            var spans = MergeBleepFrames(bleepFrames, hopMs);
-            var mutes = DetectMidUtteranceMutes(frameRms, hopMs, maxRms, out double minMidRms, out double voicedMed);
+            // 仅保留“频率锁死(std<=10Hz) + 响度平直(cv<=0.18)”的真·振荡器哔声，彻底过滤女声喘息
+            var spans = MergeStableBeepSpans(bleepCandidates, hopMs);
+            var mutes = DetectAbruptMutes(frameRms, hopMs, maxRms, out double minMidRms, out double voicedMed);
             if (spans.Count == 0) spans.AddRange(mutes);
 
             diagnostics = $"时长={totalMs:0}ms, 峰值RMS={maxRms:F4}, 最强纯音={bestFreq:0}Hz(占比{bestRatio:F2}), 句中最低/中位={minMidRms:F4}/{voicedMed:F4}";
             return spans;
         }
 
-        private static List<CensoredSpan> MergeBleepFrames(List<(double tMs, float freq)> frames, double hopMs)
+        private static List<CensoredSpan> MergeStableBeepSpans(List<(double tMs, double rms, float freq)> frames, double hopMs)
         {
             var res = new List<CensoredSpan>();
             if (frames.Count == 0) return res;
-            double start = frames[0].tMs, prev = start;
-            float fSum = frames[0].freq;
-            int cnt = 1;
-            for (int i = 1; i < frames.Count; i++)
+            int s = 0;
+            for (int i = 1; i <= frames.Count; i++)
             {
-                if (frames[i].tMs - prev <= hopMs * 3) { prev = frames[i].tMs; fSum += frames[i].freq; cnt++; }
-                else
+                bool breakHere = (i == frames.Count) ||
+                    (frames[i].tMs - frames[i - 1].tMs > hopMs * 2.5) ||
+                    (Math.Abs(frames[i].freq - frames[i - 1].freq) > 18f);
+                if (!breakHere) continue;
+
+                int count = i - s;
+                double durMs = (frames[i - 1].tMs - frames[s].tMs) + hopMs;
+                if (count >= 4 && durMs >= 45)
                 {
-                    if (prev - start >= 35) res.Add(new CensoredSpan(start, prev + hopMs, fSum / cnt, false));
-                    start = prev = frames[i].tMs; fSum = frames[i].freq; cnt = 1;
+                    double fMean = 0, rMean = 0;
+                    for (int k = s; k < i; k++) { fMean += frames[k].freq; rMean += frames[k].rms; }
+                    fMean /= count; rMean /= count;
+                    double fVar = 0, rVar = 0;
+                    for (int k = s; k < i; k++)
+                    {
+                        fVar += (frames[k].freq - fMean) * (frames[k].freq - fMean);
+                        rVar += (frames[k].rms - rMean) * (frames[k].rms - rMean);
+                    }
+                    double fStd = Math.Sqrt(fVar / count);
+                    double rCv = Math.Sqrt(rVar / count) / (rMean + 1e-9);
+                    if (fStd <= 10.0 && rCv <= 0.18)
+                        res.Add(new CensoredSpan(frames[s].tMs, frames[i - 1].tMs + hopMs, (float)fMean, false));
                 }
+                s = i;
             }
-            if (prev - start >= 35) res.Add(new CensoredSpan(start, prev + hopMs, fSum / cnt, false));
             return res;
         }
 
-        private static List<CensoredSpan> DetectMidUtteranceMutes(List<(double tMs, double rms)> frames, double hopMs, double maxRms, out double minMidRms, out double voicedMedian)
+        private static List<CensoredSpan> DetectAbruptMutes(List<(double tMs, double rms)> frames, double hopMs, double maxRms, out double minMidRms, out double voicedMedian)
         {
             var res = new List<CensoredSpan>();
             minMidRms = 0; voicedMedian = 0;
-            double voiceThr = Math.Max(0.0025, maxRms * 0.16);
-            int firstVoiced = frames.FindIndex(f => f.rms > voiceThr);
-            int lastVoiced = frames.FindLastIndex(f => f.rms > voiceThr);
-            if (firstVoiced < 0 || lastVoiced - firstVoiced < 8) return res;
+            double voiceThr = Math.Max(0.002, maxRms * 0.16);
+            int first = frames.FindIndex(f => f.rms > voiceThr);
+            int last = frames.FindLastIndex(f => f.rms > voiceThr);
+            if (first < 0 || last - first < 12) return res;
 
             var active = new List<double>();
             minMidRms = double.MaxValue;
-            for (int i = firstVoiced; i <= lastVoiced; i++)
+            for (int i = first; i <= last; i++)
             {
                 if (frames[i].rms > voiceThr * 0.8) active.Add(frames[i].rms);
                 if (frames[i].rms < minMidRms) minMidRms = frames[i].rms;
@@ -148,19 +175,22 @@ namespace LunaShell
             if (active.Count == 0) { minMidRms = 0; return res; }
             active.Sort();
             voicedMedian = active[active.Count / 2];
-            double dipThr = Math.Max(0.0018, voicedMedian * 0.15);
 
-            int muteStart = -1;
-            for (int i = firstVoiced; i <= lastVoiced; i++)
+            // 硬静音消音：能量骤降至极低 (< max(0.00025, 0.04*median)) 且前后紧贴有声段
+            double zeroThr = Math.Max(0.00025, voicedMedian * 0.04);
+            int mStart = -1;
+            for (int i = first; i <= last; i++)
             {
-                bool isSilent = frames[i].rms < dipThr;
-                if (isSilent && muteStart < 0) muteStart = i;
-                else if (!isSilent && muteStart >= 0)
+                bool silent = frames[i].rms < zeroThr;
+                if (silent && mStart < 0) mStart = i;
+                else if (!silent && mStart >= 0)
                 {
-                    double dur = (i - muteStart) * hopMs;
-                    if (dur >= 35 && dur <= 600)
-                        res.Add(new CensoredSpan(frames[muteStart].tMs, frames[i].tMs, 0f, true));
-                    muteStart = -1;
+                    double dur = (i - mStart) * hopMs;
+                    bool abruptLeft = mStart >= 2 && frames[mStart - 2].rms > voicedMedian * 0.45;
+                    bool abruptRight = i + 2 < frames.Count && frames[i + 2].rms > voicedMedian * 0.45;
+                    if (dur >= 45 && dur <= 320 && abruptLeft && abruptRight)
+                        res.Add(new CensoredSpan(frames[mStart].tMs, frames[i].tMs, 0f, true));
+                    mStart = -1;
                 }
             }
             return res;

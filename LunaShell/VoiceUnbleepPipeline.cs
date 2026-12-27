@@ -36,7 +36,13 @@ namespace LunaShell
             if (spans.Count == 0)
             {
                 res.Method = "NoBleepDetected";
-                res.Message = "未检测到哔声或句中消音区间（已保存原声供试听）";
+                res.Message = "未检测到恒频哔声或硬切断消音（已保存原声供试听）";
+                return res;
+            }
+            if (spans.Count > 4)
+            {
+                res.Method = "SkippedSafety";
+                res.Message = $"疑似误检过多 ({spans.Count} 处)，已跳过以保护原声";
                 return res;
             }
 

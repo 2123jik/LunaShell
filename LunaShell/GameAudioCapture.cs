@@ -110,8 +110,8 @@ namespace LunaShell
                     if (rms > _speechThreshold) { _speechSeen = true; _silentSamplesAfterSpeech = 0; }
                     else if (_speechSeen) _silentSamplesAfterSpeech += frameCount;
 
-                    bool trailingSilence = _speechSeen && _silentSamplesAfterSpeech >= (int)(_sampleRate * 0.50);
-                    bool maxReached = _utterance.Count >= _sampleRate * 5;
+                    bool trailingSilence = _speechSeen && _silentSamplesAfterSpeech >= (int)(_sampleRate * 1.0);
+                    bool maxReached = _utterance.Count >= _sampleRate * 12;
                     if (trailingSilence || maxReached)
                     {
                         bool hasSignal = _speechSeen || _capturePeakRms >= 0.0018;

@@ -48,17 +48,12 @@ namespace LunaShell
         {
             if (_cable.IsRunning)
             {
-                _cableUserDisabled = true;
-                _cableAutoStarted = false;
                 _cable.Stop();
                 CableToggleBtn.Content = "▶ 启动实时直通 (0ms漏哔)";
                 CableStatusText.Text = "已停止 VB-Cable 实时直通";
-                RestoreAutoRoutedGameAudio();
                 SyncVoiceCaptureState();
                 return;
             }
-            _cableUserDisabled = false;
-            _cableAutoStarted = false;
             var inDev = CableInputBox.SelectedItem as AudioDeviceItem;
             var outDev = CableOutputBox.SelectedItem as AudioDeviceItem;
             _cable.AlwaysGuard = CableAlwaysGuardBox.IsChecked == true;

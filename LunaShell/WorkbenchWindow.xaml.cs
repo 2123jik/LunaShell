@@ -170,7 +170,6 @@ namespace LunaShell
         {
             SaveMetrics();
             try { AppLog.OnLine -= _logHandler; _hook.OnDisconnected -= _hookDiscHandler; } catch { }
-            try { RestoreAutoRoutedGameAudio(); } catch { }
             try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); _cable.Dispose(); } catch { }
             _allowClose = true;
             Close();

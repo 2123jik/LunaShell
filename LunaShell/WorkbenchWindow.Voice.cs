@@ -21,9 +21,6 @@ namespace LunaShell
         private DateTime _pendingVoiceAt = DateTime.MinValue;
         private string _lastOrigWav = "";
         private string _lastRepairedWav = "";
-        private uint _autoRoutedPid;
-        private bool _cableAutoStarted;
-        private bool _cableUserDisabled;
 
         private void LoadVoiceSettingsUI()
         {
@@ -64,42 +61,6 @@ namespace LunaShell
                         _beepGuard.ProcessChunk(chunk, sr);
                 };
             }
-            if (c.VoiceRepairEnabled && _currentGame != null)
-            {
-                if (!_cableUserDisabled && AppAudioRouter.TryGetVbCableDevices(out string cableInId, out string cableOutId))
-                {
-                    if (!_cable.IsRunning)
-                    {
-                        _cable.AlwaysGuard = c.CableAlwaysGuard;
-                        string inId = string.IsNullOrWhiteSpace(c.CableInputDeviceId) ? cableOutId : c.CableInputDeviceId;
-                        if (_cable.Start(inId, c.CableOutputDeviceId, out string msg))
-                        {
-                            _cableAutoStarted = true;
-                            CableToggleBtn.Content = "■ 停止实时直通";
-                            CableStatusText.Text = msg;
-                        }
-                    }
-                    if (_cable.IsRunning && _autoRoutedPid != _currentGame.Pid)
-                    {
-                        if (_autoRoutedPid != 0)
-                            AppAudioRouter.TrySetAppRenderEndpoint(_autoRoutedPid, null, out _);
-                        if (AppAudioRouter.TrySetAppRenderEndpoint(_currentGame.Pid, cableInId, out string routeErr))
-                        {
-                            _autoRoutedPid = _currentGame.Pid;
-                            VoiceStatusText.Text = $"已自动接管「{_currentGame.ExeName}」音频至 VB-Cable（命中关键词即 0ms 消哔）";
-                            AppLog.Write($"[VoiceRepair] 已自动将 {_currentGame.ExeName} (pid={_currentGame.Pid}) 路由至 CABLE Input");
-                        }
-                        else if (!string.IsNullOrEmpty(routeErr))
-                        {
-                            AppLog.Write($"[VoiceRepair] 自动路由失败，回退回环模式: {routeErr}");
-                        }
-                    }
-                }
-            }
-            else
-            {
-                RestoreAutoRoutedGameAudio();
-            }
 
             bool cableActive = _cable.IsRunning;
             _beepGuard.BindPid(cableActive ? 0 : (_currentGame?.Pid ?? 0));
@@ -120,24 +81,6 @@ namespace LunaShell
                 FileSystemEventHandler onFile = (_, e) => OnWatchedVoiceFile(e.FullPath);
                 _voiceDirWatcher.Created += onFile;
                 _voiceDirWatcher.Changed += onFile;
-            }
-        }
-
-        private void RestoreAutoRoutedGameAudio()
-        {
-            if (_autoRoutedPid != 0)
-            {
-                uint pid = _autoRoutedPid;
-                _autoRoutedPid = 0;
-                if (AppAudioRouter.TrySetAppRenderEndpoint(pid, null, out _))
-                    AppLog.Write($"[VoiceRepair] 已恢复进程 {pid} 默认音频输出");
-            }
-            if (_cableAutoStarted && _cable.IsRunning)
-            {
-                _cable.Stop();
-                _cableAutoStarted = false;
-                CableToggleBtn.Content = "▶ 启动实时直通 (0ms漏哔)";
-                CableStatusText.Text = "未启动";
             }
         }
 

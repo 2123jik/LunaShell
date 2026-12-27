@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Web.WebView2.Wpf;
+using SharedWebView;
 
 namespace LunaShell
 {
@@ -152,12 +153,7 @@ namespace LunaShell
         {
             InitializeComponent();
             TabsStrip.ItemsSource = _tabs;
-            SourceInitialized += (_, __) =>
-            {
-                var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
-                if (src?.CompositionTarget != null)
-                    src.CompositionTarget.BackgroundColor = System.Windows.Media.Color.FromRgb(30, 31, 34);
-            };
+            SharedWebViewHost.ApplyWindowCanvasColor(this);
             ApplyAdaptiveWindowSize();
             LoadToolbarState();
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
@@ -288,7 +284,6 @@ namespace LunaShell
             string target = string.IsNullOrWhiteSpace(url) ? "https://vndb.org/" : url.Trim();
             var wv = new WebView2
             {
-                DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 30, 31, 34),
                 Visibility = Visibility.Hidden,
                 IsHitTestVisible = false
             };
@@ -308,23 +303,10 @@ namespace LunaShell
                 await wv.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
                 await WebContentFilter.AttachAsync(wv.CoreWebView2);
 
-                void RevealTab()
-                {
-                    if (tab.IsReady || _isClosed || !_tabs.Contains(tab)) return;
-                    tab.IsReady = true;
-                    bool isActive = ReferenceEquals(_activeTab, tab);
-                    tab.WebView.Visibility = isActive ? Visibility.Visible : Visibility.Hidden;
-                    tab.WebView.IsHitTestVisible = isActive;
-                }
-
-                EventHandler<Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs> firstNav = null;
-                firstNav = (_, __) =>
-                {
-                    wv.CoreWebView2.NavigationCompleted -= firstNav;
-                    RevealTab();
-                };
-                wv.CoreWebView2.NavigationCompleted += firstNav;
-                _ = Task.Delay(450).ContinueWith(_ => Dispatcher.BeginInvoke(RevealTab));
+                SharedWebViewHost.RevealAfterFirstPaint(
+                    wv,
+                    shouldShow: () => !_isClosed && _tabs.Contains(tab) && ReferenceEquals(_activeTab, tab),
+                    onRevealed: () => tab.IsReady = true);
 
                 wv.CoreWebView2.NewWindowRequested += (_, e) =>
                 {

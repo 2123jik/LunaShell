@@ -28,46 +28,6 @@ namespace LunaShell
             "scorecardresearch.com", "quantserve.com", "adsafeprotected.com"
         };
 
-        public const string NoWhiteFlashScript = """
-            (function () {
-                'use strict';
-                if (window.__lunaNoWhiteFlash) return;
-                window.__lunaNoWhiteFlash = true;
-                if (!document.documentElement) return;
-
-                const st = document.createElement('style');
-                st.id = 'luna-no-white-flash';
-                st.textContent = 'html { background-color: #1E1F22 !important; color-scheme: dark; }';
-                document.documentElement.appendChild(st);
-
-                function settleCanvas() {
-                    if (!document.body) return;
-                    st.remove();
-                    try {
-                        const htmlBg = getComputedStyle(document.documentElement).backgroundColor;
-                        const bodyBg = getComputedStyle(document.body).backgroundColor;
-                        const isTrans = c => !c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)';
-                        if (isTrans(htmlBg) && isTrans(bodyBg)) {
-                            const bodyColor = getComputedStyle(document.body).color;
-                            const m = bodyColor && bodyColor.match(/\d+/g);
-                            if (m && m.length >= 3) {
-                                const lum = 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
-                                if (lum > 140) {
-                                    document.documentElement.style.backgroundColor = '#1E1F22';
-                                }
-                            }
-                        }
-                    } catch {}
-                }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', settleCanvas, { once: true });
-                    window.addEventListener('load', settleCanvas, { once: true });
-                } else {
-                    settleCanvas();
-                }
-            })();
-            """;
 
         public static event Action BlockedDomainsChanged;
 
@@ -127,7 +87,6 @@ namespace LunaShell
         {
             if (webView == null) return;
             try { webView.Profile.PreferredColorScheme = CoreWebView2PreferredColorScheme.Dark; } catch { }
-            await webView.AddScriptToExecuteOnDocumentCreatedAsync(NoWhiteFlashScript);
             webView.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
             webView.WebResourceRequested += (_, e) =>
             {

@@ -68,139 +68,187 @@
                     </StackPanel>
                 </DockPanel>
 
-                <!-- Page 0: Game Manager -->
+                <!-- Page 0: Game Manager (Cover Gallery + Toggleable Detail Drawer) -->
                 <Grid x:Name="PageGames" Grid.Column="1" Margin="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="360" MinWidth="260" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="*" MinWidth="400" />
-                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Column="0">
-                        <TextBlock DockPanel.Dock="Top" Text="游戏库（转区启动 / VNDB / 专属文本脚本）" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JbTextMuted}" Margin="2,0,0,6" />
-                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                            <Button Content="+ 添加 EXE" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,6,4" Click="GameAddExe_Click" />
-                            <Button Content="从进程导入" Style="{StaticResource JbBtn}" Margin="0,0,6,4" Click="GameImportProc_Click" />
-                            <Button Content="删除" Style="{StaticResource JbDangerBtn}" Margin="0,0,0,4" Click="GameDelete_Click" />
-                        </WrapPanel>
-                        <TextBox x:Name="GamesSearchBox" DockPanel.Dock="Top" Style="{StaticResource JbTextBox}" Margin="0,0,0,6"
-                                 TextChanged="GamesSearchBox_TextChanged" ToolTip="搜索游戏库（支持拖拽 .exe / .lnk 到下方列表入库）" />
-                        <Border Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
-                            <ListBox x:Name="GamesList" Background="Transparent" BorderThickness="0" Padding="3"
+                    <!-- Compact Top Toolbar -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                            <Button Content="+ 添加 EXE" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,6,0" Click="GameAddExe_Click" />
+                            <Button Content="从进程导入" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameImportProc_Click" />
+                        </StackPanel>
+                        <StackPanel x:Name="GameQuickBar" DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="▶ 启动并 Hook" Style="{StaticResource JbPrimaryBtn}" Margin="8,0,6,0" Click="GameLaunch_Click" />
+                            <Button Content="VNDB 刮削" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameVndb_Click" />
+                            <Button Content="VNDB 主页" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameOpenVndb_Click" />
+                            <Button Content="台词库" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameViewLines_Click" />
+                            <Button Content="脚本" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameEditScript_Click" />
+                            <Button x:Name="GameToggleDetailBtn" Content="⚙ 属性/配置" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameToggleDetail_Click" />
+                            <Button Content="删除" Style="{StaticResource JbDangerBtn}" Click="GameDelete_Click" />
+                        </StackPanel>
+                        <Grid Margin="4,0,0,0">
+                            <TextBox x:Name="GamesSearchBox" Style="{StaticResource JbTextBox}"
+                                     TextChanged="GamesSearchBox_TextChanged" ToolTip="搜索游戏库（支持直接拖拽 .exe / .lnk 到下方封面墙入库）" />
+                            <TextBlock x:Name="GamesSearchHint" Text="搜索游戏名称、开发商 / 拖入 .exe 或 .lnk 入库..."
+                                       IsHitTestVisible="False" Foreground="{StaticResource JbTextMuted}" FontSize="12"
+                                       VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </Grid>
+                    </DockPanel>
+
+                    <!-- Main Body: Cover Wall + Collapsible Detail Drawer -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition x:Name="DetailDrawerCol" Width="0" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="8" Padding="8">
+                            <ListBox x:Name="GamesList" Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      AllowDrop="True" DragOver="GamesList_DragOver" Drop="GamesList_Drop"
-                                     ItemContainerStyle="{StaticResource JbListBoxItem}"
                                      SelectionChanged="GamesList_SelectionChanged"
                                      MouseDoubleClick="GamesList_MouseDoubleClick">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel IsItemsHost="True" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}" Foreground="{StaticResource JbText}" BorderBrush="{StaticResource JbBorder}">
+                                        <MenuItem Header="▶ 启动并 Hook" Click="GameLaunch_Click" />
+                                        <MenuItem Header="VNDB 刮削" Click="GameVndb_Click" />
+                                        <MenuItem Header="打开 VNDB 主页" Click="GameOpenVndb_Click" />
+                                        <Separator />
+                                        <MenuItem Header="⚙ 属性 / 配置" Click="GameToggleDetail_Click" />
+                                        <MenuItem Header="编辑裸文本脚本" Click="GameEditScript_Click" />
+                                        <MenuItem Header="查看台词库" Click="GameViewLines_Click" />
+                                        <MenuItem Header="打开游戏目录" Click="GameOpenFolder_Click" />
+                                        <Separator />
+                                        <MenuItem Header="删除" Click="GameDelete_Click" />
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Margin" Value="6" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="card" Width="158" Background="#232529" BorderBrush="#2E3036"
+                                                            BorderThickness="1.5" CornerRadius="8" ClipToBounds="True">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="card" Property="Background" Value="#2A2D34" />
+                                                            <Setter TargetName="card" Property="BorderBrush" Value="#545A66" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="card" Property="Background" Value="#243350" />
+                                                            <Setter TargetName="card" Property="BorderBrush" Value="{StaticResource JbAccent}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <DockPanel Margin="2">
-                                            <Border DockPanel.Dock="Left" Width="46" Height="64" CornerRadius="4" Background="#232529" Margin="0,0,10,0" ClipToBounds="True">
+                                        <StackPanel>
+                                            <Grid Height="212" Background="#191A1E" ClipToBounds="True">
+                                                <TextBlock Text="🎮" FontSize="34" Opacity="0.22" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 <Image Source="{Binding CoverImage}" Stretch="UniformToFill" />
-                                            </Border>
-                                            <Border DockPanel.Dock="Right" Background="#232529" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Top" Margin="6,0,0,0">
-                                                <TextBlock Text="{Binding LaunchBadge}" FontSize="10.5" Foreground="{StaticResource JbTextMuted}" />
-                                            </Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" Foreground="{StaticResource JbText}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource JbTextMuted}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                                                <TextBlock Text="{Binding MetaLine}" Foreground="#7B808A" FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                                                        Background="#CC1E1F22" BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="4" Padding="5,1.5">
+                                                    <TextBlock Text="{Binding LaunchBadge}" FontSize="10" Foreground="#E6E8EC" />
+                                                </Border>
+                                            </Grid>
+                                            <StackPanel Margin="9,7,9,8">
+                                                <TextBlock Text="{Binding Title}" Foreground="{StaticResource JbText}" FontWeight="SemiBold"
+                                                           FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
+                                                <TextBlock Text="{Binding MetaLine}" Foreground="{StaticResource JbTextMuted}"
+                                                           FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                                             </StackPanel>
-                                        </DockPanel>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </Border>
-                    </DockPanel>
 
-                    <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" />
+                        <!-- Collapsible Right Property Drawer -->
+                        <Border x:Name="GameDetailDrawer" Grid.Column="1" Margin="10,0,0,0" Visibility="Collapsed"
+                                Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                    <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource JbIconBtn}" Click="CloseDetailDrawer_Click" ToolTip="收起属性面板" />
+                                    <TextBlock Text="游戏属性与配置" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel x:Name="GameDetailPanel">
+                                        <DockPanel Margin="0,0,0,12">
+                                            <Border DockPanel.Dock="Left" Width="88" Height="124" CornerRadius="6" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" Margin="0,0,12,0" ClipToBounds="True">
+                                                <Image x:Name="DetailCoverImg" Stretch="UniformToFill" />
+                                            </Border>
+                                            <StackPanel>
+                                                <TextBlock x:Name="DetailHeaderTitle" Text="请选择或添加一个游戏" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" />
+                                                <TextBlock x:Name="DetailHeaderMeta" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" Margin="0,3,0,4" TextWrapping="Wrap" />
+                                                <Button x:Name="DetailVndbLinkBtn" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,6"
+                                                        HorizontalAlignment="Left" Cursor="Hand" Visibility="Collapsed" Click="GameOpenVndb_Click"
+                                                        ToolTip="点击直接在浏览器中打开 VNDB 页面">
+                                                    <TextBlock x:Name="DetailVndbLinkText" Foreground="{StaticResource JbAccentHover}" TextDecorations="Underline" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                                </Button>
+                                                <WrapPanel>
+                                                    <Button Content="选封面..." Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,4" Click="GamePickCover_Click" />
+                                                    <Button Content="打开目录" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,0,4" Click="GameOpenFolder_Click" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock x:Name="DetailDescText" Text="" Foreground="#B4B8C0" FontSize="11" TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis" Margin="0,0,0,10" />
+                                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,10" />
 
-                    <Border Grid.Column="2" Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Padding="14">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <StackPanel x:Name="GameDetailPanel">
-                                <DockPanel Margin="0,0,0,14">
-                                    <Border DockPanel.Dock="Left" Width="120" Height="168" CornerRadius="6" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" Margin="0,0,16,0" ClipToBounds="True">
-                                        <Image x:Name="DetailCoverImg" Stretch="UniformToFill" />
-                                    </Border>
-                                    <StackPanel>
-                                        <TextBlock x:Name="DetailHeaderTitle" Text="请选择或添加一个游戏" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="DetailHeaderMeta" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,4,0,4" TextWrapping="Wrap" />
-                                        <Button x:Name="DetailVndbLinkBtn" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,8"
-                                                HorizontalAlignment="Left" Cursor="Hand" Visibility="Collapsed" Click="GameOpenVndb_Click"
-                                                ToolTip="点击直接在浏览器中打开 VNDB 页面">
-                                            <TextBlock x:Name="DetailVndbLinkText" Foreground="{StaticResource JbAccentHover}" TextDecorations="Underline" FontSize="11.5" />
-                                        </Button>
-                                        <WrapPanel Margin="0,0,0,8">
-                                            <Button Content="▶ 启动并 Hook" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,8,6" Click="GameLaunch_Click" />
-                                            <Button Content="VNDB 刮削" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameVndb_Click" />
-                                            <Button Content="选封面..." Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GamePickCover_Click" />
-                                            <Button Content="VNDB 主页" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameOpenVndb_Click" />
-                                            <Button Content="编辑裸文本脚本" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameEditScript_Click" />
-                                            <Button Content="查看台词库" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameViewLines_Click" />
-                                            <Button Content="打开游戏目录" Style="{StaticResource JbBtn}" Margin="0,0,0,6" Click="GameOpenFolder_Click" />
-                                        </WrapPanel>
-                                        <TextBlock x:Name="DetailDescText" Text="" Foreground="#B4B8C0" FontSize="11.5" TextWrapping="Wrap" MaxHeight="68" TextTrimming="CharacterEllipsis" />
+                                        <DockPanel Margin="0,0,0,7"><TextBlock Text="游戏标题" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" /><TextBox x:Name="DetailTitleBox" Style="{StaticResource JbTextBox}" /></DockPanel>
+                                        <DockPanel Margin="0,0,0,7"><TextBlock Text="原名 / 别名" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" /><TextBox x:Name="DetailAltTitleBox" Style="{StaticResource JbTextBox}" /></DockPanel>
+                                        <DockPanel Margin="0,0,0,7">
+                                            <TextBlock Text="EXE 路径" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
+                                            <Button DockPanel.Dock="Right" Content="浏览" Style="{StaticResource JbBtn}" Padding="8,4" Margin="6,0,0,0" Click="GameBrowseExe_Click" />
+                                            <TextBox x:Name="DetailExeBox" Style="{StaticResource JbTextBox}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,7">
+                                            <TextBlock Text="VNDB / 链接" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
+                                            <Button DockPanel.Dock="Right" Content="内置" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndbInternal_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
+                                            <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndb_Click" ToolTip="在系统浏览器中打开 VNDB" />
+                                            <Button DockPanel.Dock="Right" Content="刮削" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameFetchVndbDirect_Click" ToolTip="按输入链接直接拉取元数据与封面" />
+                                            <TextBox x:Name="DetailVndbBox" Style="{StaticResource JbTextBox}" KeyDown="DetailVndbBox_KeyDown" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,7">
+                                            <TextBlock Text="开发商 / 发售" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="105" /></Grid.ColumnDefinitions>
+                                                <TextBox x:Name="DetailDevBox" Grid.Column="0" Style="{StaticResource JbTextBox}" />
+                                                <TextBox x:Name="DetailRelBox" Grid.Column="2" Style="{StaticResource JbTextBox}" />
+                                            </Grid>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,7"><TextBlock Text="启动参数" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" /><TextBox x:Name="DetailArgsBox" Style="{StaticResource JbTextBox}" /></DockPanel>
+                                        <DockPanel Margin="0,0,0,7"><TextBlock Text="转区选项" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" /><CheckBox x:Name="DetailUseLeBox" Style="{StaticResource JbCheckBox}" Content="使用 Locale Emulator 启动" /></DockPanel>
+                                        <DockPanel Margin="0,0,0,7">
+                                            <TextBlock Text="LE Profile" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
+                                            <ComboBox x:Name="DetailLePresetBox" DockPanel.Dock="Right" Style="{StaticResource JbComboBox}" Width="125" Margin="6,0,0,0" DisplayMemberPath="Name" SelectionChanged="DetailLePresetBox_SelectionChanged" />
+                                            <TextBox x:Name="DetailLeProfileBox" Style="{StaticResource JbTextBox}" />
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,0,7"><TextBlock Text="自定义命令" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" /><TextBox x:Name="DetailCustomCmdBox" Style="{StaticResource JbTextBox}" /></DockPanel>
+                                        <DockPanel Margin="0,0,0,12"><TextBlock Text="脚本路径" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" /><TextBox x:Name="DetailScriptBox" Style="{StaticResource JbTextBox}" IsReadOnly="True" Opacity="0.8" /></DockPanel>
+                                        <Button Content="保存游戏配置" Style="{StaticResource JbPrimaryBtn}" HorizontalAlignment="Left" Padding="14,6" Click="GameSave_Click" />
                                     </StackPanel>
-                                </DockPanel>
-
-                                <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,12" />
-
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="游戏标题" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <TextBox x:Name="DetailTitleBox" Style="{StaticResource JbTextBox}" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="原名 / 别名" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <TextBox x:Name="DetailAltTitleBox" Style="{StaticResource JbTextBox}" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="EXE 路径" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameBrowseExe_Click" />
-                                    <TextBox x:Name="DetailExeBox" Style="{StaticResource JbTextBox}" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="VNDB 链接 / ID" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <Button DockPanel.Dock="Right" Content="内置" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameOpenVndbInternal_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
-                                    <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameOpenVndb_Click" ToolTip="在系统浏览器中直接打开 VNDB 链接" />
-                                    <Button DockPanel.Dock="Right" Content="按链接刮削" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameFetchVndbDirect_Click" ToolTip="根据输入或粘贴的 VNDB 链接直接拉取元数据与封面" />
-                                    <TextBox x:Name="DetailVndbBox" Style="{StaticResource JbTextBox}" KeyDown="DetailVndbBox_KeyDown" ToolTip="输入 VNDB ID（如 v17）或完整链接（https://vndb.org/v17），按回车可直接刮削" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="开发商 / 发售日" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="120" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="DetailDevBox" Grid.Column="0" Style="{StaticResource JbTextBox}" ToolTip="开发商" />
-                                        <TextBox x:Name="DetailRelBox" Grid.Column="2" Style="{StaticResource JbTextBox}" ToolTip="发售日" />
-                                    </Grid>
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="启动参数" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <TextBox x:Name="DetailArgsBox" Style="{StaticResource JbTextBox}" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="转区选项" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <CheckBox x:Name="DetailUseLeBox" Style="{StaticResource JbCheckBox}" Content="使用 Locale Emulator 转区启动" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="LE Profile" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <ComboBox x:Name="DetailLePresetBox" DockPanel.Dock="Right" Style="{StaticResource JbComboBox}" Width="165" Margin="6,0,0,0" DisplayMemberPath="Name" SelectionChanged="DetailLePresetBox_SelectionChanged" ToolTip="从 LEConfig.xml 快速选择配置" />
-                                    <TextBox x:Name="DetailLeProfileBox" Style="{StaticResource JbTextBox}" ToolTip="可选：LE 配置 GUID，留空则使用设置中心默认值或 -run" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="自定义启动命令" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <TextBox x:Name="DetailCustomCmdBox" Style="{StaticResource JbTextBox}" ToolTip="留空按默认规则；支持占位符 {exe} {dir} {args} {le} {profile}" />
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,12">
-                                    <TextBlock Text="脚本路径" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                                    <TextBox x:Name="DetailScriptBox" Style="{StaticResource JbTextBox}" IsReadOnly="True" Opacity="0.8" />
-                                </DockPanel>
-                                <Button Content="保存游戏配置" Style="{StaticResource JbPrimaryBtn}" HorizontalAlignment="Left" Padding="14,6" Click="GameSave_Click" />
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Border>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
                 </Grid>
 
                 <!-- Page 1: Hook Workbench -->

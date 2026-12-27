@@ -69,7 +69,25 @@ namespace LunaShell
             return created;
         }
 
-        private void GamesSearchBox_TextChanged(object sender, TextChangedEventArgs e) { if (_ready) ApplyGamesFilter(_selectedGame?.Id ?? 0); }
+        private void GamesSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (GamesSearchHint != null)
+                GamesSearchHint.Visibility = string.IsNullOrEmpty(GamesSearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
+            if (_ready) ApplyGamesFilter(_selectedGame?.Id ?? 0);
+        }
+
+        private void SetDetailDrawerOpen(bool open)
+        {
+            GameDetailDrawer.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            DetailDrawerCol.Width = open ? new GridLength(410) : new GridLength(0);
+            GameToggleDetailBtn.Content = open ? "⚙ 收起属性" : "⚙ 属性/配置";
+        }
+
+        private void GameToggleDetail_Click(object sender, RoutedEventArgs e) =>
+            SetDetailDrawerOpen(GameDetailDrawer.Visibility != Visibility.Visible);
+
+        private void CloseDetailDrawer_Click(object sender, RoutedEventArgs e) =>
+            SetDetailDrawerOpen(false);
         private void GamesList_DragOver(object sender, DragEventArgs e) => e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
 
         private void GamesList_Drop(object sender, DragEventArgs e)

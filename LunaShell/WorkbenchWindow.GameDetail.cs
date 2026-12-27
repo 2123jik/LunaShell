@@ -13,6 +13,7 @@ namespace LunaShell
         {
             _selectedGame = g;
             GameDetailPanel.IsEnabled = g != null;
+            if (GameQuickBar != null) GameQuickBar.IsEnabled = g != null;
             if (g == null)
             {
                 DetailCoverImg.Source = null;

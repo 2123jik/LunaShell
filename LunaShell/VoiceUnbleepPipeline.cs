@@ -21,15 +21,6 @@ namespace LunaShell
                 return res;
             }
 
-            var spans = BleepDetector.Detect(mono, sampleRate);
-            res.Spans = spans;
-            if (spans.Count == 0)
-            {
-                res.Method = "NoBleepDetected";
-                res.Message = "未检测到哔声或句中消音区间";
-                return res;
-            }
-
             Directory.CreateDirectory(OutputDir);
             string safeName = string.Concat((gameTitle ?? "voice").Where(c => !Path.GetInvalidFileNameChars().Contains(c)));
             if (string.IsNullOrWhiteSpace(safeName)) safeName = "voice";
@@ -39,7 +30,16 @@ namespace LunaShell
             AudioSplicer.WriteWav16(origPath, mono, sampleRate);
             res.OriginalWavPath = origPath;
 
-            // 1. 叠加型哔声：直接陷波滤除即可保留底层原声
+            var spans = BleepDetector.Detect(mono, sampleRate, out string diag);
+            res.Spans = spans;
+            res.Diagnostics = diag;
+            if (spans.Count == 0)
+            {
+                res.Method = "NoBleepDetected";
+                res.Message = "未检测到哔声或句中消音区间（已保存原声供试听）";
+                return res;
+            }
+
             if (AudioSplicer.TryNotchFilter(mono, sampleRate, spans, out var notched))
             {
                 AudioSplicer.WriteWav16(outPath, notched, sampleRate);
@@ -50,7 +50,6 @@ namespace LunaShell
                 return res;
             }
 
-            // 2. 替换/静音型：先用降哔波形做底，再按缺口宽度走词库替换或纯 C# 鼻音延拓
             int pad = Math.Clamp(SharedWebViewEnv.Config.VoiceMaskPaddingMs, 0, 60);
             double totalMs = mono.Length * 1000.0 / sampleRate;
             float[] finalOut = (float[])notched.Clone();

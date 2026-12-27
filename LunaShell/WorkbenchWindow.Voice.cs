@@ -131,7 +131,8 @@ namespace LunaShell
                 string spanDesc = res.Spans.Count == 0
                     ? "0 处"
                     : string.Join(", ", res.Spans.Select(s => $"{s.StartMs:0}~{s.EndMs:0}ms({(s.IsPureMute ? "静音" : $"{s.DominantFreqHz:0}Hz")})"));
-                VoiceStatusText.Text = $"[{res.Method}] {res.Message} | 区间: {spanDesc}";
+                string diagSuffix = string.IsNullOrEmpty(res.Diagnostics) ? "" : $"\n{res.Diagnostics}";
+                VoiceStatusText.Text = $"[{res.Method}] {res.Message} | 区间: {spanDesc}{diagSuffix}";
                 if (!string.IsNullOrEmpty(res.OriginalWavPath)) _lastOrigWav = res.OriginalWavPath;
                 if (res.Success && !string.IsNullOrEmpty(res.OutputWavPath))
                 {

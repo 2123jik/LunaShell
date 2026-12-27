@@ -13,6 +13,7 @@ namespace LunaShell
         public string RestoredText { get; set; } = "";
         public string OriginalWavPath { get; set; } = "";
         public string OutputWavPath { get; set; } = "";
+        public string Diagnostics { get; set; } = "";
         public List<CensoredSpan> Spans { get; set; } = new List<CensoredSpan>();
         public string Message { get; set; } = "";
     }

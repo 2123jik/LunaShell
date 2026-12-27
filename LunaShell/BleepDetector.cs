@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using NAudio.Dsp;
 using NAudio.Vorbis;
 using NAudio.Wave;
@@ -35,18 +34,22 @@ namespace LunaShell
             }
         }
 
-        public static List<CensoredSpan> Detect(float[] mono, int sampleRate, float minFreq = 350f, float maxFreq = 2500f)
+        public static List<CensoredSpan> Detect(float[] mono, int sampleRate, out string diagnostics, float minFreq = 350f, float maxFreq = 4200f)
         {
             const int fftSize = 1024;
             const int hopSize = 256;
+            diagnostics = "";
             if (mono == null || mono.Length < fftSize) return new List<CensoredSpan>();
 
             int m = (int)Math.Log2(fftSize);
             var fftBuf = new Complex[fftSize];
             double hopMs = (double)hopSize / sampleRate * 1000.0;
+            double totalMs = mono.Length * 1000.0 / sampleRate;
 
-            var bleepFrames = new List<(double tMs, float freq)>();
             var frameRms = new List<(double tMs, double rms)>();
+            var frameSpec = new List<(double tMs, double rms, float freq, double ratio)>();
+            double maxRms = 0, bestRatio = 0;
+            float bestFreq = 0;
 
             for (int offset = 0; offset + fftSize <= mono.Length; offset += hopSize)
             {
@@ -60,35 +63,49 @@ namespace LunaShell
                     fftBuf[i].Y = 0;
                 }
                 double rms = Math.Sqrt(sqSum / fftSize);
+                if (rms > maxRms) maxRms = rms;
                 double tMs = (double)offset / sampleRate * 1000.0;
                 frameRms.Add((tMs, rms));
 
                 FastFourierTransform.FFT(true, m, fftBuf);
                 double totalE = 0, maxE = 0;
-                int maxBin = 0;
-                int half = fftSize / 2;
+                int maxBin = 0, half = fftSize / 2;
                 var mags = new double[half];
                 for (int k = 1; k < half; k++)
                 {
                     double mag = fftBuf[k].X * fftBuf[k].X + fftBuf[k].Y * fftBuf[k].Y;
-                    mags[k] = mag;
-                    totalE += mag;
+                    mags[k] = mag; totalE += mag;
                     if (mag > maxE) { maxE = mag; maxBin = k; }
                 }
 
-                // 统计 peakBin ± 2 邻域能量，避免 44.1k/48kHz 非对齐频点泄漏漏检
                 double bandE = 0;
                 for (int k = Math.Max(1, maxBin - 2); k <= Math.Min(half - 1, maxBin + 2); k++)
                     bandE += mags[k];
 
                 float peakFreq = (float)maxBin * sampleRate / fftSize;
-                if (rms > 0.01 && peakFreq >= minFreq && peakFreq <= maxFreq && bandE / (totalE + 1e-9) > 0.48)
-                    bleepFrames.Add((tMs, peakFreq));
+                double ratio = bandE / (totalE + 1e-9);
+                frameSpec.Add((tMs, rms, peakFreq, ratio));
+
+                if (rms > Math.Max(0.002, maxRms * 0.08) && peakFreq >= minFreq && peakFreq <= maxFreq && ratio > bestRatio)
+                {
+                    bestRatio = ratio;
+                    bestFreq = peakFreq;
+                }
+            }
+
+            double minBleepRms = Math.Max(0.002, maxRms * 0.08);
+            var bleepFrames = new List<(double tMs, float freq)>();
+            foreach (var f in frameSpec)
+            {
+                if (f.rms > minBleepRms && f.freq >= minFreq && f.freq <= maxFreq && f.ratio > 0.45)
+                    bleepFrames.Add((f.tMs, f.freq));
             }
 
             var spans = MergeBleepFrames(bleepFrames, hopMs);
-            if (spans.Count == 0)
-                spans.AddRange(DetectMidUtteranceMutes(frameRms, hopMs));
+            var mutes = DetectMidUtteranceMutes(frameRms, hopMs, maxRms, out double minMidRms, out double voicedMed);
+            if (spans.Count == 0) spans.AddRange(mutes);
+
+            diagnostics = $"时长={totalMs:0}ms, 峰值RMS={maxRms:F4}, 最强纯音={bestFreq:0}Hz(占比{bestRatio:F2}), 句中最低/中位={minMidRms:F4}/{voicedMed:F4}";
             return spans;
         }
 
@@ -99,13 +116,9 @@ namespace LunaShell
             double start = frames[0].tMs, prev = start;
             float fSum = frames[0].freq;
             int cnt = 1;
-
             for (int i = 1; i < frames.Count; i++)
             {
-                if (frames[i].tMs - prev <= hopMs * 3)
-                {
-                    prev = frames[i].tMs; fSum += frames[i].freq; cnt++;
-                }
+                if (frames[i].tMs - prev <= hopMs * 3) { prev = frames[i].tMs; fSum += frames[i].freq; cnt++; }
                 else
                 {
                     if (prev - start >= 35) res.Add(new CensoredSpan(start, prev + hopMs, fSum / cnt, false));
@@ -116,30 +129,36 @@ namespace LunaShell
             return res;
         }
 
-        private static List<CensoredSpan> DetectMidUtteranceMutes(List<(double tMs, double rms)> frames, double hopMs)
+        private static List<CensoredSpan> DetectMidUtteranceMutes(List<(double tMs, double rms)> frames, double hopMs, double maxRms, out double minMidRms, out double voicedMedian)
         {
             var res = new List<CensoredSpan>();
-            int firstVoiced = frames.FindIndex(f => f.rms > 0.015);
-            int lastVoiced = frames.FindLastIndex(f => f.rms > 0.015);
+            minMidRms = 0; voicedMedian = 0;
+            double voiceThr = Math.Max(0.0025, maxRms * 0.16);
+            int firstVoiced = frames.FindIndex(f => f.rms > voiceThr);
+            int lastVoiced = frames.FindLastIndex(f => f.rms > voiceThr);
             if (firstVoiced < 0 || lastVoiced - firstVoiced < 8) return res;
 
             var active = new List<double>();
+            minMidRms = double.MaxValue;
             for (int i = firstVoiced; i <= lastVoiced; i++)
-                if (frames[i].rms > 0.012) active.Add(frames[i].rms);
-            if (active.Count == 0) return res;
+            {
+                if (frames[i].rms > voiceThr * 0.8) active.Add(frames[i].rms);
+                if (frames[i].rms < minMidRms) minMidRms = frames[i].rms;
+            }
+            if (active.Count == 0) { minMidRms = 0; return res; }
             active.Sort();
-            double voicedMedian = active[active.Count / 2];
-            double dipThreshold = Math.Max(0.0025, voicedMedian * 0.14);
+            voicedMedian = active[active.Count / 2];
+            double dipThr = Math.Max(0.0018, voicedMedian * 0.15);
 
             int muteStart = -1;
             for (int i = firstVoiced; i <= lastVoiced; i++)
             {
-                bool isSilent = frames[i].rms < dipThreshold;
+                bool isSilent = frames[i].rms < dipThr;
                 if (isSilent && muteStart < 0) muteStart = i;
                 else if (!isSilent && muteStart >= 0)
                 {
                     double dur = (i - muteStart) * hopMs;
-                    if (dur >= 45 && dur <= 550)
+                    if (dur >= 35 && dur <= 600)
                         res.Add(new CensoredSpan(frames[muteStart].tMs, frames[i].tMs, 0f, true));
                     muteStart = -1;
                 }

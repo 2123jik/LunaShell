@@ -28,9 +28,17 @@ namespace LunaShell
             InitializeComponent();
             _onOpenPalette = onOpenPalette;
             _currentEngine = SharedWebViewEnv.Config.DefaultEngine ?? "google";
-            if (SharedWebViewEnv.Config.DictWidth >= 760) Width = SharedWebViewEnv.Config.DictWidth;
-            if (SharedWebViewEnv.Config.DictHeight >= 460) Height = SharedWebViewEnv.Config.DictHeight;
-            if (SharedWebViewEnv.Config.DictSplitWidth >= 260) LeftCol.Width = new GridLength(SharedWebViewEnv.Config.DictSplitWidth);
+            var wa = SystemParameters.WorkArea;
+            double cfgW = SharedWebViewEnv.Config.DictWidth;
+            double cfgH = SharedWebViewEnv.Config.DictHeight;
+            double targetW = (cfgW >= 680 && cfgW != 1280) ? cfgW : Math.Round(Math.Clamp(wa.Width * 0.80, 680, 1200));
+            double targetH = (cfgH >= 420 && cfgH != 780) ? cfgH : Math.Round(Math.Clamp(wa.Height * 0.82, 420, 760));
+            Width = Math.Min(targetW, Math.Max(MinWidth, wa.Width - 24));
+            Height = Math.Min(targetH, Math.Max(MinHeight, wa.Height - 24));
+            Left = wa.Left + Math.Max(0, (wa.Width - Width) / 2);
+            Top = wa.Top + Math.Max(0, (wa.Height - Height) / 2);
+            if (SharedWebViewEnv.Config.DictSplitWidth >= 240)
+                LeftCol.Width = new GridLength(Math.Min(SharedWebViewEnv.Config.DictSplitWidth, Width * 0.55));
             UpdateEngineHighlight();
 
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
@@ -196,6 +204,7 @@ namespace LunaShell
             YomitanView.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
             await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
 
+            await WebContentFilter.AttachAsync(WebPane.CoreWebView2);
             WebPane.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; WebBrowserWindow.OpenUrl(e.Uri); };
             WebPane.CoreWebView2.NavigationCompleted += (s, e) =>
             {

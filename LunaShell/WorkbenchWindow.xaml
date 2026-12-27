@@ -773,12 +773,39 @@
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 
-                        <TextBlock Text="查词浏览器与工具" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                        <TextBlock Text="自定义搜索引擎 URL（使用 {q} 代表查询词）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
-                        <DockPanel Margin="0,0,0,14">
+                        <TextBlock Text="浏览器搜索引擎与防广告/去AI净化" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="默认浏览器引擎" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <ComboBox x:Name="BrowserEngineDefaultBox" Style="{StaticResource JbComboBox}" SelectionChanged="BrowserEngineDefaultBox_SelectionChanged">
+                                <ComboBoxItem Content="Google 无AI (udm=14)" Tag="google" />
+                                <ComboBoxItem Content="Google 纯净词典 (限定百科/词典站)" Tag="google_clean" />
+                                <ComboBoxItem Content="DuckDuckGo 纯HTML (零JS/零AI)" Tag="ddg" />
+                                <ComboBoxItem Content="Startpage (Google结果去追踪无AI)" Tag="startpage" />
+                                <ComboBoxItem Content="SearXNG (开源聚合)" Tag="searx" />
+                                <ComboBoxItem Content="自定义引擎 URL (下方填写)" Tag="custom" />
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Text="自定义搜索引擎 URL（使用 {q} 代表查询词，查词窗「自定义」与内置浏览器共用）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
+                        <DockPanel Margin="0,0,0,8">
                             <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="SaveCustomUrl_Click" />
                             <TextBox x:Name="CustomUrlBox" Style="{StaticResource JbTextBox}" />
                         </DockPanel>
+                        <WrapPanel Margin="0,0,0,12">
+                            <Button Content="预设: Google无AI" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://www.google.co.jp/search?q={q}&amp;udm=14&amp;hl=ja" Click="SearchPreset_Click" />
+                            <Button Content="预设: 纯词典百科站" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://www.google.co.jp/search?q={q}+(site:kotobank.jp+OR+site:weblio.jp+OR+site:dic.pixiv.net+OR+site:ja.wikipedia.org+OR+site:ja.wiktionary.org)&amp;udm=14" Click="SearchPreset_Click" />
+                            <Button Content="预设: DuckDuckGo HTML" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://html.duckduckgo.com/html/?q={q}" Click="SearchPreset_Click" />
+                            <Button Content="预设: Startpage" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,4" Tag="https://www.startpage.com/sp/search?query={q}" Click="SearchPreset_Click" />
+                            <Button Content="预设: 日文Wiktionary" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,0,4" Tag="https://ja.wiktionary.org/wiki/{q}" Click="SearchPreset_Click" />
+                        </WrapPanel>
+                        <CheckBox x:Name="WebBlockAdsAndAiBox" Style="{StaticResource JbCheckBox}" Content="启用网页净化（拦截广告网络 + 隐藏 Google AI 摘要 + 过滤垃圾站，结果旁可一键拉黑）" Margin="0,0,0,8" Checked="WebPurifyOptChanged" Unchecked="WebPurifyOptChanged" />
+                        <TextBlock Text="屏蔽域名黑名单（每行一个域名，搜索时自动隐藏且拦截其请求）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
+                        <Border Height="92" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,6">
+                            <TextBox x:Name="WebBlockedDomainsBox" Background="Transparent" Foreground="{StaticResource JbText}" BorderThickness="0" Padding="8,6" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Button Content="保存黑名单" Style="{StaticResource JbBtn}" Margin="0,0,8,0" Click="SaveWebBlockedDomains_Click" />
+                            <Button Content="恢复默认黑名单" Style="{StaticResource JbBtn}" Click="ResetWebBlockedDomains_Click" />
+                        </StackPanel>
                         <TextBlock Text="外部文本脚本编辑器命令（留空使用 Notepad；支持 {file}，例如 code &quot;{file}&quot;）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
                         <DockPanel Margin="0,0,0,14">
                             <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="SaveScriptEditor_Click" />

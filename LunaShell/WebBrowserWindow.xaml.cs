@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using Microsoft.Web.WebView2.Wpf;
@@ -154,13 +155,62 @@ namespace LunaShell
         private BrowserTab _activeTab;
         private bool _isClosed;
         private bool _tempTopmostForMagpie;
+        private bool _uiReady;
 
         public WebBrowserWindow()
         {
             InitializeComponent();
             TabsStrip.ItemsSource = _tabs;
+            ApplyAdaptiveWindowSize();
+            LoadToolbarState();
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
             PreviewKeyDown += Browser_PreviewKeyDown;
+            _uiReady = true;
+        }
+
+        private void ApplyAdaptiveWindowSize()
+        {
+            var wa = SystemParameters.WorkArea;
+            var cfg = SharedWebViewEnv.Config;
+            double targetW = cfg.BrowserWidth >= 680 ? cfg.BrowserWidth : Math.Round(Math.Clamp(wa.Width * 0.80, 680, 1260));
+            double targetH = cfg.BrowserHeight >= 420 ? cfg.BrowserHeight : Math.Round(Math.Clamp(wa.Height * 0.84, 420, 780));
+            Width = Math.Min(targetW, Math.Max(MinWidth, wa.Width - 24));
+            Height = Math.Min(targetH, Math.Max(MinHeight, wa.Height - 24));
+            Left = wa.Left + Math.Max(0, (wa.Width - Width) / 2);
+            Top = wa.Top + Math.Max(0, (wa.Height - Height) / 2);
+            if (cfg.BrowserMaximized)
+                WindowState = WindowState.Maximized;
+        }
+
+        private void LoadToolbarState()
+        {
+            string eng = SharedWebViewEnv.Config.BrowserSearchEngine ?? "google";
+            foreach (ComboBoxItem item in EngineBox.Items)
+            {
+                if (item.Tag?.ToString() == eng) { EngineBox.SelectedItem = item; break; }
+            }
+            if (EngineBox.SelectedItem == null && EngineBox.Items.Count > 0)
+                EngineBox.SelectedIndex = 0;
+            UpdatePurifyButtonVisual();
+        }
+
+        private void UpdatePurifyButtonVisual()
+        {
+            bool on = SharedWebViewEnv.Config.WebBlockAdsAndAi;
+            PurifyToggleBtn.Content = on ? "🛡 净化:开" : "🛡 净化:关";
+            PurifyToggleBtn.Opacity = on ? 1.0 : 0.65;
+        }
+
+        private void SaveWindowMetrics()
+        {
+            var cfg = SharedWebViewEnv.Config;
+            cfg.BrowserMaximized = WindowState == WindowState.Maximized;
+            if (WindowState == WindowState.Normal)
+            {
+                cfg.BrowserWidth = Width;
+                cfg.BrowserHeight = Height;
+            }
+            SharedWebViewEnv.SaveConfig();
         }
 
         public static void OpenUrl(string url, bool newWindow = false)
@@ -235,6 +285,7 @@ namespace LunaShell
                 wv.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
                 wv.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
                 await wv.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
+                await WebContentFilter.AttachAsync(wv.CoreWebView2);
 
                 wv.CoreWebView2.NewWindowRequested += (_, e) =>
                 {
@@ -313,7 +364,29 @@ namespace LunaShell
                 return input;
             if (!input.Contains(' ') && input.Contains('.'))
                 return "https://" + input;
-            return $"https://www.google.co.jp/search?q={Uri.EscapeDataString(input)}&udm=14";
+            return WebContentFilter.BuildSearchUrl(SharedWebViewEnv.Config.BrowserSearchEngine ?? "google", input);
+        }
+
+        private void EngineBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_uiReady) return;
+            if (EngineBox.SelectedItem is ComboBoxItem item && item.Tag is string eng)
+            {
+                SharedWebViewEnv.Config.BrowserSearchEngine = eng;
+                SharedWebViewEnv.SaveConfig();
+            }
+        }
+
+        private async void PurifyToggleBtn_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.WebBlockAdsAndAi = !SharedWebViewEnv.Config.WebBlockAdsAndAi;
+            SharedWebViewEnv.SaveConfig();
+            UpdatePurifyButtonVisual();
+            foreach (var t in _tabs)
+            {
+                if (t.WebView.CoreWebView2 != null)
+                    await WebContentFilter.PushSettingsToPageAsync(t.WebView.CoreWebView2);
+            }
         }
 
         private void Browser_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -394,6 +467,7 @@ namespace LunaShell
 
         protected override void OnClosing(CancelEventArgs e)
         {
+            SaveWindowMetrics();
             _isClosed = true;
             if (ReferenceEquals(_shared, this)) _shared = null;
             foreach (var t in _tabs.ToList())

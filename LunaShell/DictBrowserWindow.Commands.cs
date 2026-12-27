@@ -95,8 +95,8 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
                 "weblio" => $"https://www.weblio.jp/content/{q}",
                 "pixiv" => $"https://dic.pixiv.net/a/{q}",
                 "wiki" => $"https://ja.wikipedia.org/wiki/{q}",
-                "custom" => (SharedWebViewEnv.Config.CustomSearchUrl ?? "https://www.google.co.jp/search?q={q}&udm=14").Replace("{q}", q),
-                _ => $"https://www.google.co.jp/search?q={q}&udm=14",
+                "custom" => WebContentFilter.BuildSearchUrl("custom", word),
+                _ => WebContentFilter.BuildSearchUrl("google", word),
             };
         }
 

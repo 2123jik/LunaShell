@@ -4,7 +4,7 @@
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="LunaShell 零AI查词浏览器"
         WindowStyle="None" ResizeMode="CanResize"
-        Width="1280" Height="780" MinWidth="760" MinHeight="460"
+        Width="1040" Height="640" MinWidth="680" MinHeight="420"
         Background="{StaticResource JbBgBase}"
         WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>

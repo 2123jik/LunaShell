@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="LunaShell 内置浏览器"
         WindowStyle="None" ResizeMode="CanResize"
-        Width="1280" Height="820" MinWidth="760" MinHeight="480"
+        Width="1040" Height="640" MinWidth="680" MinHeight="420"
         Background="{StaticResource JbBgBase}"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="Manual">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
     </WindowChrome.WindowChrome>
@@ -13,7 +13,7 @@
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="38" />
-                <RowDefinition Height="38" />
+                <RowDefinition Height="40" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
@@ -67,7 +67,7 @@
                 </DockPanel>
             </DockPanel>
 
-            <!-- 地址栏与快捷站点 -->
+            <!-- 地址栏、引擎切换、去广告/AI 开关与快捷站点 -->
             <DockPanel Grid.Row="1" Background="#232529" LastChildFill="True">
                 <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource JbBorder}" />
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="8,4,6,4" VerticalAlignment="Center">
@@ -76,8 +76,17 @@
                     <Button Content="↻" Style="{StaticResource JbIconBtn}" Click="NavReload_Click" ToolTip="刷新 (F5)" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,4,8,4" VerticalAlignment="Center">
-                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="9,3" Margin="0,0,4,0" Click="OpenVndbTab_Click" ToolTip="新标签页打开 VNDB" />
-                    <Button Content="Bangumi" Style="{StaticResource JbBtn}" Padding="9,3" Click="OpenBangumiTab_Click" ToolTip="新标签页打开 Bangumi" />
+                    <ComboBox x:Name="EngineBox" Style="{StaticResource JbComboBox}" Width="128" Margin="0,0,6,0" SelectionChanged="EngineBox_SelectionChanged" ToolTip="地址栏搜词使用的搜索引擎">
+                        <ComboBoxItem Content="Google 无AI" Tag="google" />
+                        <ComboBoxItem Content="Google 纯词典" Tag="google_clean" />
+                        <ComboBoxItem Content="DuckDuckGo" Tag="ddg" />
+                        <ComboBoxItem Content="Startpage" Tag="startpage" />
+                        <ComboBoxItem Content="SearXNG" Tag="searx" />
+                        <ComboBoxItem Content="自定义引擎" Tag="custom" />
+                    </ComboBox>
+                    <Button x:Name="PurifyToggleBtn" Content="🛡 净化:开" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="PurifyToggleBtn_Click" ToolTip="开关广告拦截、AI摘要隐藏与垃圾站过滤" />
+                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="OpenVndbTab_Click" ToolTip="新标签页打开 VNDB" />
+                    <Button Content="Bangumi" Style="{StaticResource JbBtn}" Padding="8,3" Click="OpenBangumiTab_Click" ToolTip="新标签页打开 Bangumi" />
                 </StackPanel>
                 <TextBox x:Name="AddressBox" Style="{StaticResource JbTextBox}" Margin="0,4"
                          KeyDown="AddressBox_KeyDown" ToolTip="输入网址或搜索词 (Ctrl+L)" />

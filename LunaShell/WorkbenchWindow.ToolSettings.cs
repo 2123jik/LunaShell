@@ -156,6 +156,49 @@ namespace LunaShell
             AppLog.Write("已保存自定义搜索引擎 URL");
         }
 
+        private void BrowserEngineDefaultBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready) return;
+            if (BrowserEngineDefaultBox.SelectedItem is ComboBoxItem item && item.Tag is string eng)
+            {
+                SharedWebViewEnv.Config.BrowserSearchEngine = eng;
+                SharedWebViewEnv.SaveConfig();
+            }
+        }
+
+        private void SearchPreset_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn || btn.Tag is not string tpl) return;
+            CustomUrlBox.Text = tpl;
+            SharedWebViewEnv.Config.CustomSearchUrl = tpl;
+            SharedWebViewEnv.Config.BrowserSearchEngine = "custom";
+            SharedWebViewEnv.SaveConfig();
+            RefreshSettingsUI();
+            AppLog.Write($"已套用搜索引擎模板: {btn.Content}");
+        }
+
+        private void WebPurifyOptChanged(object sender, RoutedEventArgs e)
+        {
+            if (!_ready) return;
+            SharedWebViewEnv.Config.WebBlockAdsAndAi = WebBlockAdsAndAiBox.IsChecked == true;
+            SharedWebViewEnv.SaveConfig();
+        }
+
+        private void SaveWebBlockedDomains_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.WebBlockedDomains = WebBlockedDomainsBox.Text ?? "";
+            SharedWebViewEnv.SaveConfig();
+            AppLog.Write("已保存网页黑名单过滤域名");
+        }
+
+        private void ResetWebBlockedDomains_Click(object sender, RoutedEventArgs e)
+        {
+            WebBlockedDomainsBox.Text = WebContentFilter.DefaultBlockedDomains;
+            SharedWebViewEnv.Config.WebBlockedDomains = WebContentFilter.DefaultBlockedDomains;
+            SharedWebViewEnv.SaveConfig();
+            AppLog.Write("已恢复默认网页屏蔽域名列表");
+        }
+
         private void SaveScriptEditor_Click(object sender, RoutedEventArgs e)
         {
             SharedWebViewEnv.Config.ScriptEditorCmd = (ScriptEditorCmdBox.Text ?? "").Trim();

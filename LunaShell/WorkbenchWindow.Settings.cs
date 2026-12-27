@@ -79,6 +79,18 @@ namespace LunaShell
             MagpieRestoreBackBox.IsChecked = c.MagpieRestoreOnBack;
 
             CustomUrlBox.Text = c.CustomSearchUrl ?? "";
+            if (BrowserEngineDefaultBox != null)
+            {
+                string bEng = string.IsNullOrWhiteSpace(c.BrowserSearchEngine) ? "google" : c.BrowserSearchEngine;
+                foreach (ComboBoxItem item in BrowserEngineDefaultBox.Items)
+                {
+                    if (item.Tag?.ToString() == bEng) { BrowserEngineDefaultBox.SelectedItem = item; break; }
+                }
+            }
+            if (WebBlockAdsAndAiBox != null)
+                WebBlockAdsAndAiBox.IsChecked = c.WebBlockAdsAndAi;
+            if (WebBlockedDomainsBox != null)
+                WebBlockedDomainsBox.Text = c.WebBlockedDomains ?? "";
             ScriptEditorCmdBox.Text = c.ScriptEditorCmd ?? "";
             RefreshLeProfilePresets();
 

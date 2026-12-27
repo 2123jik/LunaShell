@@ -18,6 +18,7 @@ namespace LunaShell
 
         public WebView2 WebView { get; }
         public Task InitTask { get; set; }
+        public bool IsReady { get; set; }
 
         public string Title
         {
@@ -161,6 +162,12 @@ namespace LunaShell
         {
             InitializeComponent();
             TabsStrip.ItemsSource = _tabs;
+            SourceInitialized += (_, __) =>
+            {
+                var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+                if (src?.CompositionTarget != null)
+                    src.CompositionTarget.BackgroundColor = System.Windows.Media.Color.FromRgb(30, 31, 34);
+            };
             ApplyAdaptiveWindowSize();
             LoadToolbarState();
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
@@ -269,7 +276,12 @@ namespace LunaShell
             if (_isClosed) return;
 
             string target = string.IsNullOrWhiteSpace(url) ? "https://vndb.org/" : url.Trim();
-            var wv = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 30, 31, 34) };
+            var wv = new WebView2
+            {
+                DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 30, 31, 34),
+                Visibility = Visibility.Hidden,
+                IsHitTestVisible = false
+            };
             BrowserHost.Children.Add(wv);
 
             var tab = new BrowserTab(wv) { Title = target };
@@ -286,6 +298,24 @@ namespace LunaShell
                 wv.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
                 await wv.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
                 await WebContentFilter.AttachAsync(wv.CoreWebView2);
+
+                void RevealTab()
+                {
+                    if (tab.IsReady || _isClosed || !_tabs.Contains(tab)) return;
+                    tab.IsReady = true;
+                    bool isActive = ReferenceEquals(_activeTab, tab);
+                    tab.WebView.Visibility = isActive ? Visibility.Visible : Visibility.Hidden;
+                    tab.WebView.IsHitTestVisible = isActive;
+                }
+
+                EventHandler<Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs> firstNav = null;
+                firstNav = (_, __) =>
+                {
+                    wv.CoreWebView2.NavigationCompleted -= firstNav;
+                    RevealTab();
+                };
+                wv.CoreWebView2.NavigationCompleted += firstNav;
+                _ = Task.Delay(450).ContinueWith(_ => Dispatcher.BeginInvoke(RevealTab));
 
                 wv.CoreWebView2.NewWindowRequested += (_, e) =>
                 {
@@ -328,7 +358,9 @@ namespace LunaShell
             {
                 bool active = ReferenceEquals(t, tab);
                 t.IsActive = active;
-                t.WebView.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+                bool show = active && t.IsReady;
+                t.WebView.Visibility = show ? Visibility.Visible : Visibility.Hidden;
+                t.WebView.IsHitTestVisible = show;
             }
             Title = $"{tab.Title} - LunaShell 浏览器";
             if (!AddressBox.IsKeyboardFocused)

@@ -44,6 +44,7 @@ namespace LunaShell
         public OverlayWindow()
         {
             InitializeComponent();
+            OverlayView.DefaultBackgroundColor = Color.Transparent;
             Topmost = SharedWebViewEnv.Config.Topmost;
             RestorePositionSafe();
             Loaded += async (_, __) => await InitAsync();
@@ -62,6 +63,7 @@ namespace LunaShell
                 await OverlayView.EnsureCoreWebView2Async(env);
                 try
                 {
+                    OverlayView.CoreWebView2.Profile.PreferredColorScheme = Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark;
                     await SharedWebViewEnv.EnsureYomitanAsync(OverlayView.CoreWebView2.Profile);
                 }
                 catch (Exception ex)

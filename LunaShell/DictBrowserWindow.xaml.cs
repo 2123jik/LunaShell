@@ -26,6 +26,15 @@ namespace LunaShell
         public DictBrowserWindow(Action onOpenPalette)
         {
             InitializeComponent();
+            var bg = System.Drawing.Color.FromArgb(255, 30, 31, 34);
+            YomitanView.DefaultBackgroundColor = bg;
+            WebPane.DefaultBackgroundColor = bg;
+            SourceInitialized += (_, __) =>
+            {
+                var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+                if (src?.CompositionTarget != null)
+                    src.CompositionTarget.BackgroundColor = System.Windows.Media.Color.FromRgb(30, 31, 34);
+            };
             _onOpenPalette = onOpenPalette;
             _currentEngine = SharedWebViewEnv.Config.DefaultEngine ?? "google";
             var wa = SystemParameters.WorkArea;
@@ -198,10 +207,17 @@ namespace LunaShell
             await YomitanView.EnsureCoreWebView2Async(env);
             await WebPane.EnsureCoreWebView2Async(env);
 
+            try
+            {
+                YomitanView.CoreWebView2.Profile.PreferredColorScheme = Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark;
+            }
+            catch { }
+
             WebPane.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
             WebPane.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
             YomitanView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
             YomitanView.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
+            await YomitanView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(WebContentFilter.NoWhiteFlashScript);
             await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
 
             await WebContentFilter.AttachAsync(WebPane.CoreWebView2);
@@ -219,11 +235,44 @@ namespace LunaShell
                 }
             };
             _yomitanId = await SharedWebViewEnv.EnsureYomitanAsync(YomitanView.CoreWebView2.Profile);
+
+            RevealAfterFirstPaint(YomitanView);
+            RevealAfterFirstPaint(WebPane);
+
             if (string.IsNullOrEmpty(_yomitanId))
                 ShowYomitanHint();
             else if (string.IsNullOrEmpty(_currentWord))
                 YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html");
+
+            if (string.IsNullOrEmpty(_currentWord))
+            {
+                WebPane.CoreWebView2.NavigateToString(
+                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅</div></body></html>");
+            }
             OnYomitanChanged?.Invoke();
+        }
+
+        private static void RevealAfterFirstPaint(Microsoft.Web.WebView2.Wpf.WebView2 wv)
+        {
+            if (wv.Visibility == Visibility.Visible) return;
+            bool revealed = false;
+            void Reveal()
+            {
+                if (revealed) return;
+                revealed = true;
+                wv.Visibility = Visibility.Visible;
+            }
+            if (wv.CoreWebView2 != null)
+            {
+                EventHandler<Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs> h = null;
+                h = (_, __) =>
+                {
+                    wv.CoreWebView2.NavigationCompleted -= h;
+                    Reveal();
+                };
+                wv.CoreWebView2.NavigationCompleted += h;
+            }
+            _ = Task.Delay(450).ContinueWith(_ => wv.Dispatcher.BeginInvoke(Reveal));
         }
 
         public async Task LookupAsync(string word, long gameHwnd)

@@ -79,13 +79,17 @@
                             <Button Content="重选拓展" Style="{StaticResource JbBtn}" Padding="6,1" FontSize="11" Margin="0,2,6,2" Click="LoadYomitanBtn_Click" />
                         </StackPanel>
                     </DockPanel>
-                    <wv2:WebView2 x:Name="YomitanView" Grid.Row="1" />
+                    <Grid Grid.Row="1" Background="{StaticResource JbBgBase}">
+                        <wv2:WebView2 x:Name="YomitanView" Visibility="Hidden" />
+                    </Grid>
                 </Grid>
 
                 <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" Background="{StaticResource JbBorder}" />
 
                 <!-- 右栏：零 AI 网页参考 -->
-                <wv2:WebView2 x:Name="WebPane" Grid.Column="2" />
+                <Grid Grid.Column="2" Background="{StaticResource JbBgBase}">
+                    <wv2:WebView2 x:Name="WebPane" Visibility="Hidden" />
+                </Grid>
             </Grid>
         </Grid>
     </Border>

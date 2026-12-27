@@ -234,6 +234,7 @@ static int Run(string[] args)
         }
     }
 
+    int buildExitCode = 0;
     if (!opt.NoBuild)
     {
         var sln = FindSolutionFile(repoRoot);
@@ -243,11 +244,19 @@ static int Run(string[] args)
             var buildCode = RunLive("dotnet", ["build", sln, "-c", opt.Config], repoRoot);
             if (buildCode != 0)
             {
-                RollbackChanges(repoRoot, backups, untrackedBefore);
-                WriteLineColor("\n[FAIL] 编译失败，已按字节快照无损回滚，并阻断 commit/push。", ConsoleColor.Red);
-                return buildCode;
+                if (opt.RollbackOnFail)
+                {
+                    RollbackChanges(repoRoot, backups, untrackedBefore);
+                    WriteLineColor("\n[FAIL] 编译失败，已按字节快照无损回滚（--rollback），并阻断 commit/push。", ConsoleColor.Red);
+                    return buildCode;
+                }
+                buildExitCode = buildCode;
+                WriteLineColor("\n[WARN] 编译失败，保留改动并提交为 wip（已阻断 push/PR，随时可用 git reset --hard HEAD~1 回退）。", ConsoleColor.Yellow);
             }
-            WriteLineColor($"[OK] 编译通过 ({opt.Config})。", ConsoleColor.Green);
+            else
+            {
+                WriteLineColor($"[OK] 编译通过 ({opt.Config})。", ConsoleColor.Green);
+            }
         }
 
         if (appliedFiles.Any(f => f.StartsWith("tools/PatchShip/", StringComparison.OrdinalIgnoreCase)))
@@ -259,11 +268,19 @@ static int Run(string[] args)
                 var psCode = RunLive("dotnet", ["build", psProj, "-c", opt.Config], repoRoot);
                 if (psCode != 0)
                 {
-                    RollbackChanges(repoRoot, backups, untrackedBefore);
-                    WriteLineColor("\n[FAIL] PatchShip 编译失败，已按字节快照无损回滚。", ConsoleColor.Red);
-                    return psCode;
+                    if (opt.RollbackOnFail)
+                    {
+                        RollbackChanges(repoRoot, backups, untrackedBefore);
+                        WriteLineColor("\n[FAIL] PatchShip 编译失败，已按字节快照无损回滚（--rollback）。", ConsoleColor.Red);
+                        return psCode;
+                    }
+                    if (buildExitCode == 0) buildExitCode = psCode;
+                    WriteLineColor("\n[WARN] PatchShip 编译失败，保留改动并提交为 wip。", ConsoleColor.Yellow);
                 }
-                WriteLineColor("[OK] PatchShip 编译通过（更新全局命令请重新 pack + tool update）。", ConsoleColor.Green);
+                else
+                {
+                    WriteLineColor("[OK] PatchShip 编译通过（更新全局命令请重新 pack + tool update）。", ConsoleColor.Green);
+                }
             }
         }
     }
@@ -283,13 +300,18 @@ static int Run(string[] args)
                     ? $"chore: update {Path.GetFileName(appliedFiles[0])}"
                     : $"chore: update {Path.GetFileName(appliedFiles[0])} (+{appliedFiles.Count - 1} files)");
             var commitMsg = opt.Message ?? autoMsg;
+            if (buildExitCode != 0 && !commitMsg.StartsWith("wip", StringComparison.OrdinalIgnoreCase))
+                commitMsg = $"wip: {commitMsg} [build failed]";
             if (RunLive("git", ["add", "-A", "--", .. appliedFiles], repoRoot) != 0)
                 throw new InvalidOperationException("git add 失败。");
             if (RunLive("git", ["commit", "-m", commitMsg, "--", .. appliedFiles], repoRoot) != 0)
                 throw new InvalidOperationException("git commit 失败。");
-            WriteLineColor($"[OK] 已提交 ({appliedFiles.Count} 文件): {commitMsg}", ConsoleColor.Green);
+            WriteLineColor($"[OK] 已提交 ({appliedFiles.Count} 文件): {commitMsg}", buildExitCode == 0 ? ConsoleColor.Green : ConsoleColor.Yellow);
         }
     }
+
+    if (buildExitCode != 0)
+        return buildExitCode;
 
     if (opt.CreatePr)
     {
@@ -718,6 +740,7 @@ static void PrintHelp()
           pship --no-pre-commit       跳过改动前自动快照提交
           pship --no-build            跳过 dotnet build 验证
           pship --no-commit           只改文件不自动提交
+          pship --rollback            编译失败时回滚改动（默认保留并提交为 wip）
           pship --allow-placeholders  允许省略占位符（默认严禁）
           pship -m "msg"              覆盖提交信息
           pship -b branch             指定目标分支
@@ -926,6 +949,7 @@ static Options ParseArgs(string[] args)
             case "--no-build": o.NoBuild = true; break;
             case "--no-commit": o.NoCommit = true; break;
             case "--no-pre-commit": o.NoPreCommit = true; break;
+            case "--rollback": o.RollbackOnFail = true; break;
             case "--allow-placeholders": o.AllowPlaceholders = true; break;
             default: throw new ArgumentException($"未知参数: {args[i]}");
         }
@@ -950,6 +974,7 @@ sealed class Options
     public bool NoBuild;
     public bool NoCommit;
     public bool NoPreCommit;
+    public bool RollbackOnFail;
     public bool CreatePr;
     public bool AllowPlaceholders;
     public bool ShowHelp;

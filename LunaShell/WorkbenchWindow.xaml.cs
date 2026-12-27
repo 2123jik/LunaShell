@@ -142,10 +142,20 @@ namespace LunaShell
             NavVoice.Background = page == "voice" ? sel : Brushes.Transparent;
             NavSettings.Background = page == "settings" ? sel : Brushes.Transparent;
             if (page == "games") RefreshGamesList();
+            if (page == "hook") RefreshProcesses();
             if (page == "history") RefreshHistoryGameCombo();
             if (page == "scripts") RefreshScriptGamesCombo();
             Show();
             Activate();
+        }
+
+        private void SbHook_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => SwitchPage("hook");
+        private void SbHistory_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => SwitchPage("history");
+        private void SbPalette_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => _onOpenPalette?.Invoke();
+        private void SbYomitan_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (_isYomitanReady?.Invoke() == true) _onLookup?.Invoke("");
+            else _onLoadYomitan?.Invoke();
         }
 
         public void UpdateStatusBar()

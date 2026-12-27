@@ -44,14 +44,33 @@ namespace LunaShell
             double targetH = (cfgH >= 420 && cfgH != 780) ? cfgH : Math.Round(Math.Clamp(wa.Height * 0.82, 420, 760));
             Width = Math.Min(targetW, Math.Max(MinWidth, wa.Width - 24));
             Height = Math.Min(targetH, Math.Max(MinHeight, wa.Height - 24));
-            Left = wa.Left + Math.Max(0, (wa.Width - Width) / 2);
-            Top = wa.Top + Math.Max(0, (wa.Height - Height) / 2);
+
+            double cfgL = SharedWebViewEnv.Config.DictLeft;
+            double cfgT = SharedWebViewEnv.Config.DictTop;
+            double vx = SystemParameters.VirtualScreenLeft;
+            double vy = SystemParameters.VirtualScreenTop;
+            double vw = SystemParameters.VirtualScreenWidth;
+            double vh = SystemParameters.VirtualScreenHeight;
+            if (double.IsFinite(cfgL) && double.IsFinite(cfgT) &&
+                cfgL >= vx - 40 && cfgL <= vx + vw - 120 &&
+                cfgT >= vy - 40 && cfgT <= vy + vh - 80)
+            {
+                Left = cfgL;
+                Top = cfgT;
+            }
+            else
+            {
+                Left = wa.Left + Math.Max(0, (wa.Width - Width) / 2);
+                Top = wa.Top + Math.Max(0, (wa.Height - Height) / 2);
+            }
+
             if (SharedWebViewEnv.Config.DictSplitWidth >= 240)
                 LeftCol.Width = new GridLength(Math.Min(SharedWebViewEnv.Config.DictSplitWidth, Width * 0.55));
             UpdateEngineHighlight();
 
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
             PreviewKeyDown += Dict_PreviewKeyDown;
+            KeyDown += Dict_PreviewKeyDown;
         }
 
         public void ForceClose()
@@ -67,6 +86,8 @@ namespace LunaShell
             {
                 SharedWebViewEnv.Config.DictWidth = Width;
                 SharedWebViewEnv.Config.DictHeight = Height;
+                SharedWebViewEnv.Config.DictLeft = Left;
+                SharedWebViewEnv.Config.DictTop = Top;
             }
             if (LeftCol.ActualWidth >= 260)
                 SharedWebViewEnv.Config.DictSplitWidth = LeftCol.ActualWidth;
@@ -226,9 +247,17 @@ namespace LunaShell
             {
                 if (WebPane.Source != null && !SearchBox.IsKeyboardFocused)
                 {
-                    DictWordBadge.Text = WebPane.Source.Host;
-                    if (WebPane.Source.Host.Equals("vndb.org", StringComparison.OrdinalIgnoreCase) ||
-                        WebPane.Source.Host.EndsWith(".vndb.org", StringComparison.OrdinalIgnoreCase))
+                    string host = WebPane.Source.Host;
+                    if (!string.IsNullOrEmpty(host))
+                    {
+                        bool isUrl = _currentWord.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                                     _currentWord.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+                        DictWordBadge.Text = (string.IsNullOrEmpty(_currentWord) || isUrl)
+                            ? host
+                            : $"查词: {_currentWord} ({host})";
+                    }
+                    if (host.Equals("vndb.org", StringComparison.OrdinalIgnoreCase) ||
+                        host.EndsWith(".vndb.org", StringComparison.OrdinalIgnoreCase))
                     {
                         SearchBox.Text = WebPane.Source.AbsoluteUri;
                     }
@@ -293,6 +322,7 @@ namespace LunaShell
             await EnsureInitializedAsync();
             if (string.IsNullOrEmpty(word))
             {
+                DictWordBadge.Text = "";
                 if (!string.IsNullOrEmpty(_yomitanId) &&
                     (YomitanView.Source == null || YomitanView.Source.AbsoluteUri == "about:blank"))
                 {

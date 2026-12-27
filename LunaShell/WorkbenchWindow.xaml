@@ -90,11 +90,7 @@
                             <StackPanel x:Name="GameQuickBar" Orientation="Horizontal">
                                 <Button Content="▶ 启动并 Hook" Style="{StaticResource JbPrimaryBtn}" Margin="6,0,6,0" Click="GameLaunch_Click" />
                                 <Button Content="VNDB 刮削" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameVndb_Click" />
-                                <Button Content="VNDB 主页" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameOpenVndb_Click" />
-                                <Button Content="台词库" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameViewLines_Click" />
-                                <Button Content="脚本" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameEditScript_Click" />
-                                <Button x:Name="GameToggleDetailBtn" Content="⚙ 属性/配置" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="GameToggleDetail_Click" />
-                                <Button Content="删除" Style="{StaticResource JbDangerBtn}" Click="GameDelete_Click" />
+                                <Button x:Name="GameToggleDetailBtn" Content="⚙ 属性/配置" Style="{StaticResource JbBtn}" Click="GameToggleDetail_Click" />
                             </StackPanel>
                         </StackPanel>
                         <Grid Margin="4,0,0,0">
@@ -251,7 +247,6 @@
                                         <DockPanel Margin="0,0,0,7">
                                             <TextBlock Text="VNDB / 链接" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
                                             <Button DockPanel.Dock="Right" Content="外部" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndbExternal_Click" ToolTip="在系统默认浏览器中打开 VNDB" />
-                                            <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndb_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
                                             <Button DockPanel.Dock="Right" Content="刮削" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameFetchVndbDirect_Click" ToolTip="按输入链接直接拉取元数据与封面" />
                                             <TextBox x:Name="DetailVndbBox" Style="{StaticResource JbTextBox}" KeyDown="DetailVndbBox_KeyDown" />
                                         </DockPanel>
@@ -378,14 +373,14 @@
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="在脚本台调试" Style="{StaticResource JbBtn}" Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center" Click="HookTestScript_Click" />
                                 <StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="最新裸文本: " Foreground="{StaticResource JbTextMuted}" FontSize="11" />
-                                        <TextBlock x:Name="TbLiveRaw" Text="-" Foreground="#A5ABB6" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="520" />
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                        <TextBlock Text="入库最终句: " Foreground="{StaticResource JbAccent}" FontSize="11.5" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="TbLiveFinal" Text="-" Foreground="{StaticResource JbText}" FontSize="11.5" TextTrimming="CharacterEllipsis" MaxWidth="520" />
-                                    </StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="最新裸文本: " Foreground="{StaticResource JbTextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="TbLiveRaw" Text="-" Foreground="#A5ABB6" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,2,0,0">
+                                        <TextBlock DockPanel.Dock="Left" Text="入库最终句: " Foreground="{StaticResource JbAccent}" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="TbLiveFinal" Text="-" Foreground="{StaticResource JbText}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -445,6 +440,7 @@
                             </DockPanel>
                             <DockPanel>
                                 <TextBlock Text="最终入库:" Width="74" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Content="删除" Style="{StaticResource JbDangerBtn}" Padding="8,3" Margin="6,0,0,0" Click="HistDelete_Click" ToolTip="删除当前选中的单条台词" />
                                 <Button DockPanel.Dock="Right" Content="保存修正到数据库" Style="{StaticResource JbPrimaryBtn}" Padding="10,3" Margin="6,0,0,0" Click="HistSaveEdit_Click" />
                                 <TextBox x:Name="HistEditSpeakerBox" Width="120" Style="{StaticResource JbTextBox}" Margin="0,0,6,0" ToolTip="说话人" />
                                 <TextBox x:Name="HistEditTextBox" Style="{StaticResource JbTextBox}" ToolTip="最终台词文本" />
@@ -465,7 +461,7 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Content="保存并热重载 (Ctrl+S)" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,6,0" Click="ScriptSave_Click" />
                             <Button Content="外部编辑器" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="ScriptOpenExternal_Click" />
-                            <Button Content="重洗该游戏数据库" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="ScriptRewashDb_Click" ToolTip="按当前脚本重新清洗该游戏在 SQLite 中已保存的全部裸文本并更新最终台词" />
+                            <Button x:Name="ScriptRewashDbBtn" Content="重洗该游戏数据库" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="ScriptRewashDb_Click" ToolTip="按当前脚本重新清洗该游戏在 SQLite 中已保存的全部裸文本并更新最终台词" />
                             <Button Content="重置模板" Style="{StaticResource JbDangerBtn}" Click="ScriptReset_Click" />
                         </StackPanel>
                         <TextBlock x:Name="ScriptPathLabel" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -553,9 +549,9 @@
                             </StackPanel>
                         </Border>
 
-                        <CheckBox x:Name="VoiceRepairEnableBox" Style="{StaticResource JbCheckBox}" Content="启用关键词门控语音修复" Margin="0,0,0,8" />
-                        <CheckBox x:Name="VoiceAutoCapBox" Style="{StaticResource JbCheckBox}" Content="Hook 命中瞬间自动抓取游戏输出音频 (1000ms 预录 + 自适应尾音截断)" Margin="0,0,0,8" />
-                        <CheckBox x:Name="VoiceAutoPlayBox" Style="{StaticResource JbCheckBox}" Content="修复完成后自动试听输出音频" Margin="0,0,0,14" />
+                        <CheckBox x:Name="VoiceRepairEnableBox" Style="{StaticResource JbCheckBox}" Content="启用关键词门控语音修复" Margin="0,0,0,8" Checked="VoiceOptChanged" Unchecked="VoiceOptChanged" />
+                        <CheckBox x:Name="VoiceAutoCapBox" Style="{StaticResource JbCheckBox}" Content="Hook 命中瞬间自动抓取游戏输出音频 (1000ms 预录 + 自适应尾音截断)" Margin="0,0,0,8" Checked="VoiceOptChanged" Unchecked="VoiceOptChanged" />
+                        <CheckBox x:Name="VoiceAutoPlayBox" Style="{StaticResource JbCheckBox}" Content="修复完成后自动试听输出音频" Margin="0,0,0,14" Checked="VoiceOptChanged" Unchecked="VoiceOptChanged" />
 
                         <DockPanel Margin="0,0,0,8">
                             <TextBlock Text="监听语音目录" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
@@ -847,13 +843,13 @@
             <Border Grid.Row="2" Background="#26282C" BorderBrush="{StaticResource JbBorder}" BorderThickness="0,1,0,0" Padding="10,0">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="SbCodepage" Text="CP: 932" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="12,0,0,0" />
-                        <TextBlock x:Name="SbYomitan" Text="Yomitan: 检测中" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="12,0,0,0" />
-                        <TextBlock Text="Ctrl+K 命令面板" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="12,0,0,0" />
+                        <TextBlock x:Name="SbCodepage" Text="CP: 932" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="12,0,0,0" Cursor="Hand" MouseLeftButtonUp="SbHook_Click" ToolTip="点击跳转到 Hook 工作台" />
+                        <TextBlock x:Name="SbYomitan" Text="Yomitan: 检测中" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="12,0,0,0" Cursor="Hand" MouseLeftButtonUp="SbYomitan_Click" ToolTip="点击打开查词或加载 Yomitan" />
+                        <TextBlock Text="Ctrl+K 命令面板" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="12,0,0,0" Cursor="Hand" MouseLeftButtonUp="SbPalette_Click" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="SbThreads" Text="活跃线程: 0" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,14,0" />
-                        <TextBlock x:Name="SbHistory" Text="台词库: 0 句" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,14,0" />
+                        <TextBlock x:Name="SbThreads" Text="活跃线程: 0" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,14,0" Cursor="Hand" MouseLeftButtonUp="SbHook_Click" />
+                        <TextBlock x:Name="SbHistory" Text="台词库: 0 句" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,14,0" Cursor="Hand" MouseLeftButtonUp="SbHistory_Click" />
                         <TextBlock x:Name="SbHint" Text="就绪" Foreground="#6FAF73" FontSize="11" />
                     </StackPanel>
                 </DockPanel>

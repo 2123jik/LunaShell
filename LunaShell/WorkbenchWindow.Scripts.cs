@@ -186,23 +186,32 @@ namespace LunaShell
 
         private void ScriptPushOverlay_Click(object sender, RoutedEventArgs e)
         {
-            ScriptSave_Click(sender, e);
+            ScriptTestRun_Click(sender, e);
             if (!string.IsNullOrWhiteSpace(TestTextOut.Text))
                 _onPushHistoryLine?.Invoke(TestSpeakerOut.Text, TestTextOut.Text);
         }
 
-        private void ScriptRewashDb_Click(object sender, RoutedEventArgs e)
+        private async void ScriptRewashDb_Click(object sender, RoutedEventArgs e)
         {
             var g = SelectedScriptGame();
             if (g == null) { MessageBox.Show("请先在左上角下拉框选择一个具体游戏。", "LunaShell", MessageBoxButton.OK, MessageBoxImage.Information); return; }
             if (MessageBox.Show($"确定使用当前脚本重新清洗「{g.Title}」在 SQLite 数据库中的全部历史台词吗？\n(判定 drop=true 的噪声行将被删除，其余行的说话人与最终文本将被更新)",
                 "LunaShell", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             ScriptSave_Click(sender, e);
-            var (updated, dropped, err) = TextScriptSandbox.ReprocessGameLines(g, ScriptCodeBox.Text ?? "");
-            if (!string.IsNullOrEmpty(err)) { MessageBox.Show(err, "重洗失败", MessageBoxButton.OK, MessageBoxImage.Error); return; }
-            _history.LoadFromDb();
-            RefreshGamesList(g.Id);
-            AppLog.Write($"已重洗「{g.Title}」台词库: 更新 {updated} 句, 过滤删除 {dropped} 句");
+            string code = ScriptCodeBox.Text ?? "";
+            ScriptRewashDbBtn.IsEnabled = false;
+            try
+            {
+                var (updated, dropped, err) = await System.Threading.Tasks.Task.Run(() => TextScriptSandbox.ReprocessGameLines(g, code));
+                if (!string.IsNullOrEmpty(err)) { MessageBox.Show(err, "重洗失败", MessageBoxButton.OK, MessageBoxImage.Error); return; }
+                _history.LoadFromDb();
+                RefreshGamesList(g.Id);
+                AppLog.Write($"已重洗「{g.Title}」台词库: 更新 {updated} 句, 过滤删除 {dropped} 句");
+            }
+            finally
+            {
+                ScriptRewashDbBtn.IsEnabled = true;
+            }
         }
     }
 }

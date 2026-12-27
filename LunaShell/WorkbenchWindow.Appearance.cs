@@ -89,10 +89,15 @@ namespace LunaShell
         private void FontColorBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (!_ready) return;
+            static bool ValidHex(string s) => System.Text.RegularExpressions.Regex.IsMatch(s, "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$");
+            string tc = (TextColorBox.Text ?? "").Trim();
+            string sc = (StrokeColorBox.Text ?? "").Trim();
+            string sbc = (SpeakerBgColorBox.Text ?? "").Trim();
+            if (!ValidHex(tc) || !ValidHex(sc) || !ValidHex(sbc)) return;
             var c = SharedWebViewEnv.Config;
-            c.TextColor = (TextColorBox.Text ?? "").Trim();
-            c.StrokeColor = (StrokeColorBox.Text ?? "").Trim();
-            c.SpeakerBgColor = (SpeakerBgColorBox.Text ?? "").Trim();
+            c.TextColor = tc;
+            c.StrokeColor = sc;
+            c.SpeakerBgColor = sbc;
             SharedWebViewEnv.SaveConfig();
             _onStyleUpdated?.Invoke();
         }

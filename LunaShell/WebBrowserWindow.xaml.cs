@@ -139,6 +139,7 @@ namespace LunaShell
             """;
 
         private static WebBrowserWindow _shared;
+        private static readonly System.Collections.Generic.List<WebBrowserWindow> _openWindows = new System.Collections.Generic.List<WebBrowserWindow>();
 
         private readonly ObservableCollection<BrowserTab> _tabs = new ObservableCollection<BrowserTab>();
         private BrowserTab _activeTab;
@@ -160,7 +161,27 @@ namespace LunaShell
             LoadToolbarState();
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
             PreviewKeyDown += Browser_PreviewKeyDown;
+            KeyDown += Browser_PreviewKeyDown;
+            _openWindows.Add(this);
             _uiReady = true;
+        }
+
+        public static void SyncPurifyAll()
+        {
+            var disp = Application.Current?.Dispatcher;
+            if (disp == null) return;
+            disp.BeginInvoke(async () =>
+            {
+                foreach (var w in _openWindows.ToArray())
+                {
+                    w.UpdatePurifyButtonVisual();
+                    foreach (var t in w._tabs.ToArray())
+                    {
+                        if (t.WebView.CoreWebView2 != null)
+                            await WebContentFilter.PushSettingsToPageAsync(t.WebView.CoreWebView2);
+                    }
+                }
+            });
         }
 
         private void ApplyAdaptiveWindowSize()
@@ -489,6 +510,7 @@ namespace LunaShell
         {
             SaveWindowMetrics();
             _isClosed = true;
+            _openWindows.Remove(this);
             if (ReferenceEquals(_shared, this)) _shared = null;
             foreach (var t in _tabs.ToList())
             {

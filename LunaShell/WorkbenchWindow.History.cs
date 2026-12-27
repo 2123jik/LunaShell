@@ -71,7 +71,22 @@ namespace LunaShell
             OpenScriptsPageWithRaw(g, string.IsNullOrEmpty(h.RawText) ? h.Text : h.RawText, h.HookCode, "");
         }
 
-        private void HistClear_Click(object sender, RoutedEventArgs e) => _history.Clear(SelectedHistoryGameId());
+        private void HistDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (HistoryList.SelectedItem is not HistoryEntry h) return;
+            _history.DeleteLineInMemory(h.Id);
+            AppLog.Write($"已删除台词 #{h.Id}");
+        }
+
+        private void HistClear_Click(object sender, RoutedEventArgs e)
+        {
+            long? gid = SelectedHistoryGameId();
+            string scope = gid.HasValue ? $"「{(HistGameFilterBox.SelectedItem as GameRecord)?.Title}」的" : "全部游戏的";
+            if (MessageBox.Show($"确定清空{scope}所有历史台词吗？此操作不可撤销。", "LunaShell",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+            _history.Clear(gid);
+        }
 
         private void HistExport_Click(object sender, RoutedEventArgs e)
         {

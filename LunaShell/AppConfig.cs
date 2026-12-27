@@ -50,6 +50,8 @@ namespace LunaShell
         public double DictWidth { get; set; } = 1040;
         public double DictHeight { get; set; } = 640;
         public double DictSplitWidth { get; set; } = 420;
+        public double DictLeft { get; set; } = double.NaN;
+        public double DictTop { get; set; } = double.NaN;
         public double BrowserWidth { get; set; } = 0;
         public double BrowserHeight { get; set; } = 0;
         public bool BrowserMaximized { get; set; } = false;
@@ -87,19 +89,19 @@ namespace LunaShell
             ["toggle_passthrough"] = "Alt+Shift+T",
             ["toggle_pause_hook"] = "Alt+Shift+P",
             ["open_workbench"] = "Alt+Shift+W",
-            ["screenshot"] = "Alt+Shift+S",
+            ["screenshot"] = "",
             ["latest_line"] = "Alt+Shift+Home",
             ["lookup_current"] = "Alt+Shift+L",
-            ["copy_full_line"] = "Alt+Shift+X",
-            ["reprocess_line"] = "Alt+Shift+R",
-            ["edit_game_script"] = "Alt+Shift+E",
-            ["open_games"] = "Alt+Shift+G",
-            ["open_history"] = "Alt+Shift+H",
-            ["toggle_topmost"] = "Alt+Shift+Y",
-            ["font_up"] = "Alt+Shift+OemPlus",
-            ["font_down"] = "Alt+Shift+OemMinus",
-            ["toggle_typewriter"] = "Alt+Shift+M",
-            ["clear_overlay"] = "Alt+Shift+Back",
+            ["copy_full_line"] = "",
+            ["reprocess_line"] = "",
+            ["edit_game_script"] = "",
+            ["open_games"] = "",
+            ["open_history"] = "",
+            ["toggle_topmost"] = "",
+            ["font_up"] = "",
+            ["font_down"] = "",
+            ["toggle_typewriter"] = "",
+            ["clear_overlay"] = "",
             ["toggle_magpie"] = "Alt+Shift+A"
         };
     }

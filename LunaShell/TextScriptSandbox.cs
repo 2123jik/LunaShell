@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace LunaShell
 {
@@ -41,7 +42,8 @@ namespace LunaShell
                 var engine = TextScriptEngine.CreateCompiledEngine(scriptCode);
                 var rows = LineDb.QueryLinesForGameAsc(game.Id);
                 string prevRaw = "", prevText = "", prevSpeaker = "";
-                int updated = 0, dropped = 0;
+                var updates = new List<(long id, string speaker, string text)>(rows.Count);
+                var deletes = new List<long>();
 
                 foreach (var row in rows)
                 {
@@ -66,18 +68,18 @@ namespace LunaShell
                     string tx = (res.text ?? "").Trim();
                     if (res.drop || string.IsNullOrWhiteSpace(tx))
                     {
-                        LineDb.DeleteLine(row.Id);
-                        dropped++;
+                        deletes.Add(row.Id);
                     }
                     else
                     {
-                        LineDb.UpdateLine(row.Id, sp, tx);
+                        updates.Add((row.Id, sp, tx));
                         prevText = tx;
                         prevSpeaker = sp;
-                        updated++;
                     }
                 }
-                return (updated, dropped, "");
+
+                LineDb.ApplyBatchChanges(updates, deletes);
+                return (updates.Count, deletes.Count, "");
             }
             catch (Exception ex)
             {

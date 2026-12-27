@@ -65,6 +65,21 @@ SELECT last_insert_rowid();",
             }
         }
 
+        public static void ApplyBatchChanges(IEnumerable<(long id, string speaker, string text)> updates, IEnumerable<long> deletes)
+        {
+            GameDb.Init();
+            lock (GameDb.SyncRoot)
+            {
+                using var conn = GameDb.OpenConnection();
+                using var tx = conn.BeginTransaction();
+                foreach (var (id, speaker, text) in updates)
+                    conn.Execute("UPDATE lines SET speaker = @sp, text = @tx WHERE id = @id;", new { sp = speaker ?? "", tx = text ?? "", id }, tx);
+                foreach (var id in deletes)
+                    conn.Execute("DELETE FROM lines WHERE id = @id;", new { id }, tx);
+                tx.Commit();
+            }
+        }
+
         public static List<DbLine> QueryLinesForGameAsc(long gameId)
         {
             GameDb.Init();

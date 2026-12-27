@@ -97,6 +97,7 @@ namespace LunaShell
                     case "latest_line": JumpToLatestLine(); break;
                     case "skip_anim": SkipAnimation(); break;
                     case "lookup": _ = DoLookupAsync(root.GetProperty("word").GetString() ?? ""); break;
+                    case "hide_overlay": Hide(); break;
                     case "exit": ExitApp(); break;
                 }
             }

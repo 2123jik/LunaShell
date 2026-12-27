@@ -18,7 +18,7 @@ namespace LunaShell
   }
   #root { display: inline-flex; width: max-content; align-items: flex-start; gap: 6px; padding: 4px; position: relative; }
   #bar {
-    display: flex; flex-direction: column; gap: 2px; width: 28px; padding: 3px 2px;
+    display: flex; flex-direction: column; gap: 1px; width: 24px; padding: 2px;
     background: rgba(24, 25, 29, 0.78);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.10);
@@ -28,7 +28,7 @@ namespace LunaShell
   body.autohide #bar { opacity: 0.12; }
   body.autohide #root:hover #bar { opacity: 1; }
   body.passthrough #bar { opacity: 0.18; }
-  .btn { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #dfe1e5; border-radius: 4px; cursor: pointer; }
+  .btn { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #dfe1e5; border-radius: 4px; cursor: pointer; }
   .btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
   #drag { cursor: move; }
   #close:hover { background: rgba(201,79,79,0.9); color: #fff; }
@@ -103,7 +103,7 @@ namespace LunaShell
     <div id='shot' class='btn' title='截图'>📷</div>
     <div id='dict' class='btn' title='查词浏览器'>📖</div>
     <div id='copy' class='btn' title='复制当前台词'>⧉</div>
-    <div id='close' class='btn' title='退出 LunaShell'>✕</div>
+    <div id='close' class='btn' title='隐藏悬浮窗（退出请点托盘或工作台）'>✕</div>
   </div>
   <div id='text-wrap'>
     <div id='text-box'><span id='speaker'></span><span id='text'>LunaShell 已就绪 · 点 ▤ 启动或附加游戏</span></div>
@@ -164,7 +164,7 @@ namespace LunaShell
   document.getElementById('shot').onclick = () => send({ action: 'screenshot' });
   document.getElementById('dict').onclick = () => send({ action: 'open_dict' });
   document.getElementById('copy').onclick = () => send({ action: 'copy_line' });
-  document.getElementById('close').onclick = () => send({ action: 'exit' });
+  document.getElementById('close').onclick = () => send({ action: 'hide_overlay' });
 
   const currentSel = () => (window.getSelection()?.toString() || '').trim();
   let lastCopyLookupAt = 0;

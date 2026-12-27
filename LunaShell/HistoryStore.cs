@@ -95,6 +95,14 @@ namespace LunaShell
             Changed?.Invoke();
         }
 
+        public void DeleteLineInMemory(long id)
+        {
+            LineDb.DeleteLine(id);
+            var existing = Items.FirstOrDefault(x => x.Id == id);
+            if (existing != null) Items.Remove(existing);
+            Changed?.Invoke();
+        }
+
         public (string speaker, string text, int offset, int total)? Step(int delta)
         {
             if (Items.Count == 0) return null;

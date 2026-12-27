@@ -47,6 +47,20 @@ namespace LunaShell
         private void VoicePadSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (VoicePadVal != null) VoicePadVal.Text = $"{(int)VoicePadSlider.Value}ms";
+            if (!_ready) return;
+            SharedWebViewEnv.Config.VoiceMaskPaddingMs = (int)VoicePadSlider.Value;
+            SharedWebViewEnv.SaveConfig();
+        }
+
+        private void VoiceOptChanged(object sender, RoutedEventArgs e)
+        {
+            if (!_ready) return;
+            var c = SharedWebViewEnv.Config;
+            c.VoiceRepairEnabled = VoiceRepairEnableBox.IsChecked == true;
+            c.VoiceAutoCaptureOnTrigger = VoiceAutoCapBox.IsChecked == true;
+            c.VoiceAutoPlayRepaired = VoiceAutoPlayBox.IsChecked == true;
+            SharedWebViewEnv.SaveConfig();
+            SyncVoiceCaptureState();
         }
 
         private void SyncVoiceCaptureState()

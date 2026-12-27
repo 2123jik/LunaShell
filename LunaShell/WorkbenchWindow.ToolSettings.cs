@@ -182,6 +182,7 @@ namespace LunaShell
             if (!_ready) return;
             SharedWebViewEnv.Config.WebBlockAdsAndAi = WebBlockAdsAndAiBox.IsChecked == true;
             SharedWebViewEnv.SaveConfig();
+            WebBrowserWindow.SyncPurifyAll();
         }
 
         private void SaveWebBlockedDomains_Click(object sender, RoutedEventArgs e)

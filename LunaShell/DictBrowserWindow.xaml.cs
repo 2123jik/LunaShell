@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Win32;
 
@@ -18,10 +19,12 @@ namespace LunaShell
         private string _currentEngine = "google";
         private long _lastGameHwnd;
         private bool _allowClose;
+        private bool _tempTopmostForMagpie;
         private readonly Action _onOpenPalette;
 
         public bool IsYomitanReady => !string.IsNullOrEmpty(_yomitanId);
         public event Action OnYomitanChanged;
+        public event Action OnReturnedToGame;
 
         public DictBrowserWindow(Action onOpenPalette)
         {
@@ -54,6 +57,44 @@ namespace LunaShell
             {
                 e.Handled = true;
                 _onOpenPalette?.Invoke();
+            }
+            else if (e.Key == Key.F5 || (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control))
+            {
+                e.Handled = true;
+                WebPane.CoreWebView2?.Reload();
+            }
+            else if (e.Key == Key.Left && Keyboard.Modifiers == ModifierKeys.Alt)
+            {
+                e.Handled = true;
+                if (WebPane.CoreWebView2?.CanGoBack == true) WebPane.CoreWebView2.GoBack();
+            }
+            else if (e.Key == Key.Right && Keyboard.Modifiers == ModifierKeys.Alt)
+            {
+                e.Handled = true;
+                if (WebPane.CoreWebView2?.CanGoForward == true) WebPane.CoreWebView2.GoForward();
+            }
+            else if (e.Key == Key.D && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                YomitanView.Focus();
+            }
+            else if (Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                string eng = e.Key switch
+                {
+                    Key.D1 => "google",
+                    Key.D2 => "kotobank",
+                    Key.D3 => "weblio",
+                    Key.D4 => "pixiv",
+                    Key.D5 => "wiki",
+                    Key.D6 => "custom",
+                    _ => null
+                };
+                if (eng != null)
+                {
+                    e.Handled = true;
+                    SelectEngine(eng);
+                }
             }
         }
 
@@ -173,9 +214,16 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
             if (gameHwnd != 0) _lastGameHwnd = gameHwnd;
             word = (word ?? "").Trim();
             _currentWord = word;
+            if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove && Win32.IsMagpieScaling())
+            {
+                _tempTopmostForMagpie = true;
+                Topmost = true;
+            }
             Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Activate();
+            if (_tempTopmostForMagpie)
+                Win32.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
             await EnsureInitializedAsync();
             if (string.IsNullOrEmpty(word))
             {
@@ -229,8 +277,14 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
         public void ReturnToGame()
         {
             SaveWindowMetrics();
+            if (_tempTopmostForMagpie)
+            {
+                _tempTopmostForMagpie = false;
+                Topmost = false;
+            }
             Hide();
             if (_lastGameHwnd != 0) Win32.Restore(_lastGameHwnd);
+            OnReturnedToGame?.Invoke();
         }
 
         private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -254,17 +308,20 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
             }
         }
 
+        private void SelectEngine(string eng)
+        {
+            _currentEngine = eng;
+            SharedWebViewEnv.Config.DefaultEngine = eng;
+            SharedWebViewEnv.SaveConfig();
+            UpdateEngineHighlight();
+            if (!string.IsNullOrEmpty(_currentWord) && WebPane.CoreWebView2 != null)
+                WebPane.CoreWebView2.Navigate(BuildEngineUrl(eng, _currentWord));
+        }
+
         private void EngineBtn_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && btn.Tag is string eng)
-            {
-                _currentEngine = eng;
-                SharedWebViewEnv.Config.DefaultEngine = eng;
-                SharedWebViewEnv.SaveConfig();
-                UpdateEngineHighlight();
-                if (!string.IsNullOrEmpty(_currentWord) && WebPane.CoreWebView2 != null)
-                    WebPane.CoreWebView2.Navigate(BuildEngineUrl(eng, _currentWord));
-            }
+                SelectEngine(eng);
         }
 
         private void YomiSearch_Click(object sender, RoutedEventArgs e)

@@ -4,6 +4,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Interop;
 
 namespace LunaShell
 {
@@ -38,6 +40,8 @@ namespace LunaShell
             ApplyFilter();
             Show();
             Activate();
+            if (Win32.IsMagpieScaling())
+                Win32.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
             QueryBox.Focus();
         }
 

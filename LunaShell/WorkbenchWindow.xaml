@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="LunaShell Workbench"
         WindowStyle="None" ResizeMode="CanResize"
-        Width="1040" Height="660" MinWidth="780" MinHeight="480"
+        Width="1120" Height="700" MinWidth="840" MinHeight="520"
         Background="{StaticResource JbBgBase}"
         Foreground="{StaticResource JbText}"
         WindowStartupLocation="CenterScreen">
@@ -18,14 +18,15 @@
                 <RowDefinition Height="24" />
             </Grid.RowDefinitions>
 
-            <!-- 自定义 IDE 顶部标题栏 -->
+            <!-- Top IDE Header -->
             <DockPanel Grid.Row="0" Background="{StaticResource JbBgHeader}">
                 <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource JbBorder}" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button Content="⌘ Search Everywhere  Ctrl+K" Style="{StaticResource JbBtn}" Padding="10,3" Margin="0,5,6,5"
                             FontSize="11.5" Background="#232529" Foreground="{StaticResource JbTextMuted}" Click="Palette_Click" />
-                    <Button Content="📷" Style="{StaticResource JbIconBtn}" Margin="0,4,2,4" Click="Shot_Click" ToolTip="截图 (Alt+Shift+S)" />
-                    <Button Content="◫" Style="{StaticResource JbIconBtn}" Margin="0,4,4,4" Click="ToggleOverlay_Click" ToolTip="显示/隐藏悬浮窗 (Alt+Shift+D)" />
+                    <Button Content="⛶" Style="{StaticResource JbIconBtn}" Margin="0,4,2,4" Click="MagpieScale_Click" ToolTip="使用 Magpie 缩放当前游戏" />
+                    <Button Content="📷" Style="{StaticResource JbIconBtn}" Margin="0,4,2,4" Click="Shot_Click" ToolTip="截图" />
+                    <Button Content="◫" Style="{StaticResource JbIconBtn}" Margin="0,4,4,4" Click="ToggleOverlay_Click" ToolTip="显示/隐藏悬浮窗" />
                     <Button Content="—" Style="{StaticResource JbWinCtrlBtn}" Click="Min_Click" />
                     <Button Content="□" Style="{StaticResource JbWinCtrlBtn}" Click="Max_Click" />
                     <Button Content="✕" Style="{StaticResource JbWinCloseBtn}" Click="HideToTray_Click" ToolTip="隐藏到系统托盘" />
@@ -44,14 +45,14 @@
                 </StackPanel>
             </DockPanel>
 
-            <!-- 主体：左侧 Tool Window Strip + 右侧切换视图 -->
+            <!-- Body -->
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="46" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- 左侧 Tool Window 条 -->
+                <!-- Tool Window Strip -->
                 <DockPanel Grid.Column="0" Background="{StaticResource JbBgHeader}">
                     <Border DockPanel.Dock="Right" Width="1" Background="{StaticResource JbBorder}" />
                     <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6">
@@ -59,14 +60,151 @@
                         <Button Content="⏻" Style="{StaticResource JbStripBtn}" Foreground="#E07A83" Click="Exit_Click" ToolTip="彻底退出 LunaShell" />
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center" Margin="0,6,0,0">
-                        <Button x:Name="NavHook" Content="🔌" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="hook" ToolTip="Hook 工作台" />
-                        <Button x:Name="NavHistory" Content="📜" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="history" ToolTip="台词历史 (Backlog)" />
-                        <Button Content="📖" Style="{StaticResource JbStripBtn}" Click="OpenDict_Click" ToolTip="打开零AI分屏查词浏览器 (Alt+Shift+B)" />
+                        <Button x:Name="NavGames" Content="🎮" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="games" ToolTip="游戏管理器 (Ctrl+1)" />
+                        <Button x:Name="NavHook" Content="🔌" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="hook" ToolTip="Hook 工作台 (Ctrl+2)" />
+                        <Button x:Name="NavHistory" Content="📜" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="history" ToolTip="台词数据库 (Ctrl+3)" />
+                        <Button x:Name="NavScripts" Content="🧩" Style="{StaticResource JbStripBtn}" Click="Nav_Click" Tag="scripts" ToolTip="文本脚本与沙盒 (Ctrl+4)" />
+                        <Button Content="📖" Style="{StaticResource JbStripBtn}" Click="OpenDict_Click" ToolTip="打开零AI分屏查词浏览器" />
                     </StackPanel>
                 </DockPanel>
 
-                <!-- 页面 1: Hook 工作台 -->
-                <Grid x:Name="PageHook" Grid.Column="1" Margin="10">
+                <!-- Page 0: Game Manager -->
+                <Grid x:Name="PageGames" Grid.Column="1" Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="360" MinWidth="260" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" MinWidth="400" />
+                    </Grid.ColumnDefinitions>
+
+                    <DockPanel Grid.Column="0">
+                        <TextBlock DockPanel.Dock="Top" Text="游戏库（转区启动 / VNDB / 专属文本脚本）" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JbTextMuted}" Margin="2,0,0,6" />
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button Content="+ 添加 EXE" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,6,4" Click="GameAddExe_Click" />
+                            <Button Content="从进程导入" Style="{StaticResource JbBtn}" Margin="0,0,6,4" Click="GameImportProc_Click" />
+                            <Button Content="删除" Style="{StaticResource JbDangerBtn}" Margin="0,0,0,4" Click="GameDelete_Click" />
+                        </WrapPanel>
+                        <TextBox x:Name="GamesSearchBox" DockPanel.Dock="Top" Style="{StaticResource JbTextBox}" Margin="0,0,0,6"
+                                 TextChanged="GamesSearchBox_TextChanged" ToolTip="搜索游戏库（支持拖拽 .exe / .lnk 到下方列表入库）" />
+                        <Border Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
+                            <ListBox x:Name="GamesList" Background="Transparent" BorderThickness="0" Padding="3"
+                                     AllowDrop="True" DragOver="GamesList_DragOver" Drop="GamesList_Drop"
+                                     ItemContainerStyle="{StaticResource JbListBoxItem}"
+                                     SelectionChanged="GamesList_SelectionChanged"
+                                     MouseDoubleClick="GamesList_MouseDoubleClick">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="2">
+                                            <Border DockPanel.Dock="Left" Width="46" Height="64" CornerRadius="4" Background="#232529" Margin="0,0,10,0" ClipToBounds="True">
+                                                <Image Source="{Binding CoverImage}" Stretch="UniformToFill" />
+                                            </Border>
+                                            <Border DockPanel.Dock="Right" Background="#232529" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Top" Margin="6,0,0,0">
+                                                <TextBlock Text="{Binding LaunchBadge}" FontSize="10.5" Foreground="{StaticResource JbTextMuted}" />
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" Foreground="{StaticResource JbText}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource JbTextMuted}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                                <TextBlock Text="{Binding MetaLine}" Foreground="#7B808A" FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </DockPanel>
+
+                    <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" />
+
+                    <Border Grid.Column="2" Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Padding="14">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="GameDetailPanel">
+                                <DockPanel Margin="0,0,0,14">
+                                    <Border DockPanel.Dock="Left" Width="120" Height="168" CornerRadius="6" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" Margin="0,0,16,0" ClipToBounds="True">
+                                        <Image x:Name="DetailCoverImg" Stretch="UniformToFill" />
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock x:Name="DetailHeaderTitle" Text="请选择或添加一个游戏" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="DetailHeaderMeta" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                        <Button x:Name="DetailVndbLinkBtn" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,8"
+                                                HorizontalAlignment="Left" Cursor="Hand" Visibility="Collapsed" Click="GameOpenVndb_Click"
+                                                ToolTip="点击直接在浏览器中打开 VNDB 页面">
+                                            <TextBlock x:Name="DetailVndbLinkText" Foreground="{StaticResource JbAccentHover}" TextDecorations="Underline" FontSize="11.5" />
+                                        </Button>
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <Button Content="▶ 启动并 Hook" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,8,6" Click="GameLaunch_Click" />
+                                            <Button Content="VNDB 刮削" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameVndb_Click" />
+                                            <Button Content="选封面..." Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GamePickCover_Click" />
+                                            <Button Content="VNDB 主页" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameOpenVndb_Click" />
+                                            <Button Content="编辑裸文本脚本" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameEditScript_Click" />
+                                            <Button Content="查看台词库" Style="{StaticResource JbBtn}" Margin="0,0,8,6" Click="GameViewLines_Click" />
+                                            <Button Content="打开游戏目录" Style="{StaticResource JbBtn}" Margin="0,0,0,6" Click="GameOpenFolder_Click" />
+                                        </WrapPanel>
+                                        <TextBlock x:Name="DetailDescText" Text="" Foreground="#B4B8C0" FontSize="11.5" TextWrapping="Wrap" MaxHeight="68" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,12" />
+
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="游戏标题" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <TextBox x:Name="DetailTitleBox" Style="{StaticResource JbTextBox}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="原名 / 别名" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <TextBox x:Name="DetailAltTitleBox" Style="{StaticResource JbTextBox}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="EXE 路径" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameBrowseExe_Click" />
+                                    <TextBox x:Name="DetailExeBox" Style="{StaticResource JbTextBox}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="VNDB 链接 / ID" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <Button DockPanel.Dock="Right" Content="内置" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameOpenVndbInternal_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
+                                    <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameOpenVndb_Click" ToolTip="在系统浏览器中直接打开 VNDB 链接" />
+                                    <Button DockPanel.Dock="Right" Content="按链接刮削" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="GameFetchVndbDirect_Click" ToolTip="根据输入或粘贴的 VNDB 链接直接拉取元数据与封面" />
+                                    <TextBox x:Name="DetailVndbBox" Style="{StaticResource JbTextBox}" KeyDown="DetailVndbBox_KeyDown" ToolTip="输入 VNDB ID（如 v17）或完整链接（https://vndb.org/v17），按回车可直接刮削" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="开发商 / 发售日" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="120" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="DetailDevBox" Grid.Column="0" Style="{StaticResource JbTextBox}" ToolTip="开发商" />
+                                        <TextBox x:Name="DetailRelBox" Grid.Column="2" Style="{StaticResource JbTextBox}" ToolTip="发售日" />
+                                    </Grid>
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="启动参数" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <TextBox x:Name="DetailArgsBox" Style="{StaticResource JbTextBox}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="转区选项" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <CheckBox x:Name="DetailUseLeBox" Style="{StaticResource JbCheckBox}" Content="使用 Locale Emulator 转区启动" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="LE Profile" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <ComboBox x:Name="DetailLePresetBox" DockPanel.Dock="Right" Style="{StaticResource JbComboBox}" Width="165" Margin="6,0,0,0" DisplayMemberPath="Name" SelectionChanged="DetailLePresetBox_SelectionChanged" ToolTip="从 LEConfig.xml 快速选择配置" />
+                                    <TextBox x:Name="DetailLeProfileBox" Style="{StaticResource JbTextBox}" ToolTip="可选：LE 配置 GUID，留空则使用设置中心默认值或 -run" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="自定义启动命令" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <TextBox x:Name="DetailCustomCmdBox" Style="{StaticResource JbTextBox}" ToolTip="留空按默认规则；支持占位符 {exe} {dir} {args} {le} {profile}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <TextBlock Text="脚本路径" Width="110" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                                    <TextBox x:Name="DetailScriptBox" Style="{StaticResource JbTextBox}" IsReadOnly="True" Opacity="0.8" />
+                                </DockPanel>
+                                <Button Content="保存游戏配置" Style="{StaticResource JbPrimaryBtn}" HorizontalAlignment="Left" Padding="14,6" Click="GameSave_Click" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- Page 1: Hook Workbench -->
+                <Grid x:Name="PageHook" Grid.Column="1" Margin="10" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="320" MinWidth="220" />
                         <ColumnDefinition Width="8" />
@@ -96,10 +234,14 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" MinHeight="180" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="155" MinHeight="80" />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="Hook 线程（勾选要推送到悬浮窗的文本线程）" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JbTextMuted}" Margin="2,0,0,6" />
+                        <DockPanel Grid.Row="0" Margin="2,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="编辑当前游戏裸文本脚本" Style="{StaticResource JbBtn}" Padding="8,2" FontSize="11.5" Click="HookEditScript_Click" />
+                            <TextBlock Text="Hook 线程（勾选要经脚本处理并入库的文本线程）" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JbTextMuted}" VerticalAlignment="Center" />
+                        </DockPanel>
 
                         <Border Grid.Row="1" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
                             <ListView x:Name="ThreadList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource JbListViewItem}">
@@ -112,9 +254,16 @@
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
+                                        <GridViewColumn Header="人名" Width="46">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Style="{StaticResource JbCheckBox}" IsChecked="{Binding IsNameThread, Mode=TwoWay}" HorizontalAlignment="Center" ToolTip="勾选后该线程专门提供说话人名，不单独输出句子" />
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
                                         <GridViewColumn Header="HOOK" Width="100" DisplayMemberBinding="{Binding HookName}" />
                                         <GridViewColumn Header="代码" Width="105" DisplayMemberBinding="{Binding HookCode}" />
-                                        <GridViewColumn Header="最新文本" Width="360" DisplayMemberBinding="{Binding LatestText}" />
+                                        <GridViewColumn Header="最新裸文本" Width="340" DisplayMemberBinding="{Binding LatestText}" />
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -132,10 +281,26 @@
                                 </ComboBox>
                             </StackPanel>
                             <Button DockPanel.Dock="Right" Content="插入" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="InsertHook_Click" />
-                            <TextBox x:Name="HookCodeBox" Style="{StaticResource JbTextBox}" ToolTip="输入自定义 HookCode（如 HAX-4@1234）" />
+                            <TextBox x:Name="HookCodeBox" Style="{StaticResource JbTextBox}" ToolTip="输入自定义 HookCode" />
                         </DockPanel>
 
-                        <Border Grid.Row="3" Background="#141518" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
+                        <Border Grid.Row="3" Margin="0,0,0,8" Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="在脚本台调试" Style="{StaticResource JbBtn}" Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center" Click="HookTestScript_Click" />
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="最新裸文本: " Foreground="{StaticResource JbTextMuted}" FontSize="11" />
+                                        <TextBlock x:Name="TbLiveRaw" Text="-" Foreground="#A5ABB6" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                        <TextBlock Text="入库最终句: " Foreground="{StaticResource JbAccent}" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="TbLiveFinal" Text="-" Foreground="{StaticResource JbText}" FontSize="11.5" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Row="4" Background="#141518" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
                             <DockPanel>
                                 <Border DockPanel.Dock="Top" Background="{StaticResource JbBgPanel}" Padding="8,3" CornerRadius="6,6,0,0" BorderBrush="{StaticResource JbBorder}" BorderThickness="0,0,0,1">
                                     <TextBlock Text="运行日志" FontSize="11.5" Foreground="{StaticResource JbTextMuted}" />
@@ -148,13 +313,16 @@
                     </Grid>
                 </Grid>
 
-                <!-- 页面 2: 台词历史 Backlog -->
+                <!-- Page 2: SQLite Lines History -->
                 <Grid x:Name="PageHistory" Grid.Column="1" Margin="12" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                        <ComboBox x:Name="HistGameFilterBox" DockPanel.Dock="Left" Style="{StaticResource JbComboBox}" Width="210" Margin="0,0,8,0"
+                                  DisplayMemberPath="Title" SelectionChanged="HistGameFilterBox_SelectionChanged" />
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Content="复制选中" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistCopy_Click" />
                             <Button Content="查词" Style="{StaticResource JbPrimaryBtn}" Margin="6,0,0,0" Click="HistLookup_Click" />
@@ -162,30 +330,153 @@
                             <Button Content="导出TXT" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistExport_Click" />
                             <Button Content="清空" Style="{StaticResource JbDangerBtn}" Margin="6,0,0,0" Click="HistClear_Click" />
                         </StackPanel>
-                        <TextBox x:Name="HistFilterBox" Style="{StaticResource JbTextBox}" TextChanged="HistFilterBox_TextChanged" ToolTip="搜索历史台词..." />
+                        <TextBox x:Name="HistFilterBox" Style="{StaticResource JbTextBox}" TextChanged="HistFilterBox_TextChanged" ToolTip="搜索 SQLite 台词数据库..." />
                     </DockPanel>
                     <Border Grid.Row="1" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
                         <ListView x:Name="HistoryList" Background="Transparent" BorderThickness="0"
+                                  SelectionChanged="HistoryList_SelectionChanged"
                                   ItemContainerStyle="{StaticResource JbListViewItem}" MouseDoubleClick="HistList_DoubleClick">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="时间" Width="76" DisplayMemberBinding="{Binding TimeText}" />
-                                    <GridViewColumn Header="台词（双击直接推回悬浮窗）" Width="820" DisplayMemberBinding="{Binding Preview}" />
+                                    <GridViewColumn Header="时间" Width="72" DisplayMemberBinding="{Binding TimeText}" />
+                                    <GridViewColumn Header="游戏" Width="130" DisplayMemberBinding="{Binding GameTitle}" />
+                                    <GridViewColumn Header="说话人" Width="105" DisplayMemberBinding="{Binding Speaker}" />
+                                    <GridViewColumn Header="最终台词（双击直接推回悬浮窗）" Width="640" DisplayMemberBinding="{Binding Preview}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
                     </Border>
+                    <Border Grid.Row="2" Margin="0,8,0,0" Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <TextBlock Text="原始裸文本:" Width="74" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Content="送入脚本沙盒" Style="{StaticResource JbBtn}" Padding="8,2" Margin="6,0,0,0" Click="HistSendToScript_Click" />
+                                <TextBox x:Name="HistDetailRaw" IsReadOnly="True" Style="{StaticResource JbTextBox}" FontSize="11.5" Opacity="0.85" />
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="最终入库:" Width="74" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Content="保存修正到数据库" Style="{StaticResource JbPrimaryBtn}" Padding="10,3" Margin="6,0,0,0" Click="HistSaveEdit_Click" />
+                                <TextBox x:Name="HistEditSpeakerBox" Width="120" Style="{StaticResource JbTextBox}" Margin="0,0,6,0" ToolTip="说话人" />
+                                <TextBox x:Name="HistEditTextBox" Style="{StaticResource JbTextBox}" ToolTip="最终台词文本" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
                 </Grid>
 
-                <!-- 页面 3: 设置中心 -->
-                <ScrollViewer x:Name="PageSettings" Grid.Column="1" Visibility="Collapsed" Padding="24,18">
-                    <StackPanel MaxWidth="640" HorizontalAlignment="Left">
-                        <TextBlock Text="悬浮原文外观" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                <!-- Page 3: Per-Game Text Script Editor & Sandbox -->
+                <Grid x:Name="PageScripts" Grid.Column="1" Margin="12" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                        <ComboBox x:Name="ScriptGameBox" DockPanel.Dock="Left" Style="{StaticResource JbComboBox}" Width="220" Margin="0,0,8,0"
+                                  DisplayMemberPath="Title" SelectionChanged="ScriptGameBox_SelectionChanged" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="保存并热重载 (Ctrl+S)" Style="{StaticResource JbPrimaryBtn}" Margin="0,0,6,0" Click="ScriptSave_Click" />
+                            <Button Content="外部编辑器" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="ScriptOpenExternal_Click" />
+                            <Button Content="重洗该游戏数据库" Style="{StaticResource JbBtn}" Margin="0,0,6,0" Click="ScriptRewashDb_Click" ToolTip="按当前脚本重新清洗该游戏在 SQLite 中已保存的全部裸文本并更新最终台词" />
+                            <Button Content="重置模板" Style="{StaticResource JbDangerBtn}" Click="ScriptReset_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="ScriptPathLabel" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.35*" MinWidth="360" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" MinWidth="280" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#141518" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
+                            <TextBox x:Name="ScriptCodeBox" Background="Transparent" Foreground="#DFE1E5" CaretBrush="#FFF"
+                                     BorderThickness="0" FontFamily="Consolas" FontSize="12.5" Padding="10,8"
+                                     AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+                        </Border>
+                        <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" />
+                        <Border Grid.Column="2" Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="▶ 测试运行" Style="{StaticResource JbPrimaryBtn}" Padding="10,4" Click="ScriptTestRun_Click" />
+                                    <Button DockPanel.Dock="Right" Content="载入最近裸文本" Style="{StaticResource JbBtn}" Padding="8,4" Margin="0,0,6,0" Click="ScriptLoadLastRaw_Click" />
+                                    <TextBlock Text="裸文本沙盒测试" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="6" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TestHookNameBox" Grid.Column="0" Style="{StaticResource JbTextBox}" ToolTip="模拟 hookName" />
+                                    <TextBox x:Name="TestHookCodeBox" Grid.Column="2" Style="{StaticResource JbTextBox}" ToolTip="模拟 hookCode" />
+                                </Grid>
+                                <Border DockPanel.Dock="Top" Height="130" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="5" Margin="0,0,0,10">
+                                    <TextBox x:Name="TestRawBox" Background="Transparent" Foreground="#DFE1E5" CaretBrush="#FFF" BorderThickness="0" Padding="8,6"
+                                             AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="12.5" />
+                                </Border>
+                                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="测试并推到悬浮窗" Style="{StaticResource JbBtn}" Click="ScriptPushOverlay_Click" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock x:Name="TestStatusBadge" Text="等待测试" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" Margin="0,0,0,6" />
+                                    <TextBlock Text="说话人 (speaker):" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,0,3" />
+                                    <TextBox x:Name="TestSpeakerOut" IsReadOnly="True" Style="{StaticResource JbTextBox}" Margin="0,0,0,8" />
+                                    <TextBlock Text="最终入库文本 (text):" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,0,3" />
+                                    <Border Height="115" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="5">
+                                        <TextBox x:Name="TestTextOut" IsReadOnly="True" Background="Transparent" Foreground="#DFE1E5" BorderThickness="0" Padding="8,6"
+                                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="12.5" />
+                                    </Border>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
 
+                <!-- Page 4: Settings -->
+                <ScrollViewer x:Name="PageSettings" Grid.Column="1" Visibility="Collapsed" Padding="24,18">
+                    <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+                        <TextBlock Text="悬浮原文外观与字体" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="字体名称" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <ComboBox x:Name="FontWeightBox" DockPanel.Dock="Right" Style="{StaticResource JbComboBox}" Width="120" Margin="8,0,0,0" SelectionChanged="FontWeightBox_SelectionChanged">
+                                <ComboBoxItem Content="400 常规" Tag="400" />
+                                <ComboBoxItem Content="500 中等" Tag="500" />
+                                <ComboBoxItem Content="600 半粗" Tag="600" />
+                                <ComboBoxItem Content="700 粗体" Tag="700" />
+                                <ComboBoxItem Content="800 特粗" Tag="800" />
+                            </ComboBox>
+                            <ComboBox x:Name="FontFamilyBox" Style="{StaticResource JbComboBox}" IsEditable="True"
+                                      SelectionChanged="FontFamilyBox_SelectionChanged" LostFocus="FontFamilyBox_LostFocus"
+                                      KeyDown="FontFamilyBox_KeyDown" ToolTip="选择系统已安装字体或输入字体名" />
+                        </DockPanel>
                         <DockPanel Margin="0,0,0,10">
                             <TextBlock Text="字体大小" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
                             <TextBlock x:Name="FontSizeVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
                             <Slider x:Name="FontSizeSlider" Style="{StaticResource JbSlider}" Minimum="16" Maximum="52" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="行高倍数" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBlock x:Name="LineHeightVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider x:Name="LineHeightSlider" Style="{StaticResource JbSlider}" Minimum="1.0" Maximum="2.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="文字 / 描边 / 人名色" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="经典白" Style="{StaticResource JbBtn}" Padding="7,3" Margin="6,0,0,0" Click="FontPresetWhite_Click" />
+                                <Button Content="暖米白" Style="{StaticResource JbBtn}" Padding="7,3" Margin="4,0,0,0" Click="FontPresetWarm_Click" />
+                                <Button Content="淡黄字" Style="{StaticResource JbBtn}" Padding="7,3" Margin="4,0,0,0" Click="FontPresetYellow_Click" />
+                            </StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TextColorBox" Grid.Column="0" Style="{StaticResource JbTextBox}" TextChanged="FontColorBox_TextChanged" ToolTip="正文字体颜色 (如 #FFFFFF)" />
+                                <TextBox x:Name="StrokeColorBox" Grid.Column="2" Style="{StaticResource JbTextBox}" TextChanged="FontColorBox_TextChanged" ToolTip="文字描边颜色 (如 #000000)" />
+                                <TextBox x:Name="SpeakerBgColorBox" Grid.Column="4" Style="{StaticResource JbTextBox}" TextChanged="FontColorBox_TextChanged" ToolTip="人名徽章底色 (如 #3574F0)" />
+                            </Grid>
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
                             <TextBlock Text="描边粗细" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
@@ -203,10 +494,12 @@
                             <Slider x:Name="MaxWidthSlider" Style="{StaticResource JbSlider}" Minimum="360" Maximum="1600" TickFrequency="20" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
                         </DockPanel>
 
+                        <CheckBox x:Name="TextShadowBox" Style="{StaticResource JbCheckBox}" Content="启用文字投影" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="TopmostBox" Style="{StaticResource JbCheckBox}" Content="悬浮窗始终置顶" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="AutoHideBarBox" Style="{StaticResource JbCheckBox}" Content="鼠标移出时淡出悬浮窗左侧按钮栏" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="AutoMinBox" Style="{StaticResource JbCheckBox}" Content="选词查词时自动最小化游戏" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
-                        <CheckBox x:Name="GlobalHotkeyBox" Style="{StaticResource JbCheckBox}" Content="启用全局热键（Alt+Shift+D 显隐 / K 命令面板 / B 查词）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="AutoExtractSpeakerBox" Style="{StaticResource JbCheckBox}" Content="智能兜底提取对话人名（【人名】、人名「台词」、人名：台词 等）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="GlobalHotkeyBox" Style="{StaticResource JbCheckBox}" Content="启用全局快捷键" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="ShowOnStartBox" Style="{StaticResource JbCheckBox}" Content="启动时自动显示主工作台" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
@@ -228,26 +521,129 @@
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 
-                        <TextBlock Text="查词浏览器" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                        <TextBlock Text="自定义搜索引擎 URL（使用 {q} 代表查询词）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
+                        <TextBlock Text="Locale Emulator 转区与启动器" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="LEProc.exe 路径" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="自动探测" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="DetectLe_Click" />
+                            <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="BrowseLe_Click" />
+                            <TextBox x:Name="LeProcBox" Style="{StaticResource JbTextBox}" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="默认 LE Profile" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <ComboBox x:Name="DefaultLePresetBox" DockPanel.Dock="Right" Style="{StaticResource JbComboBox}" Width="165" Margin="6,0,0,0" DisplayMemberPath="Name" SelectionChanged="DefaultLePresetBox_SelectionChanged" ToolTip="从 LEConfig.xml 快速选择" />
+                            <TextBox x:Name="DefaultLeProfileBox" Style="{StaticResource JbTextBox}" ToolTip="可选：LE 配置 GUID，留空则使用 -run" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="默认启动命令模板" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBox x:Name="DefaultLaunchTplBox" Style="{StaticResource JbTextBox}" ToolTip="留空用内置 LE 启动；占位符 {exe} {dir} {args} {le} {profile}" />
+                        </DockPanel>
                         <DockPanel Margin="0,0,0,16">
+                            <CheckBox x:Name="AutoAttachBox" Style="{StaticResource JbCheckBox}" Content="从游戏库启动后自动附加 Hook" Checked="OptChanged" Unchecked="OptChanged" />
+                            <Button DockPanel.Dock="Right" Content="保存转区配置" Style="{StaticResource JbBtn}" HorizontalAlignment="Right" Click="SaveLe_Click" />
+                        </DockPanel>
+
+                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="Magpie 缩放与悬浮层置顶" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="Magpie.exe 路径" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="自动探测" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="DetectMagpie_Click" />
+                            <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="BrowseMagpie_Click" />
+                            <TextBox x:Name="MagpiePathBox" Style="{StaticResource JbTextBox}" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="Magpie 缩放热键" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="保存 Magpie 配置" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="SaveMagpie_Click" />
+                            <TextBox x:Name="MagpieHotkeyBox" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="MagpieHotkeyBox_PreviewKeyDown" ToolTip="填入你在 Magpie 中设置的缩放快捷键（默认 Win+Shift+A）" />
+                        </DockPanel>
+                        <CheckBox x:Name="MagpieKeepAboveBox" Style="{StaticResource JbCheckBox}" Content="保持悬浮窗/查词窗在 Magpie 缩放层上方（防点击抢焦点退出缩放）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="AutoScaleMagpieBox" Style="{StaticResource JbCheckBox}" Content="从游戏库启动并附加后自动触发 Magpie 缩放" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="MagpieRestoreBackBox" Style="{StaticResource JbCheckBox}" Content="查词按 Esc 返回游戏后自动恢复 Magpie 缩放" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
+
+                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="Magpie 缩放与悬浮层置顶" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="Magpie.exe 路径" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="自动探测" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="DetectMagpie_Click" />
+                            <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="BrowseMagpie_Click" />
+                            <TextBox x:Name="MagpiePathBox" Style="{StaticResource JbTextBox}" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="Magpie 缩放热键" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="保存 Magpie 配置" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="SaveMagpie_Click" />
+                            <TextBox x:Name="MagpieHotkeyBox" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="MagpieHotkeyBox_PreviewKeyDown" ToolTip="填入你在 Magpie 中设置的缩放快捷键（默认 Win+Shift+A）" />
+                        </DockPanel>
+                        <CheckBox x:Name="MagpieKeepAboveBox" Style="{StaticResource JbCheckBox}" Content="保持悬浮窗/查词窗在 Magpie 缩放层上方（防点击抢焦点退出缩放）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="AutoScaleMagpieBox" Style="{StaticResource JbCheckBox}" Content="从游戏库启动并附加后自动触发 Magpie 缩放" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="MagpieRestoreBackBox" Style="{StaticResource JbCheckBox}" Content="查词按 Esc 返回游戏后自动恢复 Magpie 缩放" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
+
+                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
+
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Content="恢复默认快捷键" Style="{StaticResource JbBtn}" Click="ResetHotkeys_Click" />
+                            <TextBlock Text="全局快捷键（点击输入框直接按键录制，Backspace 清空）" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <UniformGrid Columns="2" Margin="0,0,0,14">
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="显隐悬浮窗" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkToggleOverlay" Tag="toggle_overlay" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="命令面板" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkOpenPalette" Tag="open_palette" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="切换查词浏览器" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkToggleDict" Tag="toggle_dict" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="查剪贴板/当前句" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkLookupClip" Tag="lookup_clipboard" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="上一句 (Backlog)" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkPrevLine" Tag="prev_line" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="下一句 (Backlog)" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkNextLine" Tag="next_line" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="跳过打字机动画" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkSkipAnim" Tag="skip_anim" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="复制当前台词" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkCopyLine" Tag="copy_line" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="悬浮窗鼠标穿透" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkPassthrough" Tag="toggle_passthrough" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="暂停/恢复 Hook" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkPauseHook" Tag="toggle_pause_hook" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="打开工作台" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkOpenWb" Tag="open_workbench" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="截图热键" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkScreenshot" Tag="screenshot" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="回到最新台词" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkLatestLine" Tag="latest_line" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="直接查当前句" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkLookupCurrent" Tag="lookup_current" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="复制完整台词" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkCopyFull" Tag="copy_full_line" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="重跑当前句脚本" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkReprocess" Tag="reprocess_line" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="打开脚本编辑器" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkEditScript" Tag="edit_game_script" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="打开游戏管理器" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkOpenGames" Tag="open_games" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="打开台词数据库" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkOpenHistory" Tag="open_history" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="切换悬浮窗置顶" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkToggleTopmost" Tag="toggle_topmost" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="增大悬浮窗字体" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkFontUp" Tag="font_up" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="减小悬浮窗字体" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkFontDown" Tag="font_down" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="开关打字机动画" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkToggleTypewriter" Tag="toggle_typewriter" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,0,8"><TextBlock Text="清空悬浮窗显示" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkClearOverlay" Tag="clear_overlay" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                            <DockPanel Margin="0,0,14,8"><TextBlock Text="Magpie 缩放切换" Width="115" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" /><TextBox x:Name="HkToggleMagpie" Tag="toggle_magpie" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="HotkeyBox_PreviewKeyDown" /></DockPanel>
+                        </UniformGrid>
+                        <DockPanel Margin="0,0,0,16">
+                            <TextBlock Text="截图转发按键" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBox x:Name="ScreenshotSendBox" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="SendKeyBox_PreviewKeyDown" ToolTip="按下截图时向系统模拟发送的组合键" />
+                        </DockPanel>
+
+                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="查词浏览器与工具" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <TextBlock Text="自定义搜索引擎 URL（使用 {q} 代表查询词）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
+                        <DockPanel Margin="0,0,0,14">
                             <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="SaveCustomUrl_Click" />
                             <TextBox x:Name="CustomUrlBox" Style="{StaticResource JbTextBox}" />
+                        </DockPanel>
+                        <TextBlock Text="外部文本脚本编辑器命令（留空使用 Notepad；支持 {file}，例如 code &quot;{file}&quot;）：" FontSize="12" Foreground="{StaticResource JbTextMuted}" Margin="0,0,0,6" />
+                        <DockPanel Margin="0,0,0,14">
+                            <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource JbBtn}" Margin="8,0,0,0" Click="SaveScriptEditor_Click" />
+                            <TextBox x:Name="ScriptEditorCmdBox" Style="{StaticResource JbTextBox}" />
                         </DockPanel>
 
                         <WrapPanel>
                             <Button Content="重置悬浮窗位置" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ResetPos_Click" />
                             <Button Content="选择 Yomitan 拓展..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="LoadYomitan_Click" />
-                            <Button Content="打开程序目录" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="OpenDir_Click" />
-                            <Button Content="打开日志目录" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="OpenLogDir_Click" />
                             <Button Content="编辑动画脚本 (overlay_anim.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditAnimScript_Click" />
                             <Button Content="重载动画脚本" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ReloadAnimScript_Click" />
+                            <Button Content="编辑默认文本脚本 (default.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditDefaultTextScript_Click" />
+                            <Button Content="打开程序目录" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="OpenDir_Click" />
+                            <Button Content="打开日志目录" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="OpenLogDir_Click" />
                         </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
 
-            <!-- 底部 IDE Status Bar -->
+            <!-- Bottom Status Bar -->
             <Border Grid.Row="2" Background="#26282C" BorderBrush="{StaticResource JbBorder}" BorderThickness="0,1,0,0" Padding="10,0">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -257,7 +653,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="SbThreads" Text="活跃线程: 0" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,14,0" />
-                        <TextBlock x:Name="SbHistory" Text="历史: 0 句" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,14,0" />
+                        <TextBlock x:Name="SbHistory" Text="台词库: 0 句" Foreground="{StaticResource JbTextMuted}" FontSize="11" Margin="0,0,14,0" />
                         <TextBlock x:Name="SbHint" Text="就绪" Foreground="#6FAF73" FontSize="11" />
                     </StackPanel>
                 </DockPanel>

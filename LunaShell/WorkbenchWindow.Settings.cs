@@ -41,7 +41,7 @@ namespace LunaShell
             StrokeSlider.Value = Math.Clamp(c.StrokeWidth, 0, 4);
             OpacitySlider.Value = Math.Clamp(Math.Round(c.BgOpacity * 100), 0, 100);
             MaxWidthSlider.Value = Math.Clamp(c.MaxWidth, 360, 1600);
-            FlushDelaySlider.Value = Math.Clamp(c.FlushDelay, 50, 1000);
+            FlushDelaySlider.Value = Math.Clamp(c.FlushDelay, 10, 1000);
             TypewriterSpeedSlider.Value = Math.Clamp(c.TypewriterSpeedMs, 0, 80);
 
             TextColorBox.Text = string.IsNullOrWhiteSpace(c.TextColor) ? "#FFFFFF" : c.TextColor;

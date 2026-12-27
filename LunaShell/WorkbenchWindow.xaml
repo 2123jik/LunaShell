@@ -508,7 +508,7 @@
                         <DockPanel Margin="0,0,0,10">
                             <TextBlock Text="Hook 缓冲延迟" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
                             <TextBlock x:Name="FlushDelayVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
-                            <Slider x:Name="FlushDelaySlider" Style="{StaticResource JbSlider}" Minimum="50" Maximum="1000" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
+                            <Slider x:Name="FlushDelaySlider" Style="{StaticResource JbSlider}" Minimum="10" Maximum="1000" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
                             <TextBlock Text="打字机速度" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />

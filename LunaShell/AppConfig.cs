@@ -9,7 +9,7 @@ namespace LunaShell
         public string DefaultEngine { get; set; } = "google";
         public string CustomSearchUrl { get; set; } = "https://www.google.co.jp/search?q={q}&udm=14";
         public int Codepage { get; set; } = 932;
-        public int FlushDelay { get; set; } = 300;
+        public int FlushDelay { get; set; } = 80;
         public double OverlayLeft { get; set; } = 120;
         public double OverlayTop { get; set; } = 600;
         public int FontSize { get; set; } = 28;

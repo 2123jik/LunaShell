@@ -44,6 +44,17 @@ function process(ctx) {
   let s = ctx.raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
   if (!s) return { drop: true };
 
+  // 若游戏/Hook 在上一句完整引号后直接追加下一句，剥离已显示过的上一句前缀
+  if (ctx.prevRaw) {
+    let prev = ctx.prevRaw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+    if (prev.length >= 2 && /[」』]$/.test(prev) && s.startsWith(prev) && s.length > prev.length) {
+      let rest = s.slice(prev.length).trim();
+      if (rest) s = rest;
+    }
+  }
+
+  const fmt = t => t.replace(/([」』])\s*([「『])/g, '$1\n$2');
+
   // 0. 独立括号人名行（如【真帆】），暂存并等待下一句正文
   let solo = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]$/);
   if (solo && !/[。！？!?]/.test(solo[1])) {
@@ -55,27 +66,27 @@ function process(ctx) {
   let m = s.match(/^[【\[〔＜<]\s*([^】\]〕＞>\n]{1,24}?)\s*[】\]〕＞>]\s*([\s\S]+)$/);
   if (m) {
     ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: m[2].trim() };
+    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
   }
 
   // 2. 拆分 “说话人「台词」” / “说话人\n「台词」” / “说话人：「台词」”
   m = s.match(/^([^\n「『【\[〔＜<（(。！？…、,.!?]{1,22}?)[：:\s\u3000]*([「『][\s\S]+)$/);
   if (m) {
     ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: m[2].trim() };
+    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
   }
 
   // 3. 拆分 “说话人：台词”
   m = s.match(/^([^\s\n「『【\[〔＜<：:。！？…、,.!?]{1,18})[：:]\s*([^\n][\s\S]*)$/);
   if (m && !/^https?$/i.test(m[1]) && !/^\d+$/.test(m[1])) {
     ctx.state.pendingSpeaker = '';
-    return { speaker: m[1].trim(), text: m[2].trim() };
+    return { speaker: m[1].trim(), text: fmt(m[2].trim()) };
   }
 
   // 4. 若来自专用人名线程或上一条独立人名行，自动附着说话人
   let sp = (ctx.speakerHint || ctx.state.pendingSpeaker || '').trim();
   ctx.state.pendingSpeaker = '';
-  return { speaker: sp, text: s };
+  return { speaker: sp, text: fmt(s) };
 }
 ";
 

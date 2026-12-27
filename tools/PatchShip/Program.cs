@@ -305,6 +305,7 @@ static int Run(string[] args)
     }
 
     var untrackedBefore = GetUntrackedFiles(repoRoot);
+    var backups = CaptureFileBackups(repoRoot, appliedFiles);
 
     if (isSearchReplaceMode)
     {
@@ -328,7 +329,7 @@ static int Run(string[] args)
         {
             if (!ApplyDiffChunkActual(chunk, repoRoot, out var err))
             {
-                RollbackChanges(repoRoot, appliedFiles, untrackedBefore);
+                RollbackChanges(repoRoot, backups, untrackedBefore);
                 throw new InvalidOperationException($"应用 Diff 失败 ({path}): {err}（已自动回滚）");
             }
         }
@@ -343,11 +344,28 @@ static int Run(string[] args)
             var buildCode = RunLive("dotnet", ["build", sln, "-c", opt.Config], repoRoot);
             if (buildCode != 0)
             {
-                RollbackChanges(repoRoot, appliedFiles, untrackedBefore);
+                RollbackChanges(repoRoot, backups, untrackedBefore);
                 WriteLineColor("\n[FAIL] 编译失败，已自动回滚本次补丁写入（含新建文件），并阻断 commit/push。", ConsoleColor.Red);
                 return buildCode;
             }
             WriteLineColor($"[OK] 编译通过 ({opt.Config})。", ConsoleColor.Green);
+        }
+
+        if (appliedFiles.Any(f => f.StartsWith("tools/PatchShip/", StringComparison.OrdinalIgnoreCase)))
+        {
+            var psProj = Path.Combine(repoRoot, "tools", "PatchShip", "PatchShip.csproj");
+            if (File.Exists(psProj))
+            {
+                WriteLineColor($"\n[Build] dotnet build {Path.GetFileName(psProj)} -c {opt.Config}", ConsoleColor.Cyan);
+                var psCode = RunLive("dotnet", ["build", psProj, "-c", opt.Config], repoRoot);
+                if (psCode != 0)
+                {
+                    RollbackChanges(repoRoot, backups, untrackedBefore);
+                    WriteLineColor("\n[FAIL] PatchShip 编译失败，已自动回滚本次补丁写入。", ConsoleColor.Red);
+                    return psCode;
+                }
+                WriteLineColor("[OK] PatchShip 编译通过（如需更新全局 pship 命令请重新 pack + tool update）。", ConsoleColor.Green);
+            }
         }
     }
 
@@ -459,7 +477,18 @@ static HashSet<string> GetUntrackedFiles(string repoRoot)
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 }
 
-static void RollbackChanges(string repoRoot, IEnumerable<string> touchedFiles, HashSet<string> untrackedBefore)
+static Dictionary<string, byte[]?> CaptureFileBackups(string repoRoot, IEnumerable<string> relPaths)
+{
+    var backups = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+    foreach (var rel in relPaths.Distinct(StringComparer.OrdinalIgnoreCase))
+    {
+        var full = Path.Combine(repoRoot, rel);
+        backups[full] = File.Exists(full) ? File.ReadAllBytes(full) : null;
+    }
+    return backups;
+}
+
+static void RollbackChanges(string repoRoot, Dictionary<string, byte[]?> backups, HashSet<string> untrackedBefore)
 {
     var untrackedNow = GetUntrackedFiles(repoRoot);
     foreach (var f in untrackedNow.Except(untrackedBefore, StringComparer.OrdinalIgnoreCase))
@@ -468,9 +497,23 @@ static void RollbackChanges(string repoRoot, IEnumerable<string> touchedFiles, H
         try { if (File.Exists(full)) File.Delete(full); } catch { }
     }
 
-    var list = touchedFiles.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-    if (list.Count > 0)
-        RunCapture("git", ["restore", "--worktree", "--", .. list], repoRoot);
+    foreach (var (full, origBytes) in backups)
+    {
+        try
+        {
+            if (origBytes is null)
+            {
+                if (File.Exists(full)) File.Delete(full);
+            }
+            else
+            {
+                var dir = Path.GetDirectoryName(full);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllBytes(full, origBytes);
+            }
+        }
+        catch { }
+    }
 }
 
 static (string? Subject, string? Branch, List<SearchReplaceBlock> Blocks, string? DiffText) ParseInput(string raw)
@@ -488,10 +531,10 @@ static (string? Subject, string? Branch, List<SearchReplaceBlock> Blocks, string
         {
             break;
         }
-        var sm = Regex.Match(l, @"^Subject:\s*(?:\[PATCH[^\]]*\]\s*)?(.+)$", RegexOptions.IgnoreCase);
+        var sm = Regex.Match(l, @"^\s*(?:\*{0,2})Subject:(?:\*{0,2})\s*(?:\[PATCH[^\]]*\]\s*)?(.+)$", RegexOptions.IgnoreCase);
         if (sm.Success && subject is null) subject = sm.Groups[1].Value.Trim();
 
-        var bm = Regex.Match(l, @"^Branch:\s*(.+)$", RegexOptions.IgnoreCase);
+        var bm = Regex.Match(l, @"^\s*(?:\*{0,2})Branch:(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
         if (bm.Success && branch is null) branch = bm.Groups[1].Value.Trim();
     }
 
@@ -579,7 +622,7 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                     break;
                 }
 
-                var newFileMatch = Regex.Match(line, @"^(?:NEW_FILE|CREATE_FILE):\s*(.+)$", RegexOptions.IgnoreCase);
+                var newFileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*)?(?:\*{0,2})(?:NEW_FILE|CREATE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
                 if (newFileMatch.Success)
                 {
                     currentFile = CleanPath(newFileMatch.Groups[1].Value);
@@ -589,7 +632,7 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                     break;
                 }
 
-                var delFileMatch = Regex.Match(line, @"^(?:DELETE_FILE|REMOVE_FILE):\s*(.+)$", RegexOptions.IgnoreCase);
+                var delFileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*)?(?:\*{0,2})(?:DELETE_FILE|REMOVE_FILE):(?:\*{0,2})\s*(.+)$", RegexOptions.IgnoreCase);
                 if (delFileMatch.Success)
                 {
                     var delPath = CleanPath(delFileMatch.Groups[1].Value);
@@ -602,7 +645,7 @@ static List<SearchReplaceBlock> ParseSearchReplaceBlocks(string[] lines)
                     break;
                 }
 
-                var fileMatch = Regex.Match(line, @"^(?:(?:\/\/|#)\s*FILE:\s*|FILE:\s*|(?:\*{3}|#{2,6})\s+)(.+)$", RegexOptions.IgnoreCase);
+                var fileMatch = Regex.Match(line, @"^\s*(?:(?:\/\/|#)\s*FILE:\s*|(?:\*{0,2})FILE:(?:\*{0,2})\s*|(?:\*{3}|#{2,6})\s+)(.+)$", RegexOptions.IgnoreCase);
                 if (fileMatch.Success)
                 {
                     var cand = CleanPath(fileMatch.Groups[1].Value);
@@ -889,6 +932,11 @@ static string ReindentReplace(string normReplace, string normSearch, string matc
     if (searchBaseIndent == srcBaseIndent) return normReplace;
 
     var rLines = normReplace.Split('\n');
+    int dedentDelta = (searchBaseIndent.Length > srcBaseIndent.Length &&
+                       searchBaseIndent.All(c => c == ' ') &&
+                       srcBaseIndent.All(c => c == ' '))
+        ? searchBaseIndent.Length - srcBaseIndent.Length
+        : 0;
     for (int i = 0; i < rLines.Length; i++)
     {
         if (string.IsNullOrWhiteSpace(rLines[i]))
@@ -898,6 +946,13 @@ static string ReindentReplace(string normReplace, string normSearch, string matc
         }
         if (rLines[i].StartsWith(searchBaseIndent, StringComparison.Ordinal))
             rLines[i] = srcBaseIndent + rLines[i][searchBaseIndent.Length..];
+        else if (dedentDelta > 0)
+        {
+            int leadSpaces = 0;
+            while (leadSpaces < rLines[i].Length && rLines[i][leadSpaces] == ' ') leadSpaces++;
+            int trim = Math.Min(dedentDelta, leadSpaces);
+            rLines[i] = rLines[i][trim..];
+        }
     }
     return string.Join('\n', rLines);
 }

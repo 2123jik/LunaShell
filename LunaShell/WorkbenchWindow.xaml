@@ -224,7 +224,7 @@
                                                 <TextBlock x:Name="DetailHeaderMeta" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" Margin="0,3,0,4" TextWrapping="Wrap" />
                                                 <Button x:Name="DetailVndbLinkBtn" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,6"
                                                         HorizontalAlignment="Left" Cursor="Hand" Visibility="Collapsed" Click="GameOpenVndb_Click"
-                                                        ToolTip="点击直接在浏览器中打开 VNDB 页面">
+                                                        ToolTip="点击在内置浏览器中打开 VNDB 页面">
                                                     <TextBlock x:Name="DetailVndbLinkText" Foreground="{StaticResource JbAccentHover}" TextDecorations="Underline" FontSize="11" TextTrimming="CharacterEllipsis" />
                                                 </Button>
                                                 <WrapPanel>
@@ -245,8 +245,8 @@
                                         </DockPanel>
                                         <DockPanel Margin="0,0,0,7">
                                             <TextBlock Text="VNDB / 链接" Width="96" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" FontSize="12" />
-                                            <Button DockPanel.Dock="Right" Content="内置" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndbInternal_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
-                                            <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndb_Click" ToolTip="在系统浏览器中打开 VNDB" />
+                                            <Button DockPanel.Dock="Right" Content="外部" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndbExternal_Click" ToolTip="在系统默认浏览器中打开 VNDB" />
+                                            <Button DockPanel.Dock="Right" Content="打开" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameOpenVndb_Click" ToolTip="在内置浏览器中打开 VNDB 页面" />
                                             <Button DockPanel.Dock="Right" Content="刮削" Style="{StaticResource JbBtn}" Padding="7,4" Margin="4,0,0,0" Click="GameFetchVndbDirect_Click" ToolTip="按输入链接直接拉取元数据与封面" />
                                             <TextBox x:Name="DetailVndbBox" Style="{StaticResource JbTextBox}" KeyDown="DetailVndbBox_KeyDown" />
                                         </DockPanel>

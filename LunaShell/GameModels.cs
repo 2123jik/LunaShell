@@ -77,7 +77,6 @@ namespace LunaShell
                     bmp.CacheOption = BitmapCacheOption.OnLoad;
                     bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                     bmp.UriSource = new Uri(full, UriKind.Absolute);
-                    bmp.DecodePixelWidth = 600;
                     bmp.EndInit();
                     bmp.Freeze();
                     _cachedCoverPath = full;

@@ -63,7 +63,7 @@ namespace LunaShell
                         var bmp = new BitmapImage();
                         bmp.BeginInit();
                         bmp.UriSource = new Uri(entry.ImageUrl, UriKind.Absolute);
-                        bmp.DecodePixelWidth = 240;
+                        bmp.DecodePixelWidth = 800;
                         bmp.EndInit();
                         bmp.DownloadFailed += (_, __) => PreviewCover.Visibility = Visibility.Collapsed;
                         PreviewCover.Source = bmp;

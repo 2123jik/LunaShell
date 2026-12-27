@@ -48,7 +48,8 @@
                     <Button x:Name="EngWeblio" Content="Weblio" Tag="weblio" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
                     <Button x:Name="EngPixiv" Content="Pixiv百科" Tag="pixiv" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
                     <Button x:Name="EngWiki" Content="Wiki" Tag="wiki" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
-                    <Button x:Name="EngCustom" Content="自定义" Tag="custom" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,8,0" Click="EngineBtn_Click" />
+                    <Button x:Name="EngCustom" Content="自定义" Tag="custom" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="EngineBtn_Click" />
+                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="OpenVndbHome_Click" ToolTip="在内置浏览器中打开 VNDB" />
                     <Button Content="⌘" Style="{StaticResource JbIconBtn}" Click="Palette_Click" ToolTip="Search Everywhere (Ctrl+K)" />
                 </StackPanel>
                 <TextBox x:Name="SearchBox" Style="{StaticResource JbTextBox}" Margin="0,4"

@@ -12,15 +12,17 @@ namespace LunaShell
         {
             if (_selectedGame == null) return;
             string input = !string.IsNullOrWhiteSpace(DetailVndbBox.Text) ? DetailVndbBox.Text : _selectedGame.VndbId;
-            string url = VndbClient.BuildVndbUrl(input, _selectedGame.Title);
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            _onLookup?.Invoke(VndbClient.BuildVndbUrl(input, _selectedGame.Title));
         }
 
-        private void GameOpenVndbInternal_Click(object sender, RoutedEventArgs e)
+        private void GameOpenVndbInternal_Click(object sender, RoutedEventArgs e) => GameOpenVndb_Click(sender, e);
+
+        private void GameOpenVndbExternal_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedGame == null) return;
             string input = !string.IsNullOrWhiteSpace(DetailVndbBox.Text) ? DetailVndbBox.Text : _selectedGame.VndbId;
-            _onLookup?.Invoke(VndbClient.BuildVndbUrl(input, _selectedGame.Title));
+            string url = VndbClient.BuildVndbUrl(input, _selectedGame.Title);
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
 
         private async void GameFetchVndbDirect_Click(object sender, RoutedEventArgs e)

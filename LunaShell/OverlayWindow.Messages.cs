@@ -25,7 +25,9 @@ namespace LunaShell
                 _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
             else
                 _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling();
-            if (!string.IsNullOrEmpty(word))
+            bool isUrl = word.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                         word.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(word) && !isUrl)
             {
                 try { Clipboard.SetText(word); } catch { }
                 if (SharedWebViewEnv.Config.AutoMinimizeOnLookup && !_wasMagpieScalingBeforeLookup)

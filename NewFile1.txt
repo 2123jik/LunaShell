@@ -463,6 +463,12 @@ CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);";
                 _inited = true;
 >>>>>>> REPLACE
 
+<<<<<<< SEARCH
+        public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName)
+=======
+        public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
+>>>>>>> REPLACE
+
 FILE: LunaShell/LineDb.cs
 <<<<<<< SEARCH
                 HookCode = r.GetString(7),
@@ -1018,9 +1024,51 @@ using NAudio.Dsp;
             return anyAdditiveRecovered;
         }
 >>>>>>> REPLACE
-
-
 <<<<<<< SEARCH
+        public static void PlayWavAsync(string path)
+        {
+            Task.Run(async () =>
+            {
+                try
+                {
+                    using var reader = new AudioFileReader(path);
+                    using var wo = new WaveOutEvent();
+                    wo.Init(reader);
+                    wo.Play();
+                    while (wo.PlaybackState == PlaybackState.Playing)
+                        await Task.Delay(50);
+                }
+                catch { }
+            });
+        }
+=======
+        public static void PlayWavAsync(string path)
+        {
+            CancellationToken ct;
+            lock (_playLock)
+            {
+                try { _playCts?.Cancel(); _playCts?.Dispose(); } catch { }
+                _playCts = new CancellationTokenSource();
+                ct = _playCts.Token;
+            }
+            Task.Run(async () =>
+            {
+                try
+                {
+                    using var reader = new AudioFileReader(path);
+                    using var wo = new WaveOutEvent();
+                    wo.Init(reader);
+                    wo.Play();
+                    while (wo.PlaybackState == PlaybackState.Playing && !ct.IsCancellationRequested)
+                        await Task.Delay(40, ct);
+                    if (ct.IsCancellationRequested) wo.Stop();
+                }
+                catch { }
+            });
+        }
+>>>>>>> REPLACE
+
+
 
 FILE: LunaShell/VoiceUnbleepPipeline.cs
 <<<<<<< SEARCH
@@ -1074,6 +1122,8 @@ FILE: LunaShell/VoiceUnbleepPipeline.cs
                 ? $"已用样本库「{bankWord}」替换整词 ({remainingSpans.Count}/{spans.Count} 处)"
                 : $"已用纯 C# 鼻音基频延拓补全「ん」({remainingSpans.Count}/{spans.Count} 处)";
 >>>>>>> REPLACE
+
+<<<<<<< SEARCH
 
 FILE: LunaShell/RealtimeBeepGuard.cs
 <<<<<<< SEARCH
@@ -1294,6 +1344,8 @@ using NAudio.CoreAudioApi;
                 _cap = null; _out = null; _capDev = null; _renDev = null; _outBuf = null; _lookahead.Clear();
 >>>>>>> REPLACE
 
+<<<<<<< SEARCH
+
 FILE: LunaShell/WorkbenchWindow.xaml.cs
 <<<<<<< SEARCH
         private readonly Action _onReloadAnim;
@@ -1431,6 +1483,8 @@ FILE: LunaShell/WorkbenchWindow.Games.cs
             if (GameDetailDrawer.Visibility == Visibility.Visible)
                 GameSave_Click(sender, e);
 >>>>>>> REPLACE
+
+<<<<<<< SEARCH
 
 FILE: LunaShell/WorkbenchWindow.Hook.cs
 <<<<<<< SEARCH
@@ -1651,6 +1705,11 @@ FILE: LunaShell/WorkbenchWindow.ToolSettings.cs
 =======
             SharedWebViewEnv.Config.Hotkeys = SharedWebViewEnv.DefaultHotkeys();
             SharedWebViewEnv.Config.ScreenshotSendKey = "Win+Shift+S";
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+            ScreenshotSendBox.Text = "Alt+Shift+S";
+=======
 >>>>>>> REPLACE
 
 FILE: LunaShell/WorkbenchWindow.Cable.cs

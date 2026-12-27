@@ -269,7 +269,7 @@ namespace LunaShell
             if (string.IsNullOrEmpty(_currentWord))
             {
                 WebPane.CoreWebView2.NavigateToString(
-                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅（点击上方引擎可手动搜索）</div></body></html>");
+                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅（默认仅查 Yomitan，点击上方引擎可手动搜索）</div></body></html>");
             }
             OnYomitanChanged?.Invoke();
         }

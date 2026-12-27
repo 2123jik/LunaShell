@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -139,7 +140,7 @@ namespace LunaShell
             """;
 
         private static WebBrowserWindow _shared;
-        private static readonly System.Collections.Generic.List<WebBrowserWindow> _openWindows = new System.Collections.Generic.List<WebBrowserWindow>();
+        private static readonly List<WebBrowserWindow> _openWindows = new List<WebBrowserWindow>();
 
         private readonly ObservableCollection<BrowserTab> _tabs = new ObservableCollection<BrowserTab>();
         private BrowserTab _activeTab;

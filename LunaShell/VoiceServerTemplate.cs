@@ -31,7 +31,7 @@ def try_load_f5():
         ckpt = os.environ.get("F5TTS_CKPT") or os.path.join(base_dir, "f5_ja", "model.pt")
         vocab = os.environ.get("F5TTS_VOCAB") or os.path.join(base_dir, "f5_ja", "vocab.txt")
         if os.path.isfile(ckpt) and os.path.isfile(vocab):
-            F5_MODEL = F5TTS(ckpt_file=ckpt, vocab_file=vocab)
+            F5_MODEL = F5TTS(model="F5TTS_Base", ckpt_file=ckpt, vocab_file=vocab)
             F5_ERR = ""
             print(f"[OK] 已加载 F5-TTS 日语模型: {ckpt}")
         else:

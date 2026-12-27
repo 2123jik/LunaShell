@@ -29,17 +29,11 @@ namespace LunaShell
         public const int SW_RESTORE = 9;
         public const string MagpieWindowClass = "Window_Magpie_967EB565-6F73-4E94-AE53-00CC42592A22";
         public static readonly uint WM_MAGPIE_SCALINGCHANGED = RegisterWindowMessageW("MagpieScalingChanged");
-        public const string MagpieWindowClass = "Window_Magpie_967EB565-6F73-4E94-AE53-00CC42592A22";
-        public static readonly uint WM_MAGPIE_SCALINGCHANGED = RegisterWindowMessageW("MagpieScalingChanged");
+
         private const int GWL_EXSTYLE = -20;
         private const long WS_EX_TRANSPARENT = 0x00000020L;
         private const long WS_EX_LAYERED = 0x00080000L;
-        private const long WS_EX_NOACTIVATE = 0x08000000L;
-        private const uint MSGFLT_ADD = 1;
-        private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
-        private const uint SWP_NOSIZE = 0x0001;
-        private const uint SWP_NOMOVE = 0x0002;
-        private const uint SWP_NOACTIVATE = 0x0010;
+
         private const long WS_EX_NOACTIVATE = 0x08000000L;
         private const uint MSGFLT_ADD = 1;
         private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
@@ -161,73 +155,15 @@ namespace LunaShell
             return candidates.FirstOrDefault(File.Exists) ?? "";
         }
 
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern uint RegisterWindowMessageW(string lpString);
 
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern IntPtr FindWindowW(string lpClassName, string lpWindowName);
 
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool ChangeWindowMessageFilterEx(IntPtr hWnd, uint message, uint action, IntPtr pChangeFilterStruct);
 
-        public static void AllowMagpieMessages(IntPtr hwnd)
-        {
-            if (hwnd == IntPtr.Zero || WM_MAGPIE_SCALINGCHANGED == 0) return;
-            try { ChangeWindowMessageFilterEx(hwnd, WM_MAGPIE_SCALINGCHANGED, MSGFLT_ADD, IntPtr.Zero); } catch { }
-        }
 
-        public static IntPtr FindMagpieWindow() => FindWindowW(MagpieWindowClass, null);
 
-        public static bool IsMagpieScaling() => FindMagpieWindow() != IntPtr.Zero;
 
-        public static void EnsureTopmostNoActivate(IntPtr hwnd)
-        {
-            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
-            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        }
 
-        public static void SetNoActivate(IntPtr hwnd, bool enable)
-        {
-            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
-            long style = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
-            if (enable)
-                style |= WS_EX_NOACTIVATE;
-            else
-                style &= ~WS_EX_NOACTIVATE;
-            SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style));
-        }
 
-        public static string DetectMagpiePath()
-        {
-            var cfg = SharedWebViewEnv.Config.MagpiePath;
-            if (!string.IsNullOrWhiteSpace(cfg) && File.Exists(cfg))
-                return cfg;
-
-            try
-            {
-                foreach (var p in Process.GetProcessesByName("Magpie"))
-                {
-                    string exe = NativeInjector.GetProcessExePath((uint)p.Id);
-                    if (!string.IsNullOrWhiteSpace(exe) && File.Exists(exe))
-                        return exe;
-                }
-            }
-            catch { }
-
-            string[] candidates =
-            {
-                Path.Combine(AppContext.BaseDirectory, "Magpie", "Magpie.exe"),
-                Path.Combine(AppContext.BaseDirectory, "Magpie.exe"),
-                @"C:\tool\Magpie\Magpie.exe",
-                @"C:\Tools\Magpie\Magpie.exe",
-                @"C:\Program Files\Magpie\Magpie.exe",
-                @"C:\Program Files (x86)\Magpie\Magpie.exe"
-            };
-            return candidates.FirstOrDefault(File.Exists) ?? "";
-        }
 
         public static void Minimize(long hwnd)
         {
@@ -299,67 +235,7 @@ namespace LunaShell
 
         public static void SendAltShiftS() => SendShortcut(SharedWebViewEnv.Config.ScreenshotSendKey);
 
-        public static void SendShortcutSync(string shortcut)
-        {
-            if (!GlobalHotkeyHelper.TryParseShortcut(shortcut, out uint mods, out uint vk))
-                return;
-            var pressed = new List<byte>();
-            if ((mods & 2) != 0) pressed.Add(VK_CONTROL);
-            if ((mods & 1) != 0) pressed.Add(VK_MENU);
-            if ((mods & 4) != 0) pressed.Add(VK_SHIFT);
-            if ((mods & 8) != 0) pressed.Add(VK_LWIN);
 
-            foreach (byte b in pressed) keybd_event(b, 0, 0, UIntPtr.Zero);
-            keybd_event((byte)vk, 0, 0, UIntPtr.Zero);
-            Thread.Sleep(60);
-            keybd_event((byte)vk, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
-            for (int i = pressed.Count - 1; i >= 0; i--)
-                keybd_event(pressed[i], 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
-        }
-
-        public static async Task<bool> TriggerMagpieAsync(long gameHwnd, Action<string> log = null)
-        {
-            string hotkey = SharedWebViewEnv.Config.MagpieHotkey;
-            if (string.IsNullOrWhiteSpace(hotkey)) hotkey = "Win+Shift+A";
-
-            bool magpieRunning = Process.GetProcessesByName("Magpie").Length > 0;
-            if (!magpieRunning)
-            {
-                string path = DetectMagpiePath();
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-                {
-                    log?.Invoke("[Magpie] 未检测到运行中的 Magpie，且未配置 Magpie.exe 路径");
-                    return false;
-                }
-                try
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = path,
-                        WorkingDirectory = Path.GetDirectoryName(path) ?? AppContext.BaseDirectory,
-                        WindowStyle = ProcessWindowStyle.Minimized,
-                        UseShellExecute = true
-                    });
-                    log?.Invoke($"[Magpie] 已启动 {path}");
-                    await Task.Delay(900);
-                }
-                catch (Exception ex)
-                {
-                    log?.Invoke($"[Magpie] 启动失败: {ex.Message}");
-                    return false;
-                }
-            }
-
-            if (gameHwnd != 0 && IsWindow(new IntPtr(gameHwnd)))
-            {
-                Restore(gameHwnd);
-                await Task.Delay(140);
-            }
-
-            await Task.Run(() => SendShortcutSync(hotkey));
-            log?.Invoke($"[Magpie] 已发送缩放热键: {hotkey}");
-            return true;
-        }
 
         public static void SendShortcutSync(string shortcut)
         {

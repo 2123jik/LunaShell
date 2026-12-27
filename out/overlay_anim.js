@@ -1,15 +1,5 @@
-// LunaShell Overlay Text Preprocessor & Typewriter Animation
-// Edit and save this file anytime - LunaShell hot-reloads it automatically.
+// LunaShell 悬浮窗表现层打字机动画脚本（保存后自动热重载）
 window.LunaAnim = {
-  // 1. Text cleanup / post-processing for imperfect LunaHook output
-  transformText(rawText, prevText, cfg) {
-    if (typeof rawText !== 'string') return '';
-    let s = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    // Example: fix duplicated spaces or unwanted control characters
-    // s = s.replace(/\u3000+/g, ' ');
-    return s;
-  },
-
   _timer: null,
   _lastText: '',
   _activeFullText: '',
@@ -21,22 +11,31 @@ window.LunaAnim = {
       this._timer = null;
     }
     if (finishNow && this._textEl) {
-      const waits = this._textEl.querySelectorAll('span.tw-ch.tw-wait');
-      waits.forEach(sp => {
+      this._textEl.querySelectorAll('span.tw-ch.tw-wait').forEach(sp => {
         sp.classList.remove('tw-wait');
         sp.classList.add('tw-show');
       });
     }
   },
 
-  // 2. Typewriter animation (pre-laid-out spans + opacity reveal -> zero window resize jitter)
+  renderLine(speakerEl, textEl, payload, cfg) {
+    const sp = (payload && payload.speaker ? String(payload.speaker) : '').trim();
+    if (sp) {
+      speakerEl.textContent = sp;
+      speakerEl.style.display = 'inline-block';
+    } else {
+      speakerEl.textContent = '';
+      speakerEl.style.display = 'none';
+    }
+    this.render(textEl, payload && payload.text ? String(payload.text) : '', cfg);
+  },
+
   render(textEl, rawText, cfg) {
     this._textEl = textEl;
-    const text = this.transformText(rawText, this._lastText, cfg);
+    const text = typeof rawText === 'string' ? rawText : '';
     const prev = this._lastText;
     this._lastText = text;
     this._activeFullText = text;
-
     this.stop(false);
 
     if (!cfg || !cfg.typewriterEnabled || (Number(cfg.typewriterSpeedMs) || 0) <= 0 || !text) {
@@ -44,12 +43,10 @@ window.LunaAnim = {
       return;
     }
 
-    // Continue smoothly from common prefix when LunaHook flushes incrementally
     let startIdx = 0;
     if (cfg.typewriterIncremental && prev && text.startsWith(prev) && text.length > prev.length) {
       startIdx = prev.length;
     }
-
     if (startIdx >= text.length) {
       textEl.textContent = text;
       return;
@@ -71,7 +68,6 @@ window.LunaAnim = {
 
     textEl.textContent = '';
     textEl.appendChild(frag);
-
     if (waitSpans.length === 0) return;
 
     let idx = 0;
@@ -88,12 +84,11 @@ window.LunaAnim = {
 
       let delay = baseMs;
       if (/\s/.test(item.ch)) delay = 0;
-      else if (/[\u3002\uff01\uff1f\u2026!?]/.test(item.ch)) delay = Math.round(baseMs * 2.2);
-      else if (/[\u3001\uff0c,]/.test(item.ch)) delay = Math.round(baseMs * 1.4);
+      else if (/[。！？…!?]/.test(item.ch)) delay = Math.round(baseMs * 2.2);
+      else if (/[、，,]/.test(item.ch)) delay = Math.round(baseMs * 1.4);
 
       this._timer = setTimeout(step, delay);
     };
-
     this._timer = setTimeout(step, 0);
   }
 };

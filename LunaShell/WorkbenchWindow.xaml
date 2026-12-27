@@ -562,24 +562,6 @@
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 
-                        <TextBlock Text="Magpie 缩放与悬浮层置顶" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="Magpie.exe 路径" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                            <Button DockPanel.Dock="Right" Content="自动探测" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="DetectMagpie_Click" />
-                            <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="BrowseMagpie_Click" />
-                            <TextBox x:Name="MagpiePathBox" Style="{StaticResource JbTextBox}" />
-                        </DockPanel>
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="Magpie 缩放热键" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                            <Button DockPanel.Dock="Right" Content="保存 Magpie 配置" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="SaveMagpie_Click" />
-                            <TextBox x:Name="MagpieHotkeyBox" IsReadOnly="True" Style="{StaticResource JbTextBox}" PreviewKeyDown="MagpieHotkeyBox_PreviewKeyDown" ToolTip="填入你在 Magpie 中设置的缩放快捷键（默认 Win+Shift+A）" />
-                        </DockPanel>
-                        <CheckBox x:Name="MagpieKeepAboveBox" Style="{StaticResource JbCheckBox}" Content="保持悬浮窗/查词窗在 Magpie 缩放层上方（防点击抢焦点退出缩放）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
-                        <CheckBox x:Name="AutoScaleMagpieBox" Style="{StaticResource JbCheckBox}" Content="从游戏库启动并附加后自动触发 Magpie 缩放" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
-                        <CheckBox x:Name="MagpieRestoreBackBox" Style="{StaticResource JbCheckBox}" Content="查词按 Esc 返回游戏后自动恢复 Magpie 缩放" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
-
-                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
-
                         <DockPanel Margin="0,0,0,10">
                             <Button DockPanel.Dock="Right" Content="恢复默认快捷键" Style="{StaticResource JbBtn}" Click="ResetHotkeys_Click" />
                             <TextBlock Text="全局快捷键（点击输入框直接按键录制，Backspace 清空）" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />

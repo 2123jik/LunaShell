@@ -1,0 +1,74 @@
+<Window x:Class="LunaShell.VndbSearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VNDB 刮削搜索"
+        WindowStyle="None" ResizeMode="CanResize"
+        Width="760" Height="540" MinWidth="600" MinHeight="420"
+        Background="{StaticResource JbBgBase}"
+        Foreground="{StaticResource JbText}"
+        WindowStartupLocation="CenterOwner">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="34" ResizeBorderThickness="5" GlassFrameThickness="0" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+    <Border BorderBrush="{StaticResource JbBorder}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="34" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Background="{StaticResource JbBgHeader}">
+                <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource JbWinCloseBtn}" Height="34" WindowChrome.IsHitTestVisibleInChrome="True" Click="Cancel_Click" />
+                <TextBlock Text="VNDB 游戏元数据刮削 (api.vndb.org)" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold" FontSize="12.5" />
+            </DockPanel>
+
+            <DockPanel Grid.Row="1" Margin="12,10,12,8">
+                <Button x:Name="SearchBtn" DockPanel.Dock="Right" Content="搜索" Style="{StaticResource JbPrimaryBtn}" Margin="8,0,0,0" Padding="14,5" Click="Search_Click" />
+                <TextBox x:Name="QueryBox" Style="{StaticResource JbTextBox}" KeyDown="QueryBox_KeyDown" ToolTip="输入游戏名、VNDB ID（如 v17）或完整 VNDB 链接（如 https://vndb.org/v17）" />
+            </DockPanel>
+
+            <Grid Grid.Row="2" Margin="12,0,12,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="260" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
+                    <ListBox x:Name="ResultsList" Background="Transparent" BorderThickness="0" Padding="3"
+                             ItemContainerStyle="{StaticResource JbListBoxItem}"
+                             SelectionChanged="ResultsList_SelectionChanged"
+                             MouseDoubleClick="ResultsList_DoubleClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DisplayTitle}" Foreground="{StaticResource JbText}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Meta}" Foreground="{StaticResource JbTextMuted}" FontSize="11" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+                <Border Grid.Column="2" Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6" Padding="10">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Image x:Name="PreviewCover" MaxHeight="190" Stretch="Uniform" Margin="0,0,0,8" Visibility="Collapsed" />
+                            <TextBlock x:Name="PreviewTitle" Text="请选择一个条目" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,6" />
+                            <TextBlock x:Name="PreviewMeta" Text="" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock x:Name="PreviewDesc" Text="" Foreground="{StaticResource JbText}" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <DockPanel Grid.Row="3" Margin="12,0,12,12">
+                <TextBlock x:Name="StatusText" Text="支持搜索游戏名、VNDB ID（v12345）或直接粘贴 VNDB 链接" Foreground="{StaticResource JbTextMuted}" VerticalAlignment="Center" FontSize="11.5" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="取消" Style="{StaticResource JbBtn}" Margin="0,0,8,0" Click="Cancel_Click" />
+                    <Button Content="应用并下载封面" Style="{StaticResource JbPrimaryBtn}" Click="Apply_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -10,7 +10,6 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Web.WebView2.Wpf;
-using SharedWebView;
 
 namespace LunaShell
 {
@@ -153,7 +152,6 @@ namespace LunaShell
         {
             InitializeComponent();
             TabsStrip.ItemsSource = _tabs;
-            SharedWebViewHost.ApplyWindowCanvasColor(this);
             ApplyAdaptiveWindowSize();
             LoadToolbarState();
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
@@ -295,18 +293,16 @@ namespace LunaShell
 
             try
             {
-                await SharedWebViewEnv.EnsureAppViewAsync(wv);
+                await SharedWebViewEnv.EnsureAppViewAsync(
+                    wv,
+                    shouldShow: () => !_isClosed && _tabs.Contains(tab) && ReferenceEquals(_activeTab, tab),
+                    onRevealed: () => tab.IsReady = true);
                 if (_isClosed || !_tabs.Contains(tab)) return;
 
                 wv.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
                 wv.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
                 await wv.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
                 await WebContentFilter.AttachAsync(wv.CoreWebView2);
-
-                SharedWebViewHost.RevealAfterFirstPaint(
-                    wv,
-                    shouldShow: () => !_isClosed && _tabs.Contains(tab) && ReferenceEquals(_activeTab, tab),
-                    onRevealed: () => tab.IsReady = true);
 
                 wv.CoreWebView2.NewWindowRequested += (_, e) =>
                 {

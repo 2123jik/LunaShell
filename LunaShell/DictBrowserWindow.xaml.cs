@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
 using Microsoft.Win32;
-using SharedWebView;
 
 namespace LunaShell
 {
@@ -27,7 +26,6 @@ namespace LunaShell
         public DictBrowserWindow(Action onOpenPalette)
         {
             InitializeComponent();
-            SharedWebViewHost.ApplyWindowCanvasColor(this);
             _onOpenPalette = onOpenPalette;
             _currentEngine = SharedWebViewEnv.Config.DefaultEngine ?? "google";
             var wa = SystemParameters.WorkArea;
@@ -246,9 +244,6 @@ namespace LunaShell
                 }
             };
             _yomitanId = await SharedWebViewEnv.EnsureYomitanAsync(YomitanView.CoreWebView2.Profile);
-
-            SharedWebViewHost.RevealAfterFirstPaint(YomitanView);
-            SharedWebViewHost.RevealAfterFirstPaint(WebPane);
 
             if (string.IsNullOrEmpty(_yomitanId))
                 ShowYomitanHint();

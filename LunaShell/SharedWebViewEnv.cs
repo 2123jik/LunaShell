@@ -116,14 +116,18 @@ namespace LunaShell
             return SharedWebViewHost.EnsureAsync(webView, ProfileName, inPrivate: true, defaultBackground: Color.Transparent);
         }
 
-        public static async Task<CoreWebView2> EnsureAppViewAsync(WebView2 webView)
+        public static async Task<CoreWebView2> EnsureAppViewAsync(
+            WebView2 webView,
+            Func<bool> shouldShow = null,
+            Action onRevealed = null)
         {
             ApplyFolderOverride();
             var core = await SharedWebViewHost.EnsureAsync(
                 webView,
                 ProfileName,
                 inPrivate: false,
-                defaultBackground: Color.FromArgb(255, 30, 31, 34));
+                shouldShow: shouldShow,
+                onRevealed: onRevealed);
             _lastProfile = core.Profile;
             return core;
         }

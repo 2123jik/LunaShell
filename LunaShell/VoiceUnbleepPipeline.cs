@@ -1,20 +1,18 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace LunaShell
 {
     public static class VoiceUnbleepPipeline
     {
-        private static readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-
         public static string OutputDir => Path.Combine(AppContext.BaseDirectory, "data", "repaired_voice");
 
-        public static async Task<VoiceRepairResult> ProcessAsync(float[] mono, int sampleRate, string restoredText, string gameTitle)
+        public static Task<VoiceRepairResult> ProcessAsync(float[] mono, int sampleRate, string restoredText, string gameTitle)
+            => Task.Run(() => ProcessCore(mono, sampleRate, restoredText, gameTitle));
+
+        private static VoiceRepairResult ProcessCore(float[] mono, int sampleRate, string restoredText, string gameTitle)
         {
             var res = new VoiceRepairResult { RestoredText = restoredText };
             if (mono == null || mono.Length < sampleRate / 10)
@@ -41,7 +39,7 @@ namespace LunaShell
             AudioSplicer.WriteWav16(origPath, mono, sampleRate);
             res.OriginalWavPath = origPath;
 
-            // 1. 先尝试纯 DSP 陷波，判断是否属于叠加型“哔”声
+            // 1. 叠加型哔声：直接陷波滤除即可保留底层原声
             if (AudioSplicer.TryNotchFilter(mono, sampleRate, spans, out var notched))
             {
                 AudioSplicer.WriteWav16(outPath, notched, sampleRate);
@@ -52,75 +50,39 @@ namespace LunaShell
                 return res;
             }
 
-            // 2. 替换/静音型：外扩 Mask 并请求本地 AI Infilling 服务
-            int pad = Math.Clamp(SharedWebViewEnv.Config.VoiceMaskPaddingMs, 0, 80);
+            // 2. 替换/静音型：先用降哔波形做底，再按缺口宽度走词库替换或纯 C# 鼻音延拓
+            int pad = Math.Clamp(SharedWebViewEnv.Config.VoiceMaskPaddingMs, 0, 60);
             double totalMs = mono.Length * 1000.0 / sampleRate;
-            var paddedSpans = spans.Select(s => new
-            {
-                start_ms = Math.Max(0, s.StartMs - pad),
-                end_ms = Math.Min(totalMs, s.EndMs + pad)
-            }).ToList();
+            float[] finalOut = (float[])notched.Clone();
+            bool usedBank = false;
+            string bankWord = "";
 
-            string endpoint = (SharedWebViewEnv.Config.VoiceInpaintEndpoint ?? "").Trim();
-            if (!string.IsNullOrEmpty(endpoint))
+            foreach (var sp in spans)
             {
-                try
+                double ps = Math.Max(0, sp.StartMs - pad);
+                double pe = Math.Min(totalMs, sp.EndMs + pad);
+                double durMs = pe - ps;
+
+                if (durMs >= 220 && NasalInpainter.TryLoadWordBankSample(restoredText, out var bankMono, out int bankSr, out bankWord))
                 {
-                    string tmpIn = Path.GetTempFileName() + ".wav";
-                    try
-                    {
-                        AudioSplicer.WriteWav16(tmpIn, mono, sampleRate);
-                        string b64 = Convert.ToBase64String(File.ReadAllBytes(tmpIn));
-                        var payload = JsonSerializer.Serialize(new { wav_base64 = b64, text = restoredText, spans = paddedSpans });
-                        using var req = new HttpRequestMessage(HttpMethod.Post, endpoint)
-                        {
-                            Content = new StringContent(payload, Encoding.UTF8, "application/json")
-                        };
-                        using var resp = await _http.SendAsync(req);
-                        if (resp.IsSuccessStatusCode)
-                        {
-                            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-                            if (doc.RootElement.TryGetProperty("wav_base64", out var pWav))
-                            {
-                                string retTmp = Path.GetTempFileName() + ".wav";
-                                try
-                                {
-                                    File.WriteAllBytes(retTmp, Convert.FromBase64String(pWav.GetString() ?? ""));
-                                    var (retMono, retSr) = BleepDetector.LoadMonoSamples(retTmp);
-                                    float[] aligned = AudioSplicer.ResampleMono(retMono, retSr, sampleRate);
-                                    float[] finalOut = (float[])mono.Clone();
-                                    foreach (var ps in paddedSpans)
-                                    {
-                                        int s0 = Math.Clamp((int)(ps.start_ms / 1000.0 * sampleRate), 0, aligned.Length);
-                                        int e0 = Math.Clamp((int)(ps.end_ms / 1000.0 * sampleRate), s0, aligned.Length);
-                                        if (e0 > s0)
-                                            AudioSplicer.SpliceSegmentWithCrossfade(finalOut, aligned[s0..e0], sampleRate, ps.start_ms, ps.end_ms);
-                                    }
-                                    AudioSplicer.WriteWav16(outPath, finalOut, sampleRate);
-                                    res.Success = true;
-                                    res.Method = "AI-Inpaint";
-                                    res.OutputWavPath = outPath;
-                                    res.Message = $"AI 局部重绘完成 ({paddedSpans.Count} 处)";
-                                    return res;
-                                }
-                                finally { try { File.Delete(retTmp); } catch { } }
-                            }
-                        }
-                    }
-                    finally { try { File.Delete(tmpIn); } catch { } }
+                    float[] resampled = AudioSplicer.ResampleMono(bankMono, bankSr, sampleRate);
+                    AudioSplicer.SpliceSegmentWithCrossfade(finalOut, resampled, sampleRate, ps, pe, 16);
+                    usedBank = true;
                 }
-                catch (Exception ex)
+                else
                 {
-                    AppLog.Write($"[VoiceRepair] AI 推理服务不可用 ({ex.Message})，回退到静音消哔");
+                    float[] nasal = NasalInpainter.SynthesizeNasalFill(notched, sampleRate, ps, pe);
+                    AudioSplicer.SpliceSegmentWithCrossfade(finalOut, nasal, sampleRate, ps, pe, 16);
                 }
             }
 
-            // 3. 本地 AI 服务未启动时，至少保存已压低刺耳哔声的缓冲便于排查
-            AudioSplicer.WriteWav16(outPath, notched, sampleRate);
+            AudioSplicer.WriteWav16(outPath, finalOut, sampleRate);
             res.Success = true;
-            res.Method = "DSP-Fallback";
+            res.Method = usedBank ? "VoiceBank" : "Nasal-DSP";
             res.OutputWavPath = outPath;
-            res.Message = $"已定位 {spans.Count} 处消音并生成降哔音频（启动本地 AI 服务可补全音节）";
+            res.Message = usedBank
+                ? $"已用样本库「{bankWord}」替换整词 ({spans.Count} 处)"
+                : $"已用纯 C# 鼻音基频延拓补全「ん」({spans.Count} 处)";
             return res;
         }
     }

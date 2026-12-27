@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -36,8 +35,7 @@ namespace LunaShell
             VoiceAutoCapBox.IsChecked = c.VoiceAutoCaptureOnTrigger;
             VoiceAutoPlayBox.IsChecked = c.VoiceAutoPlayRepaired;
             VoiceWatchDirBox.Text = c.VoiceWatchDir ?? "";
-            VoiceEndpointBox.Text = string.IsNullOrWhiteSpace(c.VoiceInpaintEndpoint) ? "http://127.0.0.1:8765/inpaint" : c.VoiceInpaintEndpoint;
-            VoicePadSlider.Value = Math.Clamp(c.VoiceMaskPaddingMs, 0, 80);
+            VoicePadSlider.Value = Math.Clamp(c.VoiceMaskPaddingMs, 0, 60);
             VoicePadVal.Text = $"{(int)VoicePadSlider.Value}ms";
             VoiceTriggersBox.Text = c.VoiceTriggerPatterns ?? "";
             VoiceRestoreMapBox.Text = c.VoiceRestoreMap ?? "";
@@ -80,7 +78,7 @@ namespace LunaShell
             _pendingVoiceRestoredText = restored;
             _pendingVoiceGameTitle = gameTitle;
             _pendingVoiceAt = DateTime.UtcNow;
-            VoiceStatusText.Text = $"命中关键词 -> 还原文本: {restored}（等待捕获/获取语音...）";
+            VoiceStatusText.Text = $"命中关键词 -> 还原文本: {restored}（正在抓取语音...）";
             AppLog.Write($"[VoiceRepair] 命中文本门控: {restored}");
 
             if (SharedWebViewEnv.Config.VoiceAutoCaptureOnTrigger)
@@ -134,13 +132,12 @@ namespace LunaShell
                     ? "0 处"
                     : string.Join(", ", res.Spans.Select(s => $"{s.StartMs:0}~{s.EndMs:0}ms({(s.IsPureMute ? "静音" : $"{s.DominantFreqHz:0}Hz")})"));
                 VoiceStatusText.Text = $"[{res.Method}] {res.Message} | 区间: {spanDesc}";
-                if (!string.IsNullOrEmpty(res.OriginalWavPath))
-                    _lastOrigWav = res.OriginalWavPath;
+                if (!string.IsNullOrEmpty(res.OriginalWavPath)) _lastOrigWav = res.OriginalWavPath;
                 if (res.Success && !string.IsNullOrEmpty(res.OutputWavPath))
                 {
                     _lastRepairedWav = res.OutputWavPath;
                     VoiceLastOutBox.Text = res.OutputWavPath;
-                    if (SharedWebViewEnv.Config.VoiceAutoPlayRepaired && (res.Method == "DSP-Notch" || res.Method == "AI-Inpaint"))
+                    if (SharedWebViewEnv.Config.VoiceAutoPlayRepaired)
                         AudioSplicer.PlayWavAsync(res.OutputWavPath);
                 }
             });
@@ -153,7 +150,6 @@ namespace LunaShell
             c.VoiceAutoCaptureOnTrigger = VoiceAutoCapBox.IsChecked == true;
             c.VoiceAutoPlayRepaired = VoiceAutoPlayBox.IsChecked == true;
             c.VoiceWatchDir = (VoiceWatchDirBox.Text ?? "").Trim();
-            c.VoiceInpaintEndpoint = (VoiceEndpointBox.Text ?? "").Trim();
             c.VoiceMaskPaddingMs = (int)VoicePadSlider.Value;
             c.VoiceTriggerPatterns = VoiceTriggersBox.Text ?? "";
             c.VoiceRestoreMap = VoiceRestoreMapBox.Text ?? "";
@@ -179,14 +175,12 @@ namespace LunaShell
 
         private void VoicePlayOrig_Click(object sender, RoutedEventArgs e)
         {
-            if (!string.IsNullOrEmpty(_lastOrigWav) && File.Exists(_lastOrigWav))
-                AudioSplicer.PlayWavAsync(_lastOrigWav);
+            if (!string.IsNullOrEmpty(_lastOrigWav) && File.Exists(_lastOrigWav)) AudioSplicer.PlayWavAsync(_lastOrigWav);
         }
 
         private void VoicePlayLast_Click(object sender, RoutedEventArgs e)
         {
-            if (!string.IsNullOrEmpty(_lastRepairedWav) && File.Exists(_lastRepairedWav))
-                AudioSplicer.PlayWavAsync(_lastRepairedWav);
+            if (!string.IsNullOrEmpty(_lastRepairedWav) && File.Exists(_lastRepairedWav)) AudioSplicer.PlayWavAsync(_lastRepairedWav);
         }
 
         private void VoiceOpenOutDir_Click(object sender, RoutedEventArgs e)
@@ -195,20 +189,10 @@ namespace LunaShell
             Process.Start(new ProcessStartInfo("explorer.exe", VoiceUnbleepPipeline.OutputDir) { UseShellExecute = true });
         }
 
-        private void VoiceToggleServer_Click(object sender, RoutedEventArgs e)
+        private void VoiceOpenBankDir_Click(object sender, RoutedEventArgs e)
         {
-            bool running = VoiceServerLauncher.Toggle(VoiceEndpointBox.Text, out string msg);
-            VoiceServerBtn.Content = running ? "■ 停止服务" : "▶ 启动服务 (8765)";
-            VoiceStatusText.Text = msg;
-        }
-
-        private void VoiceExportServer_Click(object sender, RoutedEventArgs e)
-        {
-            string dst = VoiceServerLauncher.ScriptPath;
-            Directory.CreateDirectory(Path.GetDirectoryName(dst));
-            File.WriteAllText(dst, VoiceServerTemplate.PythonServerScript, new UTF8Encoding(false));
-            AppLog.Write($"已导出本地 AI 服务端脚本: {dst}");
-            OpenScriptInEditor(dst);
+            Directory.CreateDirectory(NasalInpainter.WordBankDir);
+            Process.Start(new ProcessStartInfo("explorer.exe", NasalInpainter.WordBankDir) { UseShellExecute = true });
         }
     }
 }

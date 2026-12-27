@@ -516,7 +516,7 @@
                 <ScrollViewer x:Name="PageVoice" Grid.Column="1" Visibility="Collapsed" Padding="24,18">
                     <StackPanel MaxWidth="740" HorizontalAlignment="Left">
                         <TextBlock Text="语音消哔 / 消音局部修复（关键词门控触发）" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <TextBlock Text="针对 BGI 等封包引擎：Hook 文本命中触发词的瞬间，直接从 WASAPI 1秒预录环形缓冲抓取当前句音频并修复。"
+                        <TextBlock Text="纯 C# 零依赖即时修复：叠加型直接陷波；缺「ん」用原声优基频周期延拓+鼻腔低通塑形；整词消音可放 WAV 进样本库自动贴回。"
                                    Foreground="{StaticResource JbTextMuted}" FontSize="12" Margin="0,0,0,14" />
 
                         <CheckBox x:Name="VoiceRepairEnableBox" Style="{StaticResource JbCheckBox}" Content="启用关键词门控语音修复" Margin="0,0,0,8" />
@@ -528,15 +528,14 @@
                             <TextBox x:Name="VoiceWatchDirBox" Style="{StaticResource JbTextBox}" ToolTip="可选：填写解包/导出的语音文件夹路径，文本命中时若出现新音频将自动修复" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="本地 AI 服务地址" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
-                            <Button DockPanel.Dock="Right" Content="打开脚本" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="VoiceExportServer_Click" />
-                            <Button x:Name="VoiceServerBtn" DockPanel.Dock="Right" Content="▶ 启动服务 (8765)" Style="{StaticResource JbPrimaryBtn}" Margin="6,0,0,0" Click="VoiceToggleServer_Click" />
-                            <TextBox x:Name="VoiceEndpointBox" Style="{StaticResource JbTextBox}" />
+                            <TextBlock Text="固定词样本库 (可选)" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="打开样本库目录" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="VoiceOpenBankDir_Click" />
+                            <TextBlock Text="data/voice_bank/（放入 おちんちん.wav / おまんこ.wav 等，仅整词 ≥220ms 消音时启用）" Foreground="{StaticResource JbTextMuted}" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,12">
                             <TextBlock Text="遮罩外扩 Padding" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
                             <TextBlock x:Name="VoicePadVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
-                            <Slider x:Name="VoicePadSlider" Style="{StaticResource JbSlider}" Minimum="0" Maximum="80" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="VoicePadSlider_ValueChanged" />
+                            <Slider x:Name="VoicePadSlider" Style="{StaticResource JbSlider}" Minimum="0" Maximum="60" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="VoicePadSlider_ValueChanged" />
                         </DockPanel>
 
                         <Grid Margin="0,0,0,12">

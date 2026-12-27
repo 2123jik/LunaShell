@@ -12,6 +12,8 @@ namespace LunaShell
     public partial class WorkbenchWindow
     {
         private readonly GameAudioCapture _voiceCapture = new GameAudioCapture();
+        private readonly RealtimeBeepGuard _beepGuard = new RealtimeBeepGuard();
+        private bool _beepGuardHooked;
         private FileSystemWatcher _voiceDirWatcher;
         private CancellationTokenSource _voiceCaptureCts;
         private string _pendingVoiceRestoredText = "";
@@ -50,6 +52,16 @@ namespace LunaShell
         private void SyncVoiceCaptureState()
         {
             var c = SharedWebViewEnv.Config;
+            if (!_beepGuardHooked)
+            {
+                _beepGuardHooked = true;
+                _voiceCapture.OnMonoChunk += (chunk, sr) =>
+                {
+                    if (SharedWebViewEnv.Config.VoiceRepairEnabled)
+                        _beepGuard.ProcessChunk(chunk, sr);
+                };
+            }
+            _beepGuard.BindPid(_currentGame?.Pid ?? 0);
             if (c.VoiceRepairEnabled && c.VoiceAutoCaptureOnTrigger && _currentGame != null)
                 _voiceCapture.Start();
             else
@@ -75,10 +87,12 @@ namespace LunaShell
             if (!SharedWebViewEnv.Config.VoiceRepairEnabled) return;
             if (!VoiceTriggerMatcher.TryMatchAndRestore(rawText, finalText, out string restored)) return;
 
+            _beepGuard.BindPid(_currentGame?.Pid ?? 0);
+            _beepGuard.Arm(TimeSpan.FromSeconds(12), 1000f);
             _pendingVoiceRestoredText = restored;
             _pendingVoiceGameTitle = gameTitle;
             _pendingVoiceAt = DateTime.UtcNow;
-            VoiceStatusText.Text = $"命中关键词 -> 还原文本: {restored}（正在抓取语音...）";
+            VoiceStatusText.Text = $"命中关键词 -> 已武装实时消哔护耳并抓取语音: {restored}";
             AppLog.Write($"[VoiceRepair] 命中文本门控: {restored}");
 
             if (SharedWebViewEnv.Config.VoiceAutoCaptureOnTrigger)

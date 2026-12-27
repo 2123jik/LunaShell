@@ -158,7 +158,7 @@ namespace LunaShell
         public void ForceClose()
         {
             SaveMetrics();
-            try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); } catch { }
+            try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); } catch { }
             _allowClose = true;
             Close();
         }

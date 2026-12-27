@@ -26,6 +26,7 @@ namespace LunaShell
         private string _formatDesc = "未启动";
 
         public bool IsRunning => _cap != null;
+        public event Action<float[], int> OnMonoChunk;
         public string LastDiagnostic => $"格式={_formatDesc}, 峰值RMS={_capturePeakRms:F4}, 门限={_speechThreshold:F4}, 回调={_captureCallbacks}次";
 
         private static bool IsIeeeFloat(WaveFormat wf)
@@ -124,6 +125,7 @@ namespace LunaShell
                 }
             }
             finishTcs?.TrySetResult((finishSamples, _sampleRate));
+            OnMonoChunk?.Invoke(monoChunk, _sampleRate);
         }
 
         private static float[] TrimPreRollSilence(List<float> samples, int sr, double thr)

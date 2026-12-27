@@ -1,86 +1,46 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Microsoft.Data.Sqlite;
+using Dapper;
 
 namespace LunaShell
 {
     public static class LineDb
     {
-        private static DbLine ReadLine(SqliteDataReader r)
-        {
-            DateTime.TryParse(r.GetString(3), null, DateTimeStyles.RoundtripKind, out var dt);
-            return new DbLine
-            {
-                Id = r.GetInt64(0),
-                GameId = r.GetInt64(1),
-                GameTitle = r.GetString(2),
-                TimeUtc = dt == default ? DateTime.UtcNow : dt,
-                Speaker = r.GetString(4),
-                Text = r.GetString(5),
-                RawText = r.GetString(6),
-                HookCode = r.GetString(7),
-                HookName = r.GetString(8),
-                SpeakerHint = r.FieldCount > 9 ? r.GetString(9) : ""
-            };
-        }
-
         public static long InsertLine(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
+                using var conn = GameDb.OpenConnection();
+                return conn.ExecuteScalar<long>(@"
 INSERT INTO lines (game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint)
-VALUES ($gid, $gt, $t, $sp, $tx, $raw, $hc, $hn, $sh);
-SELECT last_insert_rowid();";
-                cmd.Parameters.AddWithValue("$gid", gameId);
-                cmd.Parameters.AddWithValue("$gt", gameTitle ?? "");
-                cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.ToString("o"));
-                cmd.Parameters.AddWithValue("$sp", speaker ?? "");
-                cmd.Parameters.AddWithValue("$tx", text ?? "");
-                cmd.Parameters.AddWithValue("$raw", rawText ?? "");
-                cmd.Parameters.AddWithValue("$hc", hookCode ?? "");
-                cmd.Parameters.AddWithValue("$hn", hookName ?? "");
-                cmd.Parameters.AddWithValue("$sh", speakerHint ?? "");
-                return Convert.ToInt64(cmd.ExecuteScalar());
+VALUES (@gid, @gt, @t, @sp, @tx, @raw, @hc, @hn, @sh);
+SELECT last_insert_rowid();",
+                    new
+                    {
+                        gid = gameId, gt = gameTitle ?? "", t = DateTime.UtcNow,
+                        sp = speaker ?? "", tx = text ?? "", raw = rawText ?? "",
+                        hc = hookCode ?? "", hn = hookName ?? "", sh = speakerHint ?? ""
+                    });
             }
         }
 
         public static List<DbLine> QueryLines(long? gameId, string keyword, int limit = 1000)
         {
             GameDb.Init();
-            var list = new List<DbLine>();
             keyword = (keyword ?? "").Trim();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                var sb = new StringBuilder("SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE 1=1");
-                if (gameId.HasValue && gameId.Value > 0)
-                {
-                    sb.Append(" AND game_id = $gid");
-                    cmd.Parameters.AddWithValue("$gid", gameId.Value);
-                }
-                if (!string.IsNullOrEmpty(keyword))
-                {
-                    sb.Append(" AND (text LIKE $kw OR speaker LIKE $kw)");
-                    cmd.Parameters.AddWithValue("$kw", $"%{keyword}%");
-                }
-                sb.Append(" ORDER BY id DESC LIMIT $lim;");
-                cmd.Parameters.AddWithValue("$lim", limit);
-                cmd.CommandText = sb.ToString();
-                using var r = cmd.ExecuteReader();
-                while (r.Read()) list.Add(ReadLine(r));
+                using var conn = GameDb.OpenConnection();
+                var sb = new StringBuilder("SELECT * FROM lines WHERE 1=1");
+                if (gameId.HasValue && gameId.Value > 0) sb.Append(" AND game_id = @gid");
+                if (!string.IsNullOrEmpty(keyword)) sb.Append(" AND (text LIKE @kw OR speaker LIKE @kw)");
+                sb.Append(" ORDER BY id DESC LIMIT @lim;");
+                return conn.Query<DbLine>(sb.ToString(), new { gid = gameId ?? 0, kw = $"%{keyword}%", lim = limit }).AsList();
             }
-            return list;
         }
 
         public static void UpdateLine(long id, string speaker, string text)
@@ -89,14 +49,8 @@ SELECT last_insert_rowid();";
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "UPDATE lines SET speaker = $sp, text = $tx WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$sp", speaker ?? "");
-                cmd.Parameters.AddWithValue("$tx", text ?? "");
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = GameDb.OpenConnection();
+                conn.Execute("UPDATE lines SET speaker = @sp, text = @tx WHERE id = @id;", new { sp = speaker ?? "", tx = text ?? "", id });
             }
         }
 
@@ -106,30 +60,19 @@ SELECT last_insert_rowid();";
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "DELETE FROM lines WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = GameDb.OpenConnection();
+                conn.Execute("DELETE FROM lines WHERE id = @id;", new { id });
             }
         }
 
         public static List<DbLine> QueryLinesForGameAsc(long gameId)
         {
             GameDb.Init();
-            var list = new List<DbLine>();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT id, game_id, game_title, time_utc, speaker, text, raw_text, hook_code, hook_name, speaker_hint FROM lines WHERE game_id = $gid ORDER BY id ASC;";
-                cmd.Parameters.AddWithValue("$gid", gameId);
-                using var r = cmd.ExecuteReader();
-                while (r.Read()) list.Add(ReadLine(r));
+                using var conn = GameDb.OpenConnection();
+                return conn.Query<DbLine>("SELECT * FROM lines WHERE game_id = @gid ORDER BY id ASC;", new { gid = gameId }).AsList();
             }
-            return list;
         }
 
         public static void ClearLines(long? gameId)
@@ -137,19 +80,11 @@ SELECT last_insert_rowid();";
             GameDb.Init();
             lock (GameDb.SyncRoot)
             {
-                using var conn = new SqliteConnection(GameDb.ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
+                using var conn = GameDb.OpenConnection();
                 if (gameId.HasValue && gameId.Value > 0)
-                {
-                    cmd.CommandText = "DELETE FROM lines WHERE game_id = $gid;";
-                    cmd.Parameters.AddWithValue("$gid", gameId.Value);
-                }
+                    conn.Execute("DELETE FROM lines WHERE game_id = @gid;", new { gid = gameId.Value });
                 else
-                {
-                    cmd.CommandText = "DELETE FROM lines;";
-                }
-                cmd.ExecuteNonQuery();
+                    conn.Execute("DELETE FROM lines;");
             }
         }
 

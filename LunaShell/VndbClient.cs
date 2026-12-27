@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Text;
-using System.Text.Json;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -25,12 +25,21 @@ namespace LunaShell
 
     public static class VndbClient
     {
+        private sealed record VndbResponse([property: JsonPropertyName("results")] List<VndbItem> Results);
+        private sealed record VndbItem(
+            [property: JsonPropertyName("id")] string Id,
+            [property: JsonPropertyName("title")] string Title,
+            [property: JsonPropertyName("alttitle")] string AltTitle,
+            [property: JsonPropertyName("released")] string Released,
+            [property: JsonPropertyName("description")] string Description,
+            [property: JsonPropertyName("image")] VndbImage Image,
+            [property: JsonPropertyName("developers")] List<VndbDev> Developers);
+        private sealed record VndbImage([property: JsonPropertyName("url")] string Url);
+        private sealed record VndbDev([property: JsonPropertyName("name")] string Name);
+
         private static readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
 
-        static VndbClient()
-        {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("LunaShell/2.0");
-        }
+        static VndbClient() => _http.DefaultRequestHeaders.UserAgent.ParseAdd("LunaShell/2.0");
 
         public static string NormalizeVndbId(string input)
         {
@@ -38,31 +47,26 @@ namespace LunaShell
             if (string.IsNullOrEmpty(input)) return "";
             var m = Regex.Match(input, @"(?:https?://)?(?:www\.)?vndb\.org/(v\d+)", RegexOptions.IgnoreCase);
             if (m.Success) return m.Groups[1].Value.ToLowerInvariant();
-            if (Regex.IsMatch(input, @"^v\d+$", RegexOptions.IgnoreCase))
-                return input.ToLowerInvariant();
-            return "";
+            return Regex.IsMatch(input, @"^v\d+$", RegexOptions.IgnoreCase) ? input.ToLowerInvariant() : "";
         }
 
         public static string BuildVndbUrl(string inputOrId, string fallbackTitle = "")
         {
             string id = NormalizeVndbId(inputOrId);
-            if (!string.IsNullOrEmpty(id))
-                return $"https://vndb.org/{id}";
+            if (!string.IsNullOrEmpty(id)) return $"https://vndb.org/{id}";
             string raw = (inputOrId ?? "").Trim();
             if (raw.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                 raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 return raw;
-            if (!string.IsNullOrWhiteSpace(fallbackTitle))
-                return $"https://vndb.org/v?sq={Uri.EscapeDataString(fallbackTitle.Trim())}";
-            return "https://vndb.org/";
+            return !string.IsNullOrWhiteSpace(fallbackTitle)
+                ? $"https://vndb.org/v?sq={Uri.EscapeDataString(fallbackTitle.Trim())}"
+                : "https://vndb.org/";
         }
 
         public static async Task<VndbEntry> FetchDirectAsync(string inputOrUrl)
         {
             string id = NormalizeVndbId(inputOrUrl);
-            if (string.IsNullOrEmpty(id)) return null;
-            var list = await SearchAsync(id);
-            return list.FirstOrDefault();
+            return string.IsNullOrEmpty(id) ? null : (await SearchAsync(id)).FirstOrDefault();
         }
 
         public static async Task<List<VndbEntry>> SearchAsync(string query)
@@ -71,65 +75,28 @@ namespace LunaShell
             if (string.IsNullOrEmpty(query)) return new List<VndbEntry>();
 
             string vndbId = NormalizeVndbId(query);
-            object filters = !string.IsNullOrEmpty(vndbId)
-                ? new object[] { "id", "=", vndbId }
-                : new object[] { "search", "=", query };
-
             var payload = new
             {
-                filters,
+                filters = !string.IsNullOrEmpty(vndbId) ? new object[] { "id", "=", vndbId } : new object[] { "search", "=", query },
                 fields = "id, title, alttitle, released, image.url, developers{id, name}, description",
                 results = 12
             };
 
-            string json = JsonSerializer.Serialize(payload);
-            using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.vndb.org/kana/vn");
-            req.Content = new StringContent(json, Encoding.UTF8, "application/json");
-            using var resp = await _http.SendAsync(req);
+            using var resp = await _http.PostAsJsonAsync("https://api.vndb.org/kana/vn", payload);
             resp.EnsureSuccessStatusCode();
-            string body = await resp.Content.ReadAsStringAsync();
+            var data = await resp.Content.ReadFromJsonAsync<VndbResponse>();
+            if (data?.Results == null) return new List<VndbEntry>();
 
-            var list = new List<VndbEntry>();
-            using var doc = JsonDocument.Parse(body);
-            if (!doc.RootElement.TryGetProperty("results", out var results)) return list;
-
-            foreach (var item in results.EnumerateArray())
+            return data.Results.Select(x => new VndbEntry
             {
-                string id = item.TryGetProperty("id", out var pId) ? (pId.GetString() ?? "") : "";
-                string title = item.TryGetProperty("title", out var pT) ? (pT.GetString() ?? "") : "";
-                string alt = item.TryGetProperty("alttitle", out var pA) && pA.ValueKind == JsonValueKind.String ? (pA.GetString() ?? "") : "";
-                string rel = item.TryGetProperty("released", out var pR) && pR.ValueKind == JsonValueKind.String ? (pR.GetString() ?? "") : "";
-                string desc = item.TryGetProperty("description", out var pD) && pD.ValueKind == JsonValueKind.String ? (pD.GetString() ?? "") : "";
-                string img = "";
-                if (item.TryGetProperty("image", out var pImg) && pImg.ValueKind == JsonValueKind.Object &&
-                    pImg.TryGetProperty("url", out var pUrl) && pUrl.ValueKind == JsonValueKind.String)
-                {
-                    img = UpgradeCoverUrl(pUrl.GetString() ?? "");
-                }
-                string dev = "";
-                if (item.TryGetProperty("developers", out var pDevs) && pDevs.ValueKind == JsonValueKind.Array)
-                {
-                    var names = new List<string>();
-                    foreach (var d in pDevs.EnumerateArray())
-                    {
-                        if (d.TryGetProperty("name", out var dn) && dn.ValueKind == JsonValueKind.String)
-                            names.Add(dn.GetString());
-                    }
-                    dev = string.Join(", ", names);
-                }
-
-                list.Add(new VndbEntry
-                {
-                    Id = id,
-                    Title = title,
-                    AltTitle = alt,
-                    Released = rel,
-                    Developer = dev,
-                    ImageUrl = img,
-                    Description = Regex.Replace(desc, @"\[/?[a-z]+(=[^\]]+)?\]", "", RegexOptions.IgnoreCase)
-                });
-            }
-            return list;
+                Id = x.Id ?? "",
+                Title = x.Title ?? "",
+                AltTitle = x.AltTitle ?? "",
+                Released = x.Released ?? "",
+                Developer = x.Developers != null ? string.Join(", ", x.Developers.Select(d => d.Name).Where(n => !string.IsNullOrEmpty(n))) : "",
+                ImageUrl = UpgradeCoverUrl(x.Image?.Url),
+                Description = Regex.Replace(x.Description ?? "", @"\[/?[a-z]+(=[^\]]+)?\]", "", RegexOptions.IgnoreCase)
+            }).ToList();
         }
 
         public static string UpgradeCoverUrl(string url)

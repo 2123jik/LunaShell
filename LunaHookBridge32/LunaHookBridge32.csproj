@@ -7,4 +7,9 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>LunaHookBridge32</AssemblyName>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="LunaHookNative.cs;NativeInjector.cs" />
+    <Compile Include="..\LunaShell\LunaHookNative.cs" Link="LunaHookNative.cs" />
+    <Compile Include="..\LunaShell\NativeInjector.cs" Link="NativeInjector.cs" />
+  </ItemGroup>
 </Project>

@@ -44,11 +44,8 @@ namespace LunaShell
         {
             try
             {
-                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-                if (shellType == null) return ("", "");
-                dynamic shell = Activator.CreateInstance(shellType);
-                dynamic sc = shell.CreateShortcut(lnkPath);
-                return (sc.TargetPath as string ?? "", sc.Arguments as string ?? "");
+                using var sc = WindowsShortcutFactory.WindowsShortcut.Load(lnkPath);
+                return (sc.Path ?? "", sc.Arguments ?? "");
             }
             catch { return ("", ""); }
         }

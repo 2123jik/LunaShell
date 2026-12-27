@@ -1,11 +1,29 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using Dapper;
 using Microsoft.Data.Sqlite;
 
 namespace LunaShell
 {
+    internal sealed class SqliteUtcDateTimeHandler : SqlMapper.TypeHandler<DateTime>
+    {
+        public override void SetValue(IDbDataParameter parameter, DateTime value)
+            => parameter.Value = value.ToUniversalTime().ToString("o");
+
+        public override DateTime Parse(object value)
+        {
+            if (value is DateTime dt)
+                return dt.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(dt, DateTimeKind.Utc) : dt;
+            return DateTime.TryParse(value?.ToString(), null, DateTimeStyles.RoundtripKind, out var parsed)
+                ? parsed
+                : DateTime.UtcNow;
+        }
+    }
+
     public static class GameDb
     {
         internal static readonly object SyncRoot = new object();
@@ -16,17 +34,24 @@ namespace LunaShell
         public static string DbPath => Path.Combine(DataDir, "lunashell.db");
         internal static string ConnStr => $"Data Source={DbPath}";
 
+        internal static SqliteConnection OpenConnection()
+        {
+            var conn = new SqliteConnection(ConnStr);
+            conn.Open();
+            return conn;
+        }
+
         public static void Init()
         {
             lock (SyncRoot)
             {
                 if (_inited) return;
+                DefaultTypeMap.MatchNamesWithUnderscores = true;
+                SqlMapper.AddTypeHandler(new SqliteUtcDateTimeHandler());
                 Directory.CreateDirectory(DataDir);
                 Directory.CreateDirectory(CoversDir);
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
+                using var conn = OpenConnection();
+                conn.Execute(@"
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS games (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,8 +74,7 @@ CREATE TABLE IF NOT EXISTS lines (
     hook_code TEXT NOT NULL DEFAULT '', hook_name TEXT NOT NULL DEFAULT '',
     speaker_hint TEXT NOT NULL DEFAULT ''
 );
-CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);";
-                cmd.ExecuteNonQuery();
+CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);");
                 EnsureColumn(conn, "games", "custom_width", "INTEGER NOT NULL DEFAULT 0");
                 EnsureColumn(conn, "games", "custom_height", "INTEGER NOT NULL DEFAULT 0");
                 EnsureColumn(conn, "lines", "speaker_hint", "TEXT NOT NULL DEFAULT ''");
@@ -60,48 +84,21 @@ CREATE INDEX IF NOT EXISTS idx_lines_game_id ON lines(game_id, id DESC);";
 
         private static void EnsureColumn(SqliteConnection conn, string table, string col, string defSql)
         {
-            try
-            {
-                using var c = conn.CreateCommand();
-                c.CommandText = $"ALTER TABLE {table} ADD COLUMN {col} {defSql};";
-                c.ExecuteNonQuery();
-            }
+            try { conn.Execute($"ALTER TABLE {table} ADD COLUMN {col} {defSql};"); }
             catch { }
         }
-
-        private static GameRecord ReadGame(SqliteDataReader r) => new GameRecord
-        {
-            Id = r.GetInt64(0), Title = r.GetString(1), AltTitle = r.GetString(2),
-            ExePath = r.GetString(3), ExeName = r.GetString(4), LaunchArgs = r.GetString(5),
-            UseLe = r.GetInt64(6) != 0, LeProfile = r.GetString(7), CustomLaunchCmd = r.GetString(8),
-            VndbId = r.GetString(9), Developer = r.GetString(10), Released = r.GetString(11),
-            CoverPath = r.GetString(12), Description = r.GetString(13), ScriptFile = r.GetString(14),
-            LastPlayedAt = r.GetString(15), CreatedAt = r.GetString(16),
-            CustomWidth = r.GetInt32(17), CustomHeight = r.GetInt32(18),
-            LineCount = r.FieldCount > 19 ? r.GetInt32(19) : 0
-        };
 
         public static List<GameRecord> ListGames()
         {
             Init();
-            var list = new List<GameRecord>();
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = @"
-SELECT g.id, g.title, g.alt_title, g.exe_path, g.exe_name, g.launch_args,
-       g.use_le, g.le_profile, g.custom_launch_cmd, g.vndb_id, g.developer,
-       g.released, g.cover_path, g.description, g.script_file, g.last_played_at, g.created_at,
-       g.custom_width, g.custom_height,
-       (SELECT COUNT(*) FROM lines l WHERE l.game_id = g.id) AS line_count
+                using var conn = OpenConnection();
+                return conn.Query<GameRecord>(@"
+SELECT g.*, (SELECT COUNT(*) FROM lines l WHERE l.game_id = g.id) AS line_count
 FROM games g
-ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DESC, g.id DESC;";
-                using var r = cmd.ExecuteReader();
-                while (r.Read()) list.Add(ReadGame(r));
+ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DESC, g.id DESC;").AsList();
             }
-            return list;
         }
 
         public static GameRecord FindGameByExe(string exePath, string exeName)
@@ -128,40 +125,26 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
             if (string.IsNullOrWhiteSpace(g.CreatedAt))
                 g.CreatedAt = DateTime.UtcNow.ToString("o");
 
+            g.Title ??= ""; g.AltTitle ??= ""; g.ExePath ??= ""; g.ExeName ??= "";
+            g.LaunchArgs ??= ""; g.LeProfile ??= ""; g.CustomLaunchCmd ??= "";
+            g.VndbId ??= ""; g.Developer ??= ""; g.Released ??= "";
+            g.CoverPath ??= ""; g.Description ??= ""; g.ScriptFile ??= "";
+            g.LastPlayedAt ??= "";
+
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = g.Id <= 0
+                using var conn = OpenConnection();
+                string sql = g.Id <= 0
                     ? @"INSERT INTO games (title, alt_title, exe_path, exe_name, launch_args, use_le, le_profile, custom_launch_cmd,
                         vndb_id, developer, released, cover_path, description, script_file, last_played_at, created_at, custom_width, custom_height)
-                        VALUES ($title, $alt, $ep, $en, $la, $ule, $lep, $clc, $vid, $dev, $rel, $cp, $desc, $sf, $lpa, $ca, $cw, $ch);
+                        VALUES (@Title, @AltTitle, @ExePath, @ExeName, @LaunchArgs, @UseLe, @LeProfile, @CustomLaunchCmd,
+                        @VndbId, @Developer, @Released, @CoverPath, @Description, @ScriptFile, @LastPlayedAt, @CreatedAt, @CustomWidth, @CustomHeight);
                         SELECT last_insert_rowid();"
-                    : @"UPDATE games SET title=$title, alt_title=$alt, exe_path=$ep, exe_name=$en, launch_args=$la,
-                        use_le=$ule, le_profile=$lep, custom_launch_cmd=$clc, vndb_id=$vid, developer=$dev,
-                        released=$rel, cover_path=$cp, description=$desc, script_file=$sf, last_played_at=$lpa,
-                        custom_width=$cw, custom_height=$ch WHERE id=$id; SELECT $id;";
-                if (g.Id > 0) cmd.Parameters.AddWithValue("$id", g.Id);
-                cmd.Parameters.AddWithValue("$title", g.Title ?? "");
-                cmd.Parameters.AddWithValue("$alt", g.AltTitle ?? "");
-                cmd.Parameters.AddWithValue("$ep", g.ExePath ?? "");
-                cmd.Parameters.AddWithValue("$en", g.ExeName ?? "");
-                cmd.Parameters.AddWithValue("$la", g.LaunchArgs ?? "");
-                cmd.Parameters.AddWithValue("$ule", g.UseLe ? 1 : 0);
-                cmd.Parameters.AddWithValue("$lep", g.LeProfile ?? "");
-                cmd.Parameters.AddWithValue("$clc", g.CustomLaunchCmd ?? "");
-                cmd.Parameters.AddWithValue("$vid", g.VndbId ?? "");
-                cmd.Parameters.AddWithValue("$dev", g.Developer ?? "");
-                cmd.Parameters.AddWithValue("$rel", g.Released ?? "");
-                cmd.Parameters.AddWithValue("$cp", g.CoverPath ?? "");
-                cmd.Parameters.AddWithValue("$desc", g.Description ?? "");
-                cmd.Parameters.AddWithValue("$sf", g.ScriptFile ?? "");
-                cmd.Parameters.AddWithValue("$lpa", g.LastPlayedAt ?? "");
-                cmd.Parameters.AddWithValue("$ca", g.CreatedAt ?? "");
-                cmd.Parameters.AddWithValue("$cw", g.CustomWidth);
-                cmd.Parameters.AddWithValue("$ch", g.CustomHeight);
-                g.Id = Convert.ToInt64(cmd.ExecuteScalar());
+                    : @"UPDATE games SET title=@Title, alt_title=@AltTitle, exe_path=@ExePath, exe_name=@ExeName, launch_args=@LaunchArgs,
+                        use_le=@UseLe, le_profile=@LeProfile, custom_launch_cmd=@CustomLaunchCmd, vndb_id=@VndbId, developer=@Developer,
+                        released=@Released, cover_path=@CoverPath, description=@Description, script_file=@ScriptFile, last_played_at=@LastPlayedAt,
+                        custom_width=@CustomWidth, custom_height=@CustomHeight WHERE id=@Id; SELECT @Id;";
+                g.Id = conn.ExecuteScalar<long>(sql, g);
                 return g.Id;
             }
         }
@@ -172,13 +155,8 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
             Init();
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "UPDATE games SET last_played_at = $t WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$t", DateTime.UtcNow.ToString("o"));
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = OpenConnection();
+                conn.Execute("UPDATE games SET last_played_at = @t WHERE id = @id;", new { t = DateTime.UtcNow.ToString("o"), id });
             }
         }
 
@@ -187,12 +165,8 @@ ORDER BY CASE WHEN g.last_played_at = '' THEN 1 ELSE 0 END, g.last_played_at DES
             Init();
             lock (SyncRoot)
             {
-                using var conn = new SqliteConnection(ConnStr);
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "DELETE FROM games WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                using var conn = OpenConnection();
+                conn.Execute("DELETE FROM games WHERE id = @id;", new { id });
             }
         }
     }

@@ -103,5 +103,33 @@ namespace LunaShell
             }
             catch { }
         }
+
+        private static void OnOverlayContextMenuRequested(object sender, CoreWebView2ContextMenuRequestedEventArgs e)
+        {
+            var items = e.MenuItems;
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                string name = items[i].Name;
+                if (string.Equals(name, "print", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(name, "inspectElement", StringComparison.OrdinalIgnoreCase))
+                {
+                    items.RemoveAt(i);
+                }
+            }
+
+            // 清理因删除菜单项而残留的首尾或连续分隔线
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                if (items[i].Kind != CoreWebView2ContextMenuItemKind.Separator) continue;
+                bool isFirst = i == 0;
+                bool isLast = i == items.Count - 1;
+                bool nextIsSep = !isLast && items[i + 1].Kind == CoreWebView2ContextMenuItemKind.Separator;
+                if (isFirst || isLast || nextIsSep)
+                    items.RemoveAt(i);
+            }
+
+            if (items.Count == 0)
+                e.Handled = true;
+        }
     }
 }

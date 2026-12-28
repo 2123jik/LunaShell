@@ -100,6 +100,7 @@ namespace LunaShell
                     });
                 };
                 OverlayView.CoreWebView2.WebMessageReceived += OnWebMessage;
+                OverlayView.CoreWebView2.ContextMenuRequested += OnOverlayContextMenuRequested;
 
                 WatchAnimScript();
                 OverlayView.CoreWebView2.NavigationCompleted += async (_, __) =>

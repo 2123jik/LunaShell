@@ -88,6 +88,56 @@ namespace LunaShell
             _history.Clear(gid);
         }
 
+        private async void HistDedup_Click(object sender, RoutedEventArgs e)
+        {
+            long? gid = SelectedHistoryGameId();
+            string scope = gid.HasValue ? $"「{(HistGameFilterBox.SelectedItem as GameRecord)?.Title}」" : "全部游戏";
+            int win = Math.Clamp(SharedWebViewEnv.Config.DbDedupWindow, 20, 2000);
+            HistDedupBtn.IsEnabled = false;
+            try
+            {
+                var hits = await System.Threading.Tasks.Task.Run(() =>
+                    gid.HasValue
+                        ? LineDeduper.ScanGameDuplicates(gid.Value, win)
+                        : LineDeduper.ScanAllGamesDuplicates(win));
+
+                if (hits.Count == 0)
+                {
+                    MessageBox.Show($"{scope} 未检测到重复或历史回放台词。", "LunaShell 去重清洗", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                string samples = string.Join("\n", hits.Take(4).Select(h =>
+                {
+                    string pv = (h.Line.Text ?? "").Replace("\r", "").Replace("\n", " ");
+                    if (pv.Length > 42) pv = pv.Substring(0, 42) + "…";
+                    return $"• [{h.Reason}] {pv}";
+                }));
+                var confirm = MessageBox.Show(
+                    $"在 {scope} 中检测到 {hits.Count} 条疑似历史回放/重复台词，是否从数据库删除？\n\n示例：\n{samples}",
+                    "LunaShell 去重清洗",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+                if (confirm != MessageBoxResult.Yes) return;
+
+                var delIds = hits.Select(h => h.Line.Id).ToList();
+                await System.Threading.Tasks.Task.Run(() =>
+                    LineDb.ApplyBatchChanges(Array.Empty<(long, string, string)>(), delIds));
+                _history.LoadFromDb();
+                RefreshGamesList();
+                AppLog.Write($"[DB去重] 已清洗 {scope}: 删除 {delIds.Count} 条重复/历史回放台词");
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[DB去重失败] {ex.Message}");
+                MessageBox.Show(ex.Message, "去重清洗失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                HistDedupBtn.IsEnabled = true;
+            }
+        }
+
         private void HistExport_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new SaveFileDialog { Filter = "Text File|*.txt", FileName = $"lunashell_history_{DateTime.Now:yyyyMMdd_HHmm}.txt" };

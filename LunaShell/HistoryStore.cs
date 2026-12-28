@@ -23,10 +23,33 @@ namespace LunaShell
     public class HistoryStore
     {
         private const int MaxMemoryEntries = 1000;
+        private LineDeduper _deduper;
+        private long _deduperGameId = -1;
+        private int _deduperWindow;
+
         public ObservableCollection<HistoryEntry> Items { get; } = new ObservableCollection<HistoryEntry>();
         public int Offset { get; private set; } = 0;
 
         public event Action Changed;
+
+        private void InvalidateDeduper()
+        {
+            _deduper = null;
+            _deduperGameId = -1;
+        }
+
+        private LineDeduper EnsureDeduper(long gameId)
+        {
+            int win = Math.Clamp(SharedWebViewEnv.Config.DbDedupWindow, 20, 2000);
+            if (_deduper == null || _deduperGameId != gameId || _deduperWindow != win)
+            {
+                _deduper = new LineDeduper(win);
+                _deduper.SeedFromDesc(LineDb.QueryRecentByGame(gameId, win));
+                _deduperGameId = gameId;
+                _deduperWindow = win;
+            }
+            return _deduper;
+        }
 
         public void LoadFromDb(long? gameId = null, string keyword = "")
         {
@@ -46,6 +69,7 @@ namespace LunaShell
                     HookCode = r.HookCode
                 });
             }
+            InvalidateDeduper();
             Offset = 0;
             Changed?.Invoke();
         }
@@ -56,14 +80,31 @@ namespace LunaShell
             return Items[0].GameId == gameId && Items[0].Text == text && Items[0].Speaker == (speaker ?? "");
         }
 
+        public bool IsDuplicateInDb(long gameId, string speaker, string text, out string reason)
+        {
+            reason = "";
+            if (!SharedWebViewEnv.Config.EnableDbDedup)
+            {
+                if (IsDuplicateLatest(gameId, speaker, text))
+                {
+                    reason = "latest-exact";
+                    return true;
+                }
+                return false;
+            }
+            return EnsureDeduper(gameId).IsDuplicate(speaker, text, out reason);
+        }
+
         public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             speaker = (speaker ?? "").Trim();
             text = (text ?? "").Trim();
             if (string.IsNullOrEmpty(text)) return;
-            if (IsDuplicateLatest(gameId, speaker, text)) return;
+            if (IsDuplicateInDb(gameId, speaker, text, out _)) return;
 
             long id = LineDb.InsertLine(gameId, gameTitle, speaker, text, rawText, hookCode, hookName, speakerHint);
+            if (_deduper != null && _deduperGameId == gameId)
+                _deduper.Remember(speaker, text);
             Items.Insert(0, new HistoryEntry
             {
                 Id = id,
@@ -92,6 +133,7 @@ namespace LunaShell
                 if (idx >= 0)
                     Items[idx] = existing;
             }
+            InvalidateDeduper();
             Changed?.Invoke();
         }
 
@@ -100,6 +142,7 @@ namespace LunaShell
             LineDb.DeleteLine(id);
             var existing = Items.FirstOrDefault(x => x.Id == id);
             if (existing != null) Items.Remove(existing);
+            InvalidateDeduper();
             Changed?.Invoke();
         }
 

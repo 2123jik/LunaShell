@@ -90,6 +90,26 @@ SELECT last_insert_rowid();",
             }
         }
 
+        public static List<DbLine> QueryRecentByGame(long gameId, int limit = 500)
+        {
+            GameDb.Init();
+            lock (GameDb.SyncRoot)
+            {
+                using var conn = GameDb.OpenConnection();
+                return conn.Query<DbLine>("SELECT * FROM lines WHERE game_id = @gid ORDER BY id DESC LIMIT @lim;", new { gid = gameId, lim = limit }).AsList();
+            }
+        }
+
+        public static List<long> ListGameIds()
+        {
+            GameDb.Init();
+            lock (GameDb.SyncRoot)
+            {
+                using var conn = GameDb.OpenConnection();
+                return conn.Query<long>("SELECT DISTINCT game_id FROM lines ORDER BY game_id ASC;").AsList();
+            }
+        }
+
         public static void ClearLines(long? gameId)
         {
             GameDb.Init();

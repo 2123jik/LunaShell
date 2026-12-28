@@ -454,6 +454,7 @@
                             <Button Content="查词" Style="{StaticResource JbPrimaryBtn}" Margin="6,0,0,0" Click="HistLookup_Click" />
                             <Button Content="推到悬浮窗" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistPush_Click" />
                             <Button Content="导出TXT" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistExport_Click" />
+                            <Button x:Name="HistDedupBtn" Content="去重清洗" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistDedup_Click" ToolTip="基于已存数据库检测并清理历史窗口回放与多句合并重复行" />
                             <Button Content="清空" Style="{StaticResource JbDangerBtn}" Margin="6,0,0,0" Click="HistClear_Click" />
                         </StackPanel>
                         <TextBox x:Name="HistFilterBox" Style="{StaticResource JbTextBox}" TextChanged="HistFilterBox_TextChanged" ToolTip="搜索 SQLite 台词数据库..." />
@@ -737,7 +738,8 @@
                         </DockPanel>
                         <CheckBox x:Name="TypewriterBox" Style="{StaticResource JbCheckBox}" Content="启用打字机动画" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="TypewriterFadeBox" Style="{StaticResource JbCheckBox}" Content="逐字淡入效果" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
-                        <CheckBox x:Name="TypewriterIncBox" Style="{StaticResource JbCheckBox}" Content="增量续写（分段吐字时不从头重打）" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="TypewriterIncBox" Style="{StaticResource JbCheckBox}" Content="增量续写（分段吐字时不从头重打）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="DbDedupBox" Style="{StaticResource JbCheckBox}" Content="启用基于数据库的自动去重（拦截历史窗口回放 / 多句合并回文）" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 

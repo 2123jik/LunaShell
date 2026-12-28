@@ -143,7 +143,14 @@ namespace LunaShell
                 string sp = (res.speaker ?? "").Trim();
                 string tx = (res.text ?? "").Trim();
                 long gid = game?.Id ?? 0;
-                if (string.IsNullOrEmpty(tx) || _history.IsDuplicateLatest(gid, sp, tx)) return null;
+                if (string.IsNullOrEmpty(tx)) return null;
+                if (_history.IsDuplicateInDb(gid, sp, tx, out string dupReason))
+                {
+                    string preview = tx.Replace("\r", "").Replace("\n", " ");
+                    if (preview.Length > 60) preview = preview.Substring(0, 60) + "…";
+                    AppLog.Write($"[DB去重] 已拦截 ({dupReason}): {preview}");
+                    return null;
+                }
 
                 _history.AddProcessed(gid, game?.Title ?? "", sp, tx, rawText, hookCode, hookName, speakerHint);
                 PushTextToOverlay(sp, tx);

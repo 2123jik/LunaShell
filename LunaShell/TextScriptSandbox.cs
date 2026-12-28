@@ -41,6 +41,9 @@ namespace LunaShell
             {
                 var engine = TextScriptEngine.CreateCompiledEngine(scriptCode);
                 var rows = LineDb.QueryLinesForGameAsc(game.Id);
+                var deduper = SharedWebViewEnv.Config.EnableDbDedup
+                    ? new LineDeduper(SharedWebViewEnv.Config.DbDedupWindow)
+                    : null;
                 string prevRaw = "", prevText = "", prevSpeaker = "";
                 var updates = new List<(long id, string speaker, string text)>(rows.Count);
                 var deletes = new List<long>();
@@ -66,13 +69,14 @@ namespace LunaShell
                     if (string.IsNullOrEmpty(sp) && !string.IsNullOrWhiteSpace(row.SpeakerHint))
                         sp = TextScriptEngine.CleanSpeakerName(row.SpeakerHint);
                     string tx = (res.text ?? "").Trim();
-                    if (res.drop || string.IsNullOrWhiteSpace(tx))
+                    if (res.drop || string.IsNullOrWhiteSpace(tx) || (deduper != null && deduper.IsDuplicate(sp, tx, out _)))
                     {
                         deletes.Add(row.Id);
                     }
                     else
                     {
                         updates.Add((row.Id, sp, tx));
+                        deduper?.Remember(sp, tx);
                         prevText = tx;
                         prevSpeaker = sp;
                     }

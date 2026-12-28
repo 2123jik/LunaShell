@@ -68,6 +68,7 @@ namespace LunaShell
             TypewriterBox.IsChecked = c.TypewriterEnabled;
             TypewriterFadeBox.IsChecked = c.TypewriterFade;
             TypewriterIncBox.IsChecked = c.TypewriterIncremental;
+            DbDedupBox.IsChecked = c.EnableDbDedup;
             AutoAttachBox.IsChecked = c.AutoAttachLaunchedGame;
 
             LeProcBox.Text = string.IsNullOrWhiteSpace(c.LeProcPath) ? GameLauncher.DetectLeProcPath() : c.LeProcPath;

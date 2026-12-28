@@ -40,6 +40,7 @@ namespace LunaShell
             c.TypewriterEnabled = TypewriterBox.IsChecked == true;
             c.TypewriterFade = TypewriterFadeBox.IsChecked == true;
             c.TypewriterIncremental = TypewriterIncBox.IsChecked == true;
+            c.EnableDbDedup = DbDedupBox.IsChecked == true;
             c.AutoAttachLaunchedGame = AutoAttachBox.IsChecked == true;
             c.MagpieKeepOverlayAbove = MagpieKeepAboveBox.IsChecked == true;
             c.AutoScaleWithMagpie = AutoScaleMagpieBox.IsChecked == true;

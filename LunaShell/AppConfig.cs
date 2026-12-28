@@ -26,6 +26,8 @@ namespace LunaShell
         public double LineHeight { get; set; } = 1.38;
         public bool TextShadow { get; set; } = true;
         public bool AutoExtractSpeaker { get; set; } = true;
+        public bool EnableDbDedup { get; set; } = true;
+        public int DbDedupWindow { get; set; } = 500;
         public string MagpiePath { get; set; } = "";
         public string MagpieHotkey { get; set; } = "Win+Shift+A";
         public bool AutoScaleWithMagpie { get; set; } = false;

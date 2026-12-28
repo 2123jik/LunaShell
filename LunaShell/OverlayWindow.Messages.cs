@@ -14,6 +14,7 @@ namespace LunaShell
         private const int VK_LBUTTON = 0x01;
 
         private DateTime _lastCopyLookupAt = DateTime.MinValue;
+        private DateTime _subtitleActivatedWhileMagpieAt = DateTime.MinValue;
 
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
@@ -47,10 +48,12 @@ namespace LunaShell
         private async Task DoLookupAsync(string word, bool skipClipboard = false)
         {
             word = (word ?? "").Trim();
+            bool recentMagpieSelect = (DateTime.UtcNow - _subtitleActivatedWhileMagpieAt).TotalSeconds < 10;
+            _subtitleActivatedWhileMagpieAt = DateTime.MinValue;
             if (!_dictWin.IsVisible)
-                _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
+                _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling() || recentMagpieSelect;
             else
-                _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling();
+                _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling() || recentMagpieSelect;
             bool isUrl = word.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                          word.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
             if (!string.IsNullOrEmpty(word) && !isUrl)
@@ -139,11 +142,8 @@ namespace LunaShell
                 return;
             }
             StopTypewriter(true);
-            if (!(_magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove))
-            {
-                if (!IsActive) Activate();
-                Keyboard.Focus(SubtitleBox);
-            }
+            if (!IsActive) Activate();
+            Keyboard.Focus(SubtitleBox);
         }
 
         private void SubtitleBox_PreviewKeyDown(object sender, KeyEventArgs e)

@@ -1,16 +1,139 @@
 <Window x:Class="LunaShell.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="LunaShell Overlay"
         WindowStyle="None"
-        AllowsTransparency="False"
+        AllowsTransparency="True"
         Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
-        Width="520" Height="100">
-    <Grid Background="Transparent">
-        <wv2:WebView2 x:Name="OverlayView" />
+        SizeToContent="WidthAndHeight"
+        PreviewMouseWheel="Overlay_PreviewMouseWheel"
+        PreviewKeyDown="Overlay_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="OvBtn" TargetType="Button">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="0,0.5" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#DFE1E5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#24FFFFFF" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OvCloseBtn" TargetType="Button" BasedOn="{StaticResource OvBtn}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#E6C94F4F" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid" Background="{x:Null}">
+        <StackPanel x:Name="RootStack" Orientation="Horizontal" VerticalAlignment="Top" Margin="4" Background="{x:Null}"
+                    MouseEnter="RootStack_MouseEnter" MouseLeave="RootStack_MouseLeave">
+            <!-- Left compact toolbar -->
+            <Border x:Name="BarBorder" Width="24" Padding="2" Margin="0,0,6,0"
+                    CornerRadius="7" VerticalAlignment="Top"
+                    Background="#D618191D" BorderBrush="#1AFFFFFF" BorderThickness="1"
+                    Cursor="SizeAll" MouseLeftButtonDown="Bar_MouseLeftButtonDown">
+                <StackPanel>
+                    <Border Width="18" Height="18" Margin="0,0.5" CornerRadius="4" Background="Transparent"
+                            Cursor="SizeAll" ToolTip="拖动悬浮窗（也可 Alt+左键 拖动字幕）"
+                            MouseLeftButtonDown="DragBtn_MouseLeftButtonDown">
+                        <TextBlock Text="⠿" FontSize="11" Foreground="#DFE1E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Button Content="⌘" Style="{StaticResource OvBtn}" Click="PaletteBtn_Click" ToolTip="命令面板" />
+                    <Button Content="▤" Style="{StaticResource OvBtn}" Click="WorkbenchBtn_Click" ToolTip="工作台 (游戏库/Hook/台词库/设置)" />
+                    <Button Content="⛶" Style="{StaticResource OvBtn}" Click="MagpieBtn_Click" ToolTip="Magpie 缩放游戏" />
+                    <Button Content="📷" Style="{StaticResource OvBtn}" Click="ShotBtn_Click" ToolTip="截图" />
+                    <Button Content="📖" Style="{StaticResource OvBtn}" Click="DictBtn_Click" ToolTip="查词浏览器" />
+                    <Button Content="⧉" Style="{StaticResource OvBtn}" Click="CopyBtn_Click" ToolTip="复制当前台词" />
+                    <Button Content="✕" Style="{StaticResource OvCloseBtn}" Click="HideBtn_Click" ToolTip="隐藏悬浮窗（退出请点托盘或工作台）" />
+                </StackPanel>
+            </Border>
+
+            <!-- Right subtitle box + toast -->
+            <StackPanel VerticalAlignment="Top" Background="{x:Null}">
+                <Grid x:Name="TextWrap" Background="{x:Null}">
+                    <Border x:Name="TextBoxBorder" CornerRadius="8" Padding="14,7,14,8"
+                            Background="#C718191D" BorderBrush="#14FFFFFF" BorderThickness="1"
+                            HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <Grid>
+                            <!-- Hidden TextBlock enforces exact shrink-wrap width/height for SizeToContent -->
+                            <TextBlock x:Name="MeasureBlock" Visibility="Hidden" IsHitTestVisible="False"
+                                       TextWrapping="Wrap" Margin="2,0,2,0" Padding="0" />
+                            <TextBox x:Name="SubtitleBox" Style="{StaticResource JbReadOnlyText}"
+                                     TextWrapping="Wrap" Margin="0" Padding="0"
+                                     HorizontalScrollBarVisibility="Disabled"
+                                     VerticalScrollBarVisibility="Disabled"
+                                     VerticalContentAlignment="Top"
+                                     SelectionBrush="#803574F0"
+                                     PreviewMouseLeftButtonDown="SubtitleBox_PreviewMouseLeftButtonDown"
+                                     DataObject.Copying="SubtitleBox_Copying">
+                                <TextBox.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}"
+                                                 Foreground="{StaticResource JbText}"
+                                                 BorderBrush="{StaticResource JbBorder}"
+                                                 BorderThickness="1">
+                                        <MenuItem Header="查词" Click="SubtitleLookup_Click" />
+                                        <Separator />
+                                        <MenuItem Header="复制 (Ctrl+C)"
+                                                  Command="ApplicationCommands.Copy"
+                                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                        <MenuItem Header="全选 (Ctrl+A)"
+                                                  Command="ApplicationCommands.SelectAll"
+                                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    </ContextMenu>
+                                </TextBox.ContextMenu>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="HistBadgeBorder" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,5,7,0" Padding="6,1" CornerRadius="4"
+                            Background="#29FFFFFF" IsHitTestVisible="False" Visibility="Collapsed">
+                        <TextBlock x:Name="HistBadgeText" FontSize="10" Foreground="#FFFFFF" />
+                    </Border>
+                </Grid>
+
+                <Border x:Name="ToastBorder" HorizontalAlignment="Left" Margin="4,4,0,0"
+                        Padding="8,2" CornerRadius="4"
+                        Background="#EB1C1E22" BorderBrush="#38FFFFFF" BorderThickness="1"
+                        IsHitTestVisible="False" Visibility="Collapsed">
+                    <TextBlock x:Name="ToastText" FontSize="11" Foreground="#F2F3F5" />
+                </Border>
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Window>

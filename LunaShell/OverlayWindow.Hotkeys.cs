@@ -103,7 +103,7 @@ namespace LunaShell
         {
             _clickThrough = !_clickThrough;
             Win32.SetClickThrough(new WindowInteropHelper(this).Handle, _clickThrough);
-            PostJson(new { type = "passthrough", enabled = _clickThrough });
+            UpdateToolbarOpacity();
             ShowToast(_clickThrough ? "已开启鼠标穿透" : "已关闭鼠标穿透");
         }
 
@@ -113,7 +113,7 @@ namespace LunaShell
             ShowToast(_hookPaused ? "已暂停 Hook 捕获" : "已恢复 Hook 捕获");
         }
 
-        private void SkipAnimation() => PostJson(new { type = "skip_anim" });
+        private void SkipAnimation() => StopTypewriter(true);
 
         private void StepBacklog(int delta)
         {

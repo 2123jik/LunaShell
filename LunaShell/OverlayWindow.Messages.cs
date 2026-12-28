@@ -1,10 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
-using Microsoft.Web.WebView2.Core;
 
 namespace LunaShell
 {
@@ -14,6 +13,8 @@ namespace LunaShell
         private const int HTCAPTION = 2;
         private const int VK_LBUTTON = 0x01;
 
+        private DateTime _lastCopyLookupAt = DateTime.MinValue;
+
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
 
@@ -22,13 +23,25 @@ namespace LunaShell
 
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(int vKey);
+
         private void PushTextToOverlay(string speaker, string text, string badge = "")
         {
             _currentSpeaker = speaker ?? "";
             _currentText = text ?? "";
-            PostJson(new { type = "text", speaker = _currentSpeaker, text = _currentText, badge });
-            if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove && MagpieInterop.IsMagpieScaling())
-                MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+
+            bool isHist = !string.IsNullOrEmpty(badge);
+            if (isHist)
+            {
+                HistBadgeText.Text = badge;
+                HistBadgeBorder.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                HistBadgeBorder.Visibility = Visibility.Collapsed;
+            }
+
+            RenderSubtitle(_currentSpeaker, _currentText, allowTypewriter: !isHist);
+            SyncMagpieZOrderTick();
         }
 
         private async Task DoLookupAsync(string word)
@@ -57,79 +70,115 @@ namespace LunaShell
             }
         }
 
-        private void OnWebMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+        private void StartNativeDrag()
         {
-            try
-            {
-                using var doc = JsonDocument.Parse(e.WebMessageAsJson);
-                var root = doc.RootElement;
-                switch (root.GetProperty("action").GetString())
-                {
-                    case "resize":
-                        double w = root.GetProperty("w").GetDouble();
-                        double h = root.GetProperty("h").GetDouble();
-                        if (double.IsFinite(w) && double.IsFinite(h))
-                        {
-                            Width = Math.Max(120, Math.Min(w, SystemParameters.VirtualScreenWidth));
-                            Height = Math.Max(48, Math.Min(h, SystemParameters.VirtualScreenHeight));
-                        }
-                        break;
-                    case "drag_start":
-                        Dispatcher.BeginInvoke(() =>
-                        {
-                            if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0) return;
-                            var hwnd = new WindowInteropHelper(this).Handle;
-                            if (hwnd == IntPtr.Zero) return;
-                            ReleaseCapture();
-                            SendMessageW(hwnd, WM_NCLBUTTONDOWN, new IntPtr(HTCAPTION), IntPtr.Zero);
-                            SharedWebViewEnv.Config.OverlayLeft = Left;
-                            SharedWebViewEnv.Config.OverlayTop = Top;
-                            SharedWebViewEnv.SaveConfig();
-                        });
-                        break;
-                    case "open_palette": _palette.Open(); break;
-                    case "open_wb": _wbWin.Show(); _wbWin.Activate(); break;
-                    case "toggle_magpie": ToggleMagpieScaling(); break;
-                    case "screenshot": SendScreenshotSafe(); break;
-                    case "open_dict": _ = DoLookupAsync(""); break;
-                    case "copy_line": CopyCurrentLine(); break;
-                    case "wheel": StepBacklog(root.GetProperty("delta").GetInt32()); break;
-                    case "latest_line": JumpToLatestLine(); break;
-                    case "skip_anim": SkipAnimation(); break;
-                    case "lookup": _ = DoLookupAsync(root.GetProperty("word").GetString() ?? ""); break;
-                    case "hide_overlay": Hide(); break;
-                    case "exit": ExitApp(); break;
-                }
-            }
-            catch { }
+            if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0) return;
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            ReleaseCapture();
+            SendMessageW(hwnd, WM_NCLBUTTONDOWN, new IntPtr(HTCAPTION), IntPtr.Zero);
+            SharedWebViewEnv.Config.OverlayLeft = Left;
+            SharedWebViewEnv.Config.OverlayTop = Top;
+            SharedWebViewEnv.SaveConfig();
         }
 
-        private static void OnOverlayContextMenuRequested(object sender, CoreWebView2ContextMenuRequestedEventArgs e)
+        private void DragBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            var items = e.MenuItems;
-            for (int i = items.Count - 1; i >= 0; i--)
-            {
-                string name = items[i].Name;
-                if (string.Equals(name, "print", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(name, "inspectElement", StringComparison.OrdinalIgnoreCase))
-                {
-                    items.RemoveAt(i);
-                }
-            }
+            e.Handled = true;
+            StartNativeDrag();
+        }
 
-            // 清理因删除菜单项而残留的首尾或连续分隔线
-            for (int i = items.Count - 1; i >= 0; i--)
+        private void Bar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (ReferenceEquals(e.OriginalSource, BarBorder))
             {
-                if (items[i].Kind != CoreWebView2ContextMenuItemKind.Separator) continue;
-                bool isFirst = i == 0;
-                bool isLast = i == items.Count - 1;
-                bool nextIsSep = !isLast && items[i + 1].Kind == CoreWebView2ContextMenuItemKind.Separator;
-                if (isFirst || isLast || nextIsSep)
-                    items.RemoveAt(i);
-            }
-
-            if (items.Count == 0)
                 e.Handled = true;
+                StartNativeDrag();
+            }
+        }
+
+        private void PaletteBtn_Click(object sender, RoutedEventArgs e) => _palette.Open();
+        private void WorkbenchBtn_Click(object sender, RoutedEventArgs e) { _wbWin.Show(); _wbWin.Activate(); }
+        private void MagpieBtn_Click(object sender, RoutedEventArgs e) => ToggleMagpieScaling();
+        private void ShotBtn_Click(object sender, RoutedEventArgs e) => SendScreenshotSafe();
+        private void DictBtn_Click(object sender, RoutedEventArgs e) => _ = DoLookupAsync("");
+        private void CopyBtn_Click(object sender, RoutedEventArgs e) => CopyCurrentLine();
+        private void HideBtn_Click(object sender, RoutedEventArgs e) => Hide();
+
+        private void RootStack_MouseEnter(object sender, MouseEventArgs e)
+        {
+            _pointerInOverlay = true;
+            UpdateToolbarOpacity();
+        }
+
+        private void RootStack_MouseLeave(object sender, MouseEventArgs e)
+        {
+            _pointerInOverlay = false;
+            UpdateToolbarOpacity();
+        }
+
+        private void SubtitleBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+            {
+                e.Handled = true;
+                StartNativeDrag();
+                return;
+            }
+            StopTypewriter(true);
+        }
+
+        private void SubtitleBox_Copying(object sender, DataObjectCopyingEventArgs e)
+        {
+            string sel = (SubtitleBox.SelectedText ?? "").Trim();
+            if (string.IsNullOrEmpty(sel)) return;
+            var now = DateTime.UtcNow;
+            if ((now - _lastCopyLookupAt).TotalMilliseconds < 180) return;
+            _lastCopyLookupAt = now;
+            Dispatcher.BeginInvoke(() => _ = DoLookupAsync(sel));
+        }
+
+        private void SubtitleLookup_Click(object sender, RoutedEventArgs e)
+        {
+            string sel = (SubtitleBox.SelectedText ?? "").Trim();
+            _ = DoLookupAsync(string.IsNullOrEmpty(sel) ? _currentText : sel);
+        }
+
+        private void Overlay_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (e.Delta == 0) return;
+            e.Handled = true;
+            StepBacklog(e.Delta > 0 ? 1 : -1);
+        }
+
+        private void Overlay_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool hasSel = !string.IsNullOrWhiteSpace(SubtitleBox.SelectedText);
+            if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                _palette.Open();
+            }
+            else if (e.Key == Key.PageUp || (e.Key == Key.Up && !hasSel))
+            {
+                e.Handled = true;
+                StepBacklog(1);
+            }
+            else if (e.Key == Key.PageDown || (e.Key == Key.Down && !hasSel))
+            {
+                e.Handled = true;
+                StepBacklog(-1);
+            }
+            else if (e.Key == Key.End)
+            {
+                e.Handled = true;
+                JumpToLatestLine();
+            }
+            else if (e.Key == Key.Space)
+            {
+                e.Handled = true;
+                SkipAnimation();
+            }
         }
     }
 }

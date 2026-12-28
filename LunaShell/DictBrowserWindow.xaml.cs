@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
@@ -11,12 +12,17 @@ namespace LunaShell
     public partial class DictBrowserWindow : Window
     {
         private Task _initTask;
+        private Task _webPaneInitTask;
         private string _yomitanId = "";
         private string _currentWord = "";
         private string _currentEngine = "google";
         private long _lastGameHwnd;
         private bool _allowClose;
         private bool _tempTopmostForMagpie;
+        private bool _prewarming;
+        private bool _lookupActive;
+        private double _prewarmSavedLeft;
+        private double _prewarmSavedTop;
         private readonly Action _onOpenPalette;
 
         public bool IsYomitanReady => !string.IsNullOrEmpty(_yomitanId);
@@ -73,6 +79,7 @@ namespace LunaShell
 
         private void SaveWindowMetrics()
         {
+            if (_prewarming) return;
             if (WindowState == WindowState.Normal)
             {
                 SharedWebViewEnv.Config.DictWidth = Width;
@@ -97,6 +104,56 @@ namespace LunaShell
             _initTask ??= InitAsync();
             try { await _initTask; }
             catch { _initTask = null; throw; }
+        }
+
+        private async Task EnsureWebPaneAsync()
+        {
+            await EnsureInitializedAsync();
+            _webPaneInitTask ??= InitWebPaneAsync();
+            try { await _webPaneInitTask; }
+            catch { _webPaneInitTask = null; throw; }
+        }
+
+        private void ExitPrewarmVisualState()
+        {
+            if (!_prewarming) return;
+            _prewarming = false;
+            Opacity = 1;
+            ShowInTaskbar = true;
+            ShowActivated = true;
+            Left = _prewarmSavedLeft;
+            Top = _prewarmSavedTop;
+        }
+
+        public async Task PrewarmAsync()
+        {
+            if (_initTask != null || _lookupActive) return;
+            _prewarmSavedLeft = Left;
+            _prewarmSavedTop = Top;
+            _prewarming = true;
+            try
+            {
+                ShowActivated = false;
+                ShowInTaskbar = false;
+                Opacity = 0;
+                Left = -32000;
+                Top = -32000;
+                Show();
+                await EnsureInitializedAsync();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[DictPrewarm] 后台预热失败: {ex.Message}");
+            }
+            finally
+            {
+                if (_prewarming)
+                {
+                    if (!_lookupActive)
+                        Hide();
+                    ExitPrewarmVisualState();
+                }
+            }
         }
 
         private Task WaitLoadedAsync()
@@ -213,14 +270,25 @@ namespace LunaShell
         {
             await WaitLoadedAsync();
             await SharedWebViewEnv.EnsureAppViewAsync(YomitanView);
-            await SharedWebViewEnv.EnsureAppViewAsync(WebPane);
-
-            WebPane.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
-            WebPane.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
             YomitanView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
             YomitanView.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
-            await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
+            _yomitanId = await SharedWebViewEnv.EnsureYomitanAsync(YomitanView.CoreWebView2.Profile);
 
+            if (string.IsNullOrEmpty(_yomitanId))
+                ShowYomitanHint();
+            else if (string.IsNullOrEmpty(_currentWord))
+                YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html");
+
+            OnYomitanChanged?.Invoke();
+        }
+
+        private async Task InitWebPaneAsync()
+        {
+            await WaitLoadedAsync();
+            await SharedWebViewEnv.EnsureAppViewAsync(WebPane);
+            WebPane.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
+            WebPane.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
+            await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
             await WebContentFilter.AttachAsync(WebPane.CoreWebView2);
             WebPane.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; WebBrowserWindow.OpenUrl(e.Uri); };
             WebPane.CoreWebView2.NavigationCompleted += (s, e) =>
@@ -243,19 +311,47 @@ namespace LunaShell
                     }
                 }
             };
-            _yomitanId = await SharedWebViewEnv.EnsureYomitanAsync(YomitanView.CoreWebView2.Profile);
+        }
 
-            if (string.IsNullOrEmpty(_yomitanId))
-                ShowYomitanHint();
-            else if (string.IsNullOrEmpty(_currentWord))
-                YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html");
-
-            if (string.IsNullOrEmpty(_currentWord))
+        private async Task QueryYomitanAsync(string word)
+        {
+            if (string.IsNullOrEmpty(_yomitanId) || YomitanView.CoreWebView2 == null)
             {
-                WebPane.CoreWebView2.NavigateToString(
-                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅（默认仅查 Yomitan，点击上方引擎可手动搜索）</div></body></html>");
+                ShowYomitanHint();
+                return;
             }
-            OnYomitanChanged?.Invoke();
+
+            string targetUrl = $"chrome-extension://{_yomitanId}/search.html?query={Uri.EscapeDataString(word)}";
+            string cur = YomitanView.CoreWebView2.Source ?? "";
+            string prefix = $"chrome-extension://{_yomitanId}/search.html";
+            if (cur.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                string wordJson = JsonSerializer.Serialize(word);
+                string js = $$"""
+                    (function(q) {
+                        const input = document.querySelector('#search-textbox');
+                        if (!input) return false;
+                        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+                                    || Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+                        if (setter) setter.call(input, q);
+                        else input.value = q;
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        try { history.replaceState(null, '', '?query=' + encodeURIComponent(q)); } catch {}
+                        const btn = document.querySelector('#search-button') || document.querySelector('.search-button');
+                        if (btn) btn.click();
+                        else input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+                        return true;
+                    })({{wordJson}})
+                    """;
+                try
+                {
+                    string res = await YomitanView.CoreWebView2.ExecuteScriptAsync(js);
+                    if (string.Equals(res, "true", StringComparison.OrdinalIgnoreCase))
+                        return;
+                }
+                catch { }
+            }
+            YomitanView.CoreWebView2.Navigate(targetUrl);
         }
 
         public async Task LookupAsync(string word, long gameHwnd)
@@ -263,6 +359,9 @@ namespace LunaShell
             if (gameHwnd != 0) _lastGameHwnd = gameHwnd;
             word = (word ?? "").Trim();
             _currentWord = word;
+            _lookupActive = true;
+            ExitPrewarmVisualState();
+
             if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove && MagpieInterop.IsMagpieScaling())
             {
                 _tempTopmostForMagpie = true;
@@ -292,18 +391,19 @@ namespace LunaShell
             if (word.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                 word.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
+                await EnsureWebPaneAsync();
                 WebPane.CoreWebView2.Navigate(word);
                 return;
             }
 
             DictWordBadge.Text = $"查词: {word}";
-            if (!string.IsNullOrEmpty(_yomitanId))
-                YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html?query={Uri.EscapeDataString(word)}");
-            else
-                ShowYomitanHint();
+            await QueryYomitanAsync(word);
 
             if (SharedWebViewEnv.Config.AutoWebSearchOnLookup)
+            {
+                await EnsureWebPaneAsync();
                 WebPane.CoreWebView2.Navigate(BuildEngineUrl(_currentEngine, word));
+            }
         }
 
         public async Task PromptLoadYomitanAsync()
@@ -344,6 +444,7 @@ namespace LunaShell
 
         public void ReturnToGame()
         {
+            _lookupActive = false;
             SaveWindowMetrics();
             if (_tempTopmostForMagpie)
             {

@@ -102,6 +102,14 @@ namespace LunaShell
                 RenderSubtitle("", "LunaShell 已就绪 · 点 ▤ 启动或附加游戏", allowTypewriter: false);
 
                 _hook.InitHost64();
+                _ = Task.Delay(600).ContinueWith(_ =>
+                {
+                    _ = Dispatcher.BeginInvoke(() =>
+                    {
+                        if (!_exiting && _dictWin != null)
+                            _ = _dictWin.PrewarmAsync();
+                    });
+                });
                 if (SharedWebViewEnv.Config.ShowWorkbenchOnStart)
                 {
                     _wbWin.Show();

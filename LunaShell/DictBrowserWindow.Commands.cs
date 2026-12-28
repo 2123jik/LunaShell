@@ -100,14 +100,21 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
             };
         }
 
-        private void SelectEngine(string eng)
+        private async void SelectEngine(string eng)
         {
             _currentEngine = eng;
             SharedWebViewEnv.Config.DefaultEngine = eng;
             SharedWebViewEnv.SaveConfig();
             UpdateEngineHighlight();
-            if (!string.IsNullOrEmpty(_currentWord) && WebPane.CoreWebView2 != null)
-                WebPane.CoreWebView2.Navigate(BuildEngineUrl(eng, _currentWord));
+            if (!string.IsNullOrEmpty(_currentWord))
+            {
+                try
+                {
+                    await EnsureWebPaneAsync();
+                    WebPane.CoreWebView2?.Navigate(BuildEngineUrl(eng, _currentWord));
+                }
+                catch (Exception ex) { AppLog.Write($"[WebPaneInitError] {ex.Message}"); }
+            }
         }
 
         private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

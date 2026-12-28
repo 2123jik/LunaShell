@@ -4,13 +4,13 @@
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="LunaShell Overlay"
         WindowStyle="None"
-        AllowsTransparency="True"
+        AllowsTransparency="False"
         Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
         Width="520" Height="100">
     <Grid Background="Transparent">
-        <wv2:WebView2CompositionControl x:Name="OverlayView" />
+        <wv2:WebView2 x:Name="OverlayView" />
     </Grid>
 </Window>

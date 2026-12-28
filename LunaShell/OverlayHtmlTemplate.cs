@@ -19,8 +19,7 @@ namespace LunaShell
   #root { display: inline-flex; width: max-content; align-items: flex-start; gap: 6px; padding: 4px; position: relative; }
   #bar {
     display: flex; flex-direction: column; gap: 1px; width: 24px; padding: 2px;
-    background: rgba(24, 25, 29, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(24, 25, 29, 0.84);
     border: 1px solid rgba(255,255,255,0.10);
     border-radius: 7px; flex-shrink: 0; user-select: none; cursor: move;
     transition: opacity 0.16s ease;
@@ -37,7 +36,6 @@ namespace LunaShell
     display: inline-block; min-width: 140px; max-width: 960px; padding: 7px 15px 8px;
     border-radius: 8px;
     background: rgba(24, 25, 29, 0.78);
-    backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid rgba(255,255,255,0.08);
     color: #FFFFFF;
     font-size: 28px;
@@ -79,8 +77,7 @@ namespace LunaShell
   #hist-badge {
     display: none; position: absolute; right: 7px; top: 5px;
     padding: 1px 6px; font-size: 10px; border-radius: 4px;
-    background: rgba(255,255,255,0.16); color: #fff; pointer-events: none;
-    backdrop-filter: blur(6px);
+    background: rgba(255,255,255,0.18); color: #fff; pointer-events: none;
   }
   #toast {
     display: none; position: absolute; left: 10px; bottom: -22px;
@@ -240,7 +237,7 @@ namespace LunaShell
       const op = Number(e.data.bgOpacity);
       textBox.style.background = `rgba(24,25,29,${op})`;
       textBox.style.borderColor = op > 0.05 ? 'rgba(255,255,255,0.08)' : 'transparent';
-      textBox.style.backdropFilter = op > 0.05 ? 'blur(12px) saturate(1.15)' : 'none';
+      textBox.style.backdropFilter = 'none';
       document.body.classList.toggle('autohide', !!e.data.autoHideBar);
     } else if (e.data.type === 'toast') {
       showToast(e.data.msg);

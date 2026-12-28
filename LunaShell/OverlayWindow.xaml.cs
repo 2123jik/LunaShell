@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
@@ -39,6 +40,21 @@ namespace LunaShell
 
         private static string AnimScriptPath => Path.Combine(AppContext.BaseDirectory, "overlay_anim.js");
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MARGINS
+        {
+            public int cxLeftWidth;
+            public int cxRightWidth;
+            public int cyTopHeight;
+            public int cyBottomHeight;
+        }
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmExtendFrameIntoClientArea(IntPtr hWnd, ref MARGINS pMarInset);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hWnd, int attr, ref int attrValue, int attrSize);
+
         public OverlayWindow()
         {
             InitializeComponent();
@@ -46,6 +62,22 @@ namespace LunaShell
             Topmost = SharedWebViewEnv.Config.Topmost;
             RestorePositionSafe();
             Loaded += async (_, __) => await InitAsync();
+        }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            var src = HwndSource.FromHwnd(hwnd);
+            if (src?.CompositionTarget != null)
+                src.CompositionTarget.BackgroundColor = System.Windows.Media.Colors.Transparent;
+            var margins = new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
+            DwmExtendFrameIntoClientArea(hwnd, ref margins);
+            int noRound = 1; // DWMWCP_DONOTROUND
+            DwmSetWindowAttribute(hwnd, 33, ref noRound, sizeof(int));
+            int noBorder = unchecked((int)0xFFFFFFFE); // DWMWA_COLOR_NONE
+            DwmSetWindowAttribute(hwnd, 34, ref noBorder, sizeof(int));
         }
 
         private async Task InitAsync()

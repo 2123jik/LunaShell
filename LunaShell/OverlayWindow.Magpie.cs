@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Interop;
 
@@ -6,6 +7,22 @@ namespace LunaShell
 {
     public partial class OverlayWindow
     {
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+        private static bool IsWindowAbove(IntPtr hwnd, IntPtr target)
+        {
+            if (hwnd == IntPtr.Zero || target == IntPtr.Zero) return true;
+            IntPtr cur = hwnd;
+            for (int i = 0; i < 64; i++)
+            {
+                cur = GetWindow(cur, 3); // GW_HWNDPREV
+                if (cur == IntPtr.Zero) return true;
+                if (cur == target) return false;
+            }
+            return true;
+        }
+
         private void ToggleMagpieScaling() => _ = TriggerMagpieInternalAsync();
 
         private async Task TriggerMagpieInternalAsync()
@@ -66,7 +83,8 @@ namespace LunaShell
             var hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd == IntPtr.Zero) return;
 
-            bool scalingNow = MagpieInterop.IsMagpieScaling();
+            IntPtr magpieHwnd = MagpieInterop.FindMagpieWindow();
+            bool scalingNow = magpieHwnd != IntPtr.Zero;
             if (scalingNow && SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
             {
                 if (!_magpieScalingActive)
@@ -75,7 +93,8 @@ namespace LunaShell
                     Topmost = true;
                     MagpieInterop.SetNoActivate(hwnd, true);
                 }
-                MagpieInterop.EnsureTopmostNoActivate(hwnd);
+                if (!IsWindowAbove(hwnd, magpieHwnd))
+                    MagpieInterop.EnsureTopmostNoActivate(hwnd);
             }
             else if (_magpieScalingActive)
             {

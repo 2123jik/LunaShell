@@ -27,6 +27,10 @@ namespace LunaShell
     {
         private const long WS_EX_TRANSPARENT = 0x00000020L;
         private const long WS_EX_LAYERED = 0x00080000L;
+        private const uint LWA_ALPHA = 0x00000002;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+        private static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint crKey, byte bAlpha, uint dwFlags);
         private const byte VK_MENU = 0x12;
         private const byte VK_CONTROL = 0x11;
         private const byte VK_SHIFT = 0x10;
@@ -57,10 +61,16 @@ namespace LunaShell
             if (h.IsNull || !PInvoke.IsWindow(h)) return;
             long style = PInvoke.GetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
             if (enable)
+            {
                 style |= WS_EX_TRANSPARENT | WS_EX_LAYERED;
+                PInvoke.SetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, (nint)style);
+                SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
+            }
             else
-                style &= ~WS_EX_TRANSPARENT;
-            PInvoke.SetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, (nint)style);
+            {
+                style &= ~(WS_EX_TRANSPARENT | WS_EX_LAYERED);
+                PInvoke.SetWindowLongPtr(h, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, (nint)style);
+            }
         }
 
         public static unsafe long FindWindowByPid(uint targetPid)

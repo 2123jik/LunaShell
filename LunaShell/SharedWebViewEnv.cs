@@ -110,7 +110,7 @@ namespace LunaShell
             return SharedWebViewHost.GetEnvironmentAsync();
         }
 
-        public static Task<CoreWebView2> EnsureOverlayAsync(WebView2CompositionControl webView)
+        public static Task<CoreWebView2> EnsureOverlayAsync(WebView2 webView)
         {
             ApplyFolderOverride();
             return SharedWebViewHost.EnsureAsync(webView, ProfileName, inPrivate: true, defaultBackground: Color.Transparent);

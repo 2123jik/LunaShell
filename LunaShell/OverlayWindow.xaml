@@ -68,18 +68,20 @@
                     Background="#D618191D" BorderBrush="#1AFFFFFF" BorderThickness="1"
                     Cursor="SizeAll" MouseLeftButtonDown="Bar_MouseLeftButtonDown">
                 <StackPanel>
-                    <Border Width="18" Height="18" Margin="0,0.5" CornerRadius="4" Background="Transparent"
-                            Cursor="SizeAll" ToolTip="拖动悬浮窗（也可 Alt+左键 拖动字幕）"
-                            MouseLeftButtonDown="DragBtn_MouseLeftButtonDown">
-                        <TextBlock Text="⠿" FontSize="11" Foreground="#DFE1E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <Button Content="⌘" Style="{StaticResource OvBtn}" Click="PaletteBtn_Click" ToolTip="命令面板" />
-                    <Button Content="▤" Style="{StaticResource OvBtn}" Click="WorkbenchBtn_Click" ToolTip="工作台 (游戏库/Hook/台词库/设置)" />
-                    <Button Content="⛶" Style="{StaticResource OvBtn}" Click="MagpieBtn_Click" ToolTip="Magpie 缩放游戏" />
-                    <Button Content="📷" Style="{StaticResource OvBtn}" Click="ShotBtn_Click" ToolTip="截图" />
-                    <Button Content="📖" Style="{StaticResource OvBtn}" Click="DictBtn_Click" ToolTip="查词浏览器" />
-                    <Button Content="⧉" Style="{StaticResource OvBtn}" Click="CopyBtn_Click" ToolTip="复制当前台词" />
-                    <Button x:Name="HideBtn" Content="✕" Style="{StaticResource OvCloseBtn}" Click="HideBtn_Click" ToolTip="隐藏字幕（保留工具栏）" />
+                    <StackPanel x:Name="BarToolsPanel">
+                        <Border Width="18" Height="18" Margin="0,0.5" CornerRadius="4" Background="Transparent"
+                                Cursor="SizeAll" ToolTip="拖动悬浮窗（也可 Alt+左键 拖动字幕）"
+                                MouseLeftButtonDown="DragBtn_MouseLeftButtonDown">
+                            <TextBlock Text="⠿" FontSize="11" Foreground="#DFE1E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Button Content="⌘" Style="{StaticResource OvBtn}" Click="PaletteBtn_Click" ToolTip="命令面板" />
+                        <Button Content="▤" Style="{StaticResource OvBtn}" Click="WorkbenchBtn_Click" ToolTip="工作台 (游戏库/Hook/台词库/设置)" />
+                        <Button Content="⛶" Style="{StaticResource OvBtn}" Click="MagpieBtn_Click" ToolTip="Magpie 缩放游戏" />
+                        <Button Content="📷" Style="{StaticResource OvBtn}" Click="ShotBtn_Click" ToolTip="截图" />
+                        <Button Content="📖" Style="{StaticResource OvBtn}" Click="DictBtn_Click" ToolTip="查词浏览器" />
+                        <Button Content="⧉" Style="{StaticResource OvBtn}" Click="CopyBtn_Click" ToolTip="复制当前台词" />
+                    </StackPanel>
+                    <Button x:Name="HideBtn" Content="✕" Style="{StaticResource OvCloseBtn}" Click="HideBtn_Click" ToolTip="隐藏字幕（仅保留此按钮）" />
                 </StackPanel>
             </Border>
 

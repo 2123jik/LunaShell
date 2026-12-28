@@ -10,6 +10,8 @@ namespace LunaShell
 
         private readonly int _windowSize;
         private readonly List<Entry> _recent = new List<Entry>();
+        private int _lastMatchedIndex = -1;
+        private int _nonDupStreak;
 
         public LineDeduper(int windowSize = 500)
         {
@@ -19,12 +21,16 @@ namespace LunaShell
         public void SeedFromDesc(IEnumerable<DbLine> rowsDesc)
         {
             _recent.Clear();
+            _lastMatchedIndex = -1;
+            _nonDupStreak = 0;
             if (rowsDesc == null) return;
             foreach (var r in rowsDesc.Reverse())
-                Remember(r.Speaker, r.Text);
+                RememberInternal(r.Speaker, r.Text, resetScrollState: false);
         }
 
-        public void Remember(string speaker, string text)
+        public void Remember(string speaker, string text) => RememberInternal(speaker, text, resetScrollState: true);
+
+        private void RememberInternal(string speaker, string text, bool resetScrollState)
         {
             string textCompact = Compact(text);
             if (textCompact.Length == 0) return;
@@ -32,7 +38,17 @@ namespace LunaShell
             string fullCompact = Compact(full);
             _recent.Add(new Entry(fullCompact, textCompact, CountMeaningful(text), CountMeaningful(full)));
             if (_recent.Count > _windowSize)
+            {
                 _recent.RemoveAt(0);
+                if (_lastMatchedIndex >= 0) _lastMatchedIndex--;
+            }
+
+            if (resetScrollState)
+            {
+                _nonDupStreak++;
+                if (_nonDupStreak >= 2)
+                    _lastMatchedIndex = -1;
+            }
         }
 
         public bool IsDuplicate(string speaker, string text, out string reason)
@@ -51,45 +67,65 @@ namespace LunaShell
             var latest = _recent[^1];
             if (latest.TextCompact == textCompact && (latest.FullCompact == fullCompact || string.IsNullOrEmpty(speaker)))
             {
+                MarkMatched(_recent.Count - 1);
                 reason = "latest-exact";
                 return true;
             }
 
             if (textMeaningful == 0) return false;
 
-            // 2. 最近 15 句 / 整个窗口内的单句完全重放
-            int recentStart = Math.Max(0, _recent.Count - 15);
+            // 2. 单句完全重放（连续上下翻阅 + 近期 30 句 + 全窗口长句）
+            int recentStart = Math.Max(0, _recent.Count - 30);
             for (int i = _recent.Count - 1; i >= 0; i--)
             {
                 var e = _recent[i];
                 bool exact = e.TextCompact == textCompact || e.FullCompact == fullCompact || e.FullCompact == textCompact;
                 if (!exact) continue;
 
-                if (i >= recentStart && textMeaningful >= 6)
+                // 连续翻阅历史记录（相邻 ±4 条内），短句（如「ふむ……」「むむ！」）同样拦截
+                if (_lastMatchedIndex >= 0 && Math.Abs(i - _lastMatchedIndex) <= 4 && textMeaningful >= 2)
                 {
+                    MarkMatched(i);
+                    reason = "backlog-scroll";
+                    return true;
+                }
+                if (i >= recentStart && (textMeaningful >= 6 || (textMeaningful >= 5 && textCompact.Length >= 7)))
+                {
+                    MarkMatched(i);
                     reason = "recent-replay";
                     return true;
                 }
                 if (textMeaningful >= 12)
                 {
+                    MarkMatched(i);
                     reason = "db-exact";
                     return true;
                 }
             }
 
-            // 3. 多句拼接回文（Backlog 整屏爆发）与单句重复/带噪回放覆盖率检测
+            // 3. 历史短句自重复拼接（如「ふむ……」　「ふむ……」重复出现）
+            if (IsRepeatedKnownUnit(textCompact, out int repIdx, out reason) ||
+                (fullCompact != textCompact && IsRepeatedKnownUnit(fullCompact, out repIdx, out reason)))
+            {
+                MarkMatched(repIdx);
+                return true;
+            }
+
+            // 4. 多句拼接回文（Backlog 整屏爆发）与单句重复/带噪回放覆盖率检测
             string incoming = fullCompact;
             var covered = new bool[incoming.Length];
             int distinctLines = 0;
             int maxSingleKeyMeaningful = 0;
             int maxSingleMatchCount = 0;
+            int firstMatchedIdx = -1;
 
             for (int i = _recent.Count - 1; i >= 0; i--)
             {
                 var e = _recent[i];
                 bool lineMatched = false;
 
-                if (e.FullMeaningful >= 4 && e.FullCompact.Length <= incoming.Length &&
+                bool fullEligible = e.FullMeaningful >= 3 || e.FullCompact.Length >= 4;
+                if (fullEligible && e.FullCompact.Length <= incoming.Length &&
                     MarkMatches(incoming, e.FullCompact, covered, out int newFull, out int cntFull))
                 {
                     if (newFull >= 4 || newFull * 2 >= e.FullCompact.Length) lineMatched = true;
@@ -104,7 +140,8 @@ namespace LunaShell
                     }
                 }
 
-                if (e.TextCompact != e.FullCompact && e.TextMeaningful >= 4 && e.TextCompact.Length <= incoming.Length &&
+                bool textEligible = e.TextMeaningful >= 3 || e.TextCompact.Length >= 4;
+                if (e.TextCompact != e.FullCompact && textEligible && e.TextCompact.Length <= incoming.Length &&
                     MarkMatches(incoming, e.TextCompact, covered, out int newText, out int cntText))
                 {
                     if (newText >= 4 || newText * 2 >= e.TextCompact.Length) lineMatched = true;
@@ -119,7 +156,11 @@ namespace LunaShell
                     }
                 }
 
-                if (lineMatched) distinctLines++;
+                if (lineMatched)
+                {
+                    distinctLines++;
+                    if (firstMatchedIdx < 0) firstMatchedIdx = i;
+                }
             }
 
             if (distinctLines > 0)
@@ -136,27 +177,37 @@ namespace LunaShell
                 double coverage = (double)coveredChars / incoming.Length;
                 if (distinctLines >= 2 && coverage >= 0.70 && coveredMeaningful >= 12)
                 {
+                    MarkMatched(firstMatchedIdx);
                     reason = $"backlog-{distinctLines}lines-{coverage:P0}";
                     return true;
                 }
                 if (distinctLines >= 3 && coverage >= 0.55 && coveredMeaningful >= 16)
                 {
+                    MarkMatched(firstMatchedIdx);
+                    reason = $"backlog-{distinctLines}lines-{coverage:P0}";
+                    return true;
+                }
+                if (distinctLines >= 2 && coverage >= 0.85 && coveredChars >= 8)
+                {
+                    MarkMatched(firstMatchedIdx);
                     reason = $"backlog-{distinctLines}lines-{coverage:P0}";
                     return true;
                 }
                 if (maxSingleKeyMeaningful >= 12 && coverage >= 0.80)
                 {
+                    MarkMatched(firstMatchedIdx);
                     reason = $"backlog-1line-{coverage:P0}";
                     return true;
                 }
                 if (maxSingleMatchCount >= 2 && maxSingleKeyMeaningful >= 6 && coverage >= 0.90)
                 {
+                    MarkMatched(firstMatchedIdx);
                     reason = "backlog-repeat";
                     return true;
                 }
             }
 
-            // 4. 被屏幕截断的长句片段（完全落入已有历史台词内部）
+            // 5. 被屏幕截断的长句片段（完全落入已有历史台词内部）
             if (textMeaningful >= 12)
             {
                 for (int i = _recent.Count - 1; i >= 0; i--)
@@ -165,18 +216,65 @@ namespace LunaShell
                     if (e.TextCompact.Length > textCompact.Length &&
                         e.TextCompact.Contains(textCompact, StringComparison.Ordinal))
                     {
+                        MarkMatched(i);
                         reason = "backlog-clipped";
                         return true;
                     }
                     if (e.FullCompact.Length > fullCompact.Length &&
                         e.FullCompact.Contains(fullCompact, StringComparison.Ordinal))
                     {
+                        MarkMatched(i);
                         reason = "backlog-clipped";
                         return true;
                     }
                 }
             }
 
+            return false;
+        }
+
+        private void MarkMatched(int idx)
+        {
+            _lastMatchedIndex = idx;
+            _nonDupStreak = 0;
+        }
+
+        private bool IsRepeatedKnownUnit(string incoming, out int matchedIdx, out string reason)
+        {
+            matchedIdx = -1;
+            reason = "";
+            int len = incoming.Length;
+            if (len < 4) return false;
+
+            for (int reps = 2; reps <= 6; reps++)
+            {
+                if (len % reps != 0) continue;
+                int uLen = len / reps;
+                if (uLen < 2) break;
+
+                bool allSame = true;
+                for (int r = 1; r < reps; r++)
+                {
+                    if (!incoming.AsSpan(0, uLen).SequenceEqual(incoming.AsSpan(r * uLen, uLen)))
+                    {
+                        allSame = false;
+                        break;
+                    }
+                }
+                if (!allSame) continue;
+
+                string unit = incoming.Substring(0, uLen);
+                if (CountMeaningful(unit) < 2) continue;
+                for (int i = _recent.Count - 1; i >= 0; i--)
+                {
+                    if (_recent[i].TextCompact == unit || _recent[i].FullCompact == unit)
+                    {
+                        matchedIdx = i;
+                        reason = $"backlog-repeat-x{reps}";
+                        return true;
+                    }
+                }
+            }
             return false;
         }
 

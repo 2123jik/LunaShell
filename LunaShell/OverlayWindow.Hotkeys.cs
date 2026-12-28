@@ -72,6 +72,8 @@ namespace LunaShell
         {
             _subtitleHidden = hidden;
             TextWrap.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+            BarToolsPanel.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+            BarBorder.Margin = hidden ? new Thickness(0) : new Thickness(0, 0, 6, 0);
             if (hidden)
             {
                 StopTypewriter(true);
@@ -83,7 +85,7 @@ namespace LunaShell
             {
                 HideBtn.Content = "✕";
                 HideBtn.Style = (Style)FindResource("OvCloseBtn");
-                HideBtn.ToolTip = "隐藏字幕（保留工具栏）";
+                HideBtn.ToolTip = "隐藏字幕（仅保留此按钮）";
             }
             SyncMagpieZOrderTick();
         }

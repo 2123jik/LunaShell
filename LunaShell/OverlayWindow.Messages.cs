@@ -109,7 +109,7 @@ namespace LunaShell
         private void ShotBtn_Click(object sender, RoutedEventArgs e) => SendScreenshotSafe();
         private void DictBtn_Click(object sender, RoutedEventArgs e) => _ = DoLookupAsync("");
         private void CopyBtn_Click(object sender, RoutedEventArgs e) => CopyCurrentLine();
-        private void HideBtn_Click(object sender, RoutedEventArgs e) => Hide();
+        private void HideBtn_Click(object sender, RoutedEventArgs e) => ToggleOverlay();
 
         private void RootStack_MouseEnter(object sender, MouseEventArgs e)
         {

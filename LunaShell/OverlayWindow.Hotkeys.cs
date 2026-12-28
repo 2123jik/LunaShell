@@ -68,15 +68,40 @@ namespace LunaShell
             new PaletteCommand { Icon = "⏻", Title = "退出 LunaShell", Subtitle = "断开 Hook 并干净退出", Keywords = "exit quit close", Run = ExitApp }
         };
 
+        private void SetSubtitleHidden(bool hidden)
+        {
+            _subtitleHidden = hidden;
+            TextWrap.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+            if (hidden)
+            {
+                StopTypewriter(true);
+                HideBtn.Content = "◫";
+                HideBtn.Style = (Style)FindResource("OvBtn");
+                HideBtn.ToolTip = "显示字幕";
+            }
+            else
+            {
+                HideBtn.Content = "✕";
+                HideBtn.Style = (Style)FindResource("OvCloseBtn");
+                HideBtn.ToolTip = "隐藏字幕（保留工具栏）";
+            }
+            SyncMagpieZOrderTick();
+        }
+
         private void ToggleOverlay()
         {
-            if (IsVisible) { Hide(); return; }
-            bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
-            ShowActivated = !noAct;
-            Show();
-            if (!noAct) Activate();
-            else MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
-            ShowActivated = true;
+            if (!IsVisible)
+            {
+                bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
+                ShowActivated = !noAct;
+                Show();
+                if (!noAct) Activate();
+                else MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+                ShowActivated = true;
+                SetSubtitleHidden(false);
+                return;
+            }
+            SetSubtitleHidden(!_subtitleHidden);
         }
 
         private async void SendScreenshotSafe()

@@ -79,7 +79,7 @@
                     <Button Content="📷" Style="{StaticResource OvBtn}" Click="ShotBtn_Click" ToolTip="截图" />
                     <Button Content="📖" Style="{StaticResource OvBtn}" Click="DictBtn_Click" ToolTip="查词浏览器" />
                     <Button Content="⧉" Style="{StaticResource OvBtn}" Click="CopyBtn_Click" ToolTip="复制当前台词" />
-                    <Button Content="✕" Style="{StaticResource OvCloseBtn}" Click="HideBtn_Click" ToolTip="隐藏悬浮窗（退出请点托盘或工作台）" />
+                    <Button x:Name="HideBtn" Content="✕" Style="{StaticResource OvCloseBtn}" Click="HideBtn_Click" ToolTip="隐藏字幕（保留工具栏）" />
                 </StackPanel>
             </Border>
 

@@ -37,7 +37,7 @@ namespace LunaShell
 
         private bool IsCursorInSubtitleBox()
         {
-            if (TextBoxBorder == null || TextBoxBorder.Visibility != Visibility.Visible)
+            if (TextBoxBorder == null || !TextBoxBorder.IsVisible)
                 return false;
             if (!GetCursorPos(out var pt)) return false;
             try

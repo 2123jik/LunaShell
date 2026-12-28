@@ -36,6 +36,7 @@ namespace LunaShell
         private bool _wasMagpieScalingBeforeLookup;
         private bool _sendingShortcut;
         private bool _pointerInOverlay;
+        private bool _subtitleHidden;
 
         public OverlayWindow()
         {

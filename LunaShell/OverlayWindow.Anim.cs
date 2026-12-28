@@ -55,7 +55,7 @@ namespace LunaShell
             MeasureBlock.Text = full;
 
             var c = SharedWebViewEnv.Config;
-            if (!allowTypewriter || !c.TypewriterEnabled || c.TypewriterSpeedMs <= 0)
+            if (_subtitleHidden || !allowTypewriter || !c.TypewriterEnabled || c.TypewriterSpeedMs <= 0)
             {
                 SubtitleBox.Text = full;
                 return;

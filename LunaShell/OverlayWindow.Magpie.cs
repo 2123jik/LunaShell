@@ -102,11 +102,14 @@ namespace LunaShell
                         // 不再加 WS_EX_NOACTIVATE，改由 WM_MOUSEACTIVATE 按点击区域精准分流
                         MagpieInterop.SetNoActivate(hwnd, false);
                         MagpieInterop.EnsureTopmostNoActivate(hwnd);
-                        _ = Task.Delay(90).ContinueWith(_ => _ = Dispatcher.BeginInvoke(() =>
+                        _ = Task.Delay(90).ContinueWith(_ =>
                         {
-                            if (!_exiting && IsVisible && SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
-                                MagpieInterop.EnsureTopmostNoActivate(hwnd);
-                        }));
+                            _ = Dispatcher.BeginInvoke(() =>
+                            {
+                                if (!_exiting && IsVisible && SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
+                                    MagpieInterop.EnsureTopmostNoActivate(hwnd);
+                            });
+                        });
                     }
                 }
                 else if (state == 0)

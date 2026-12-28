@@ -108,10 +108,10 @@
                                                  BorderThickness="1">
                                         <MenuItem Header="查词" Click="SubtitleLookup_Click" />
                                         <Separator />
-                                        <MenuItem Header="复制 (Ctrl+C)"
+                                        <MenuItem Header="复制"
                                                   Command="ApplicationCommands.Copy"
                                                   CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                                        <MenuItem Header="全选 (Ctrl+A)"
+                                        <MenuItem Header="全选"
                                                   Command="ApplicationCommands.SelectAll"
                                                   CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                                     </ContextMenu>

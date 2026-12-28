@@ -308,7 +308,19 @@
                         <Border Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
                             <ListBox x:Name="ProcList" Background="Transparent" BorderThickness="0" Padding="2"
                                      ItemContainerStyle="{StaticResource JbListBoxItem}"
-                                     DisplayMemberPath="Display" MouseDoubleClick="ProcList_MouseDoubleClick" />
+                                     DisplayMemberPath="Display" MouseDoubleClick="ProcList_MouseDoubleClick"
+                                     KeyDown="ProcList_KeyDown">
+                                <ListBox.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}" Foreground="{StaticResource JbText}" BorderBrush="{StaticResource JbBorder}">
+                                        <MenuItem Header="附加选中进程" Click="AttachProc_Click" />
+                                        <Separator />
+                                        <MenuItem Header="复制进程信息 (Ctrl+C)" Click="ProcCopyDisplay_Click" />
+                                        <MenuItem Header="复制进程名" Click="ProcCopyExeName_Click" />
+                                        <MenuItem Header="复制 EXE 路径" Click="ProcCopyExePath_Click" />
+                                        <MenuItem Header="复制 PID" Click="ProcCopyPid_Click" />
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                            </ListBox>
                         </Border>
                     </DockPanel>
 
@@ -329,7 +341,18 @@
                         </DockPanel>
 
                         <Border Grid.Row="1" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
-                            <ListView x:Name="ThreadList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource JbListViewItem}">
+                            <ListView x:Name="ThreadList" Background="Transparent" BorderThickness="0"
+                                      ItemContainerStyle="{StaticResource JbListViewItem}"
+                                      KeyDown="ThreadList_KeyDown">
+                                <ListView.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}" Foreground="{StaticResource JbText}" BorderBrush="{StaticResource JbBorder}">
+                                        <MenuItem Header="复制 Hook 代码" Click="ThreadCopyCode_Click" />
+                                        <MenuItem Header="复制 Hook 名称" Click="ThreadCopyName_Click" />
+                                        <MenuItem Header="复制最新裸文本" Click="ThreadCopyText_Click" />
+                                        <Separator />
+                                        <MenuItem Header="复制整行信息 (Ctrl+C)" Click="ThreadCopyRow_Click" />
+                                    </ContextMenu>
+                                </ListView.ContextMenu>
                                 <ListView.View>
                                     <GridView>
                                         <GridViewColumn Header="显示" Width="46">
@@ -346,9 +369,27 @@
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
-                                        <GridViewColumn Header="HOOK" Width="100" DisplayMemberBinding="{Binding HookName}" />
-                                        <GridViewColumn Header="代码" Width="105" DisplayMemberBinding="{Binding HookCode}" />
-                                        <GridViewColumn Header="最新裸文本" Width="340" DisplayMemberBinding="{Binding LatestText}" />
+                                        <GridViewColumn Header="HOOK" Width="100">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBox Style="{StaticResource JbReadOnlyText}" Text="{Binding HookName, Mode=OneWay}" ToolTip="{Binding HookName}" />
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                        <GridViewColumn Header="代码" Width="105">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBox Style="{StaticResource JbReadOnlyText}" Text="{Binding HookCode, Mode=OneWay}" ToolTip="{Binding HookCode}" />
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                        <GridViewColumn Header="最新裸文本" Width="340">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBox Style="{StaticResource JbReadOnlyText}" Text="{Binding LatestText, Mode=OneWay}" ToolTip="{Binding LatestText}" />
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -374,12 +415,12 @@
                                 <Button DockPanel.Dock="Right" Content="在脚本台调试" Style="{StaticResource JbBtn}" Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center" Click="HookTestScript_Click" />
                                 <StackPanel>
                                     <DockPanel>
-                                        <TextBlock DockPanel.Dock="Left" Text="最新裸文本: " Foreground="{StaticResource JbTextMuted}" FontSize="11" />
-                                        <TextBlock x:Name="TbLiveRaw" Text="-" Foreground="#A5ABB6" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock DockPanel.Dock="Left" Text="最新裸文本: " Foreground="{StaticResource JbTextMuted}" FontSize="11" VerticalAlignment="Center" />
+                                        <TextBox x:Name="TbLiveRaw" Style="{StaticResource JbReadOnlyText}" Text="-" Foreground="#A5ABB6" FontSize="11" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                                     </DockPanel>
                                     <DockPanel Margin="0,2,0,0">
-                                        <TextBlock DockPanel.Dock="Left" Text="入库最终句: " Foreground="{StaticResource JbAccent}" FontSize="11.5" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="TbLiveFinal" Text="-" Foreground="{StaticResource JbText}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock DockPanel.Dock="Left" Text="入库最终句: " Foreground="{StaticResource JbAccent}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBox x:Name="TbLiveFinal" Style="{StaticResource JbReadOnlyText}" Text="-" Foreground="{StaticResource JbText}" FontSize="11.5" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                                     </DockPanel>
                                 </StackPanel>
                             </DockPanel>

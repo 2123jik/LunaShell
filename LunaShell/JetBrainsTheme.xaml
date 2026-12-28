@@ -269,6 +269,48 @@
         </Setter>
     </Style>
 
+    <ContextMenu x:Key="JbReadOnlyTextContextMenu" x:Shared="False"
+                 Background="{StaticResource JbBgPanel}"
+                 Foreground="{StaticResource JbText}"
+                 BorderBrush="{StaticResource JbBorder}"
+                 BorderThickness="1">
+        <MenuItem Header="复制 (Ctrl+C)"
+                  Command="ApplicationCommands.Copy"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+        <MenuItem Header="全选 (Ctrl+A)"
+                  Command="ApplicationCommands.SelectAll"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+    </ContextMenu>
+
+    <!-- Read-only selectable text (looks like TextBlock, supports drag-select & Ctrl+C) -->
+    <Style x:Key="JbReadOnlyText" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="IsReadOnlyCaretVisible" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource JbText}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource JbAccent}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="ContextMenu" Value="{StaticResource JbReadOnlyTextContextMenu}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" Margin="0" Padding="{TemplateBinding Padding}"
+                                  Background="{TemplateBinding Background}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
+                                  VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"
+                                  Focusable="False" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- CheckBox -->
     <Style x:Key="JbCheckBox" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource JbText}" />
@@ -443,6 +485,7 @@
     <Style x:Key="JbListViewItem" TargetType="ListViewItem">
         <Setter Property="Foreground" Value="{StaticResource JbText}" />
         <Setter Property="Padding" Value="2,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="BorderBrush" Value="#2A2C30" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Template">

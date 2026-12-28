@@ -270,9 +270,12 @@ namespace LunaShell
             }
             Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            var dictHwnd = new WindowInteropHelper(this).Handle;
+            if (dictHwnd != IntPtr.Zero)
+                Win32.Restore(dictHwnd.ToInt64());
             Activate();
-            if (_tempTopmostForMagpie)
-                MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+            if (_tempTopmostForMagpie && dictHwnd != IntPtr.Zero)
+                MagpieInterop.EnsureTopmostNoActivate(dictHwnd);
             await EnsureInitializedAsync();
             if (string.IsNullOrEmpty(word))
             {

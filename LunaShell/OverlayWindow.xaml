@@ -99,7 +99,9 @@
                                      VerticalScrollBarVisibility="Disabled"
                                      VerticalContentAlignment="Top"
                                      SelectionBrush="#803574F0"
+                                     IsInactiveSelectionHighlightEnabled="True"
                                      PreviewMouseLeftButtonDown="SubtitleBox_PreviewMouseLeftButtonDown"
+                                     PreviewKeyDown="SubtitleBox_PreviewKeyDown"
                                      DataObject.Copying="SubtitleBox_Copying">
                                 <TextBox.ContextMenu>
                                     <ContextMenu Background="{StaticResource JbBgPanel}"

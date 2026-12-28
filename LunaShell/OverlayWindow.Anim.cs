@@ -257,7 +257,9 @@ namespace LunaShell
             TextBoxBorder.MaxWidth = Math.Min(c.MaxWidth > 0 ? c.MaxWidth : 960, screenCap);
 
             byte bgAlpha = (byte)Math.Round(Math.Clamp(c.BgOpacity, 0.0, 1.0) * 255.0);
-            TextBoxBorder.Background = new SolidColorBrush(Color.FromArgb(bgAlpha, 24, 25, 29));
+            // 保持文字框内最低 alpha=1，防止 BgOpacity=0 时点在字缝间被分层窗口穿透给游戏
+            byte hitAlpha = Math.Max((byte)1, bgAlpha);
+            TextBoxBorder.Background = new SolidColorBrush(Color.FromArgb(hitAlpha, 24, 25, 29));
             TextBoxBorder.BorderBrush = bgAlpha > 12
                 ? new SolidColorBrush(Color.FromArgb(22, 255, 255, 255))
                 : Brushes.Transparent;

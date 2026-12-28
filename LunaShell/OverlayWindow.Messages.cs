@@ -44,7 +44,7 @@ namespace LunaShell
             SyncMagpieZOrderTick();
         }
 
-        private async Task DoLookupAsync(string word)
+        private async Task DoLookupAsync(string word, bool skipClipboard = false)
         {
             word = (word ?? "").Trim();
             if (!_dictWin.IsVisible)
@@ -55,7 +55,10 @@ namespace LunaShell
                          word.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
             if (!string.IsNullOrEmpty(word) && !isUrl)
             {
-                try { Clipboard.SetText(word); } catch { }
+                if (!skipClipboard)
+                {
+                    try { Clipboard.SetText(word); } catch { }
+                }
                 if (SharedWebViewEnv.Config.AutoMinimizeOnLookup && !_wasMagpieScalingBeforeLookup)
                     Win32.Minimize(_gameHwnd);
             }
@@ -117,6 +120,16 @@ namespace LunaShell
             UpdateToolbarOpacity();
         }
 
+        private void TriggerSelectionLookup(string sel, bool skipClipboard)
+        {
+            sel = (sel ?? "").Trim();
+            if (string.IsNullOrEmpty(sel)) return;
+            var now = DateTime.UtcNow;
+            if ((now - _lastCopyLookupAt).TotalMilliseconds < 180) return;
+            _lastCopyLookupAt = now;
+            Dispatcher.BeginInvoke(() => _ = DoLookupAsync(sel, skipClipboard));
+        }
+
         private void SubtitleBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
@@ -126,16 +139,26 @@ namespace LunaShell
                 return;
             }
             StopTypewriter(true);
+            if (!(_magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove))
+            {
+                if (!IsActive) Activate();
+                Keyboard.Focus(SubtitleBox);
+            }
+        }
+
+        private void SubtitleBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
+            {
+                string sel = (SubtitleBox.SelectedText ?? "").Trim();
+                if (!string.IsNullOrEmpty(sel))
+                    TriggerSelectionLookup(sel, skipClipboard: true);
+            }
         }
 
         private void SubtitleBox_Copying(object sender, DataObjectCopyingEventArgs e)
         {
-            string sel = (SubtitleBox.SelectedText ?? "").Trim();
-            if (string.IsNullOrEmpty(sel)) return;
-            var now = DateTime.UtcNow;
-            if ((now - _lastCopyLookupAt).TotalMilliseconds < 180) return;
-            _lastCopyLookupAt = now;
-            Dispatcher.BeginInvoke(() => _ = DoLookupAsync(sel));
+            TriggerSelectionLookup(SubtitleBox.SelectedText, skipClipboard: true);
         }
 
         private void SubtitleLookup_Click(object sender, RoutedEventArgs e)

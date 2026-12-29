@@ -28,6 +28,8 @@ namespace LunaShell
         public bool AutoExtractSpeaker { get; set; } = true;
         public bool SudachiEnabled { get; set; } = true;
         public bool OverlayClickLookup { get; set; } = true;
+        public bool OverlayWordSpacing { get; set; } = false;
+        public bool OverlayShowFurigana { get; set; } = false;
         public string SudachiDictPath { get; set; } = "";
         public bool EnableDbDedup { get; set; } = true;
         public int DbDedupWindow { get; set; } = 500;

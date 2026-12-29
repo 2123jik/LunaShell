@@ -5,6 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -19,7 +21,12 @@ namespace LunaShell
         private int _twIndex;
         private int _currentTextStartInDisplay;
         private IReadOnlyList<JapaneseToken> _currentTokens = Array.Empty<JapaneseToken>();
+        private IReadOnlyList<DisplayTokenSpan> _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
         private string _tokenizedForText = "";
+        private readonly List<(Border box, int charWeight)> _rubyTokens = new List<(Border, int)>();
+        private bool _rubyTypewriterActive;
+        private int _rubyTwIndex;
+        private static readonly Brush RubyHoverBrush = CreateFrozenBrush(Color.FromArgb(72, 53, 116, 240));
 
         private Task LoadAnimScriptAsync(bool notify)
         {
@@ -47,50 +54,118 @@ namespace LunaShell
             return startsWithBracket ? sp + tx : $"{sp} ｜ {tx}";
         }
 
-        private void ScheduleTokenizeCurrentText(string rawDialogue)
+        private static Brush CreateFrozenBrush(Color color)
         {
-            _currentTokens = Array.Empty<JapaneseToken>();
-            _tokenizedForText = "";
-            if (string.IsNullOrEmpty(rawDialogue) || !SharedWebViewEnv.Config.SudachiEnabled)
-                return;
+            var b = new SolidColorBrush(color);
+            b.Freeze();
+            return b;
+        }
 
-            string captured = rawDialogue;
-            _ = Task.Run(() => JapaneseTokenizerService.Tokenize(captured)).ContinueWith(t =>
+        private IReadOnlyList<JapaneseToken> ResolveTokensSyncOrSchedule(string rawDialogue)
+        {
+            if (string.IsNullOrEmpty(rawDialogue) || !SharedWebViewEnv.Config.SudachiEnabled)
             {
-                if (t.IsFaulted || t.IsCanceled) return;
-                var tokens = t.Result;
+                _currentTokens = Array.Empty<JapaneseToken>();
+                _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+                _tokenizedForText = "";
+                return _currentTokens;
+            }
+
+            if (_tokenizedForText == rawDialogue && _currentTokens.Count > 0)
+                return _currentTokens;
+
+            if (JapaneseTokenizerService.IsAvailable)
+            {
+                var toks = JapaneseTokenizerService.Tokenize(rawDialogue);
+                _currentTokens = toks;
+                _tokenizedForText = rawDialogue;
+                return toks;
+            }
+
+            _currentTokens = Array.Empty<JapaneseToken>();
+            _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+            _tokenizedForText = "";
+            string captured = rawDialogue;
+            JapaneseTokenizerService.WarmupInBackground(() =>
+            {
+                var toks = JapaneseTokenizerService.Tokenize(captured);
                 _ = Dispatcher.BeginInvoke(() =>
                 {
                     if (!_exiting && string.Equals(_currentText, captured, StringComparison.Ordinal))
                     {
-                        _currentTokens = tokens;
+                        _currentTokens = toks;
                         _tokenizedForText = captured;
+                        if (SharedWebViewEnv.Config.OverlayWordSpacing || SharedWebViewEnv.Config.OverlayShowFurigana)
+                            RenderSubtitle(_currentSpeaker, _currentText, allowTypewriter: false);
                     }
                 });
             });
+            return _currentTokens;
         }
 
         private void RenderSubtitle(string speaker, string text, bool allowTypewriter)
         {
             StopTypewriter(false);
-            string full = FormatDisplayLine(speaker, text, out _currentTextStartInDisplay);
-            ScheduleTokenizeCurrentText(text ?? "");
-            string prev = _twLastRendered;
-            _twLastRendered = full;
-            _twFullText = full;
+            var c = SharedWebViewEnv.Config;
+            string sp = (speaker ?? "").Trim();
+            string tx = text ?? "";
 
-            if (string.IsNullOrEmpty(full))
+            if (string.IsNullOrEmpty(sp) && string.IsNullOrEmpty(tx))
             {
+                _currentTokens = Array.Empty<JapaneseToken>();
+                _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+                _rubyTokens.Clear();
+                RubySubtitleBlock.Inlines.Clear();
                 MeasureBlock.Text = "";
                 SubtitleBox.Text = "";
+                _twFullText = "";
+                _twLastRendered = "";
                 TextBoxBorder.Visibility = Visibility.Collapsed;
                 return;
             }
 
             TextBoxBorder.Visibility = Visibility.Visible;
+            var tokens = ResolveTokensSyncOrSchedule(tx);
+
+            if (c.SudachiEnabled && c.OverlayShowFurigana)
+            {
+                MeasureBlock.Visibility = Visibility.Collapsed;
+                SubtitleBox.Visibility = Visibility.Collapsed;
+                RubySubtitleBlock.Visibility = Visibility.Visible;
+                _rubyTypewriterActive = true;
+                RenderRubySubtitle(sp, tx, tokens, allowTypewriter && !_subtitleHidden && c.TypewriterEnabled && c.TypewriterSpeedMs > 0);
+                return;
+            }
+
+            _rubyTypewriterActive = false;
+            _rubyTokens.Clear();
+            RubySubtitleBlock.Visibility = Visibility.Collapsed;
+            MeasureBlock.Visibility = Visibility.Visible;
+            SubtitleBox.Visibility = Visibility.Visible;
+
+            string displayTx = tx;
+            if (c.SudachiEnabled && c.OverlayWordSpacing && tokens.Count > 0)
+            {
+                var (spaced, spans) = JapaneseTokenizerService.BuildDisplaySpans(tx, tokens, insertWordSpaces: true);
+                displayTx = spaced;
+                _displayTokenSpans = spans;
+            }
+            else if (tokens.Count > 0)
+            {
+                var (_, spans) = JapaneseTokenizerService.BuildDisplaySpans(tx, tokens, insertWordSpaces: false);
+                _displayTokenSpans = spans;
+            }
+            else
+            {
+                _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+            }
+
+            string full = FormatDisplayLine(sp, displayTx, out _currentTextStartInDisplay);
+            string prev = _twLastRendered;
+            _twLastRendered = full;
+            _twFullText = full;
             MeasureBlock.Text = full;
 
-            var c = SharedWebViewEnv.Config;
             if (_subtitleHidden || !allowTypewriter || !c.TypewriterEnabled || c.TypewriterSpeedMs <= 0)
             {
                 SubtitleBox.Text = full;
@@ -142,8 +217,207 @@ namespace LunaShell
             _twTimer.Start();
         }
 
+        private void RenderRubySubtitle(string sp, string tx, IReadOnlyList<JapaneseToken> tokens, bool useTypewriter)
+        {
+            var c = SharedWebViewEnv.Config;
+            double mainSize = Math.Clamp(c.FontSize, 12, 96);
+            double rubySize = Math.Max(9.0, Math.Round(mainSize * 0.42));
+            double spacePx = Math.Max(3.0, Math.Round(mainSize * 0.25));
+            var mainBrush = SubtitleBox.Foreground ?? Brushes.White;
+            var baseColor = mainBrush is SolidColorBrush scb ? scb.Color : Colors.White;
+            var rubyBrush = CreateFrozenBrush(Color.FromArgb(225, baseColor.R, baseColor.G, baseColor.B));
+
+            string prevRaw = _twLastRendered;
+            _twLastRendered = FormatDisplayLine(sp, tx, out _currentTextStartInDisplay);
+            _twFullText = _twLastRendered;
+
+            RubySubtitleBlock.Inlines.Clear();
+            _rubyTokens.Clear();
+
+            Border CreatePlainCell(string txt, double rightMargin)
+            {
+                var panel = new StackPanel();
+                panel.Children.Add(new TextBlock { Text = " ", FontSize = rubySize, Opacity = 0, IsHitTestVisible = false });
+                panel.Children.Add(new TextBlock
+                {
+                    Text = txt,
+                    FontFamily = SubtitleBox.FontFamily,
+                    FontWeight = SubtitleBox.FontWeight,
+                    FontSize = mainSize,
+                    Foreground = mainBrush
+                });
+                return new Border
+                {
+                    Background = Brushes.Transparent,
+                    CornerRadius = new CornerRadius(3),
+                    Margin = new Thickness(0, 0, rightMargin, 0),
+                    Child = panel
+                };
+            }
+
+            if (!string.IsNullOrEmpty(sp))
+            {
+                string trimmed = tx.TrimStart();
+                bool startsWithBracket = trimmed.Length > 0 && trimmed[0] is '「' or '『' or '（' or '(' or '【' or '[';
+                string spShow = (startsWithBracket || trimmed.Length == 0) ? sp : $"{sp} ｜ ";
+                var spCell = CreatePlainCell(spShow, 0);
+                RubySubtitleBlock.Inlines.Add(new InlineUIContainer(spCell) { BaselineAlignment = BaselineAlignment.Bottom });
+            }
+
+            void EmitTextWithNewlines(string seg)
+            {
+                if (string.IsNullOrEmpty(seg)) return;
+                string normalized = seg.Replace("\r\n", "\n").Replace("\r", "\n");
+                string[] parts = normalized.Split('\n');
+                for (int p = 0; p < parts.Length; p++)
+                {
+                    if (p > 0) RubySubtitleBlock.Inlines.Add(new LineBreak());
+                    if (!string.IsNullOrEmpty(parts[p]))
+                    {
+                        var cell = CreatePlainCell(parts[p], 0);
+                        RubySubtitleBlock.Inlines.Add(new InlineUIContainer(cell) { BaselineAlignment = BaselineAlignment.Bottom });
+                        _rubyTokens.Add((cell, parts[p].Length));
+                    }
+                }
+            }
+
+            if (tokens == null || tokens.Count == 0)
+            {
+                EmitTextWithNewlines(tx);
+            }
+            else
+            {
+                int prevEnd = 0;
+                for (int i = 0; i < tokens.Count; i++)
+                {
+                    var tok = tokens[i];
+                    if (tok.Start > prevEnd)
+                        EmitTextWithNewlines(tx.Substring(prevEnd, tok.Start - prevEnd));
+
+                    bool trailingSpace = false;
+                    if (c.OverlayWordSpacing && i + 1 < tokens.Count && tokens[i + 1].Start == tok.Start + tok.Length)
+                        trailingSpace = JapaneseTokenizerService.ShouldInsertSpace(tok, tokens[i + 1]);
+
+                    string surf = tok.Surface ?? "";
+                    if (surf.Contains('\n') || surf.Contains('\r'))
+                    {
+                        EmitTextWithNewlines(surf);
+                        prevEnd = tok.Start + tok.Length;
+                        continue;
+                    }
+
+                    var split = JapaneseTokenizerService.SplitRuby(surf, tok.ReadingForm);
+                    var row = new StackPanel { Orientation = Orientation.Horizontal };
+
+                    void AddPart(string textPart, string rubyPart)
+                    {
+                        if (string.IsNullOrEmpty(textPart)) return;
+                        var col = new StackPanel();
+                        col.Children.Add(new TextBlock
+                        {
+                            Text = string.IsNullOrEmpty(rubyPart) ? " " : rubyPart,
+                            FontFamily = SubtitleBox.FontFamily,
+                            FontSize = rubySize,
+                            Foreground = rubyBrush,
+                            HorizontalAlignment = HorizontalAlignment.Center,
+                            Opacity = string.IsNullOrEmpty(rubyPart) ? 0 : 1,
+                            IsHitTestVisible = false
+                        });
+                        col.Children.Add(new TextBlock
+                        {
+                            Text = textPart,
+                            FontFamily = SubtitleBox.FontFamily,
+                            FontWeight = SubtitleBox.FontWeight,
+                            FontSize = mainSize,
+                            Foreground = mainBrush,
+                            HorizontalAlignment = HorizontalAlignment.Center
+                        });
+                        row.Children.Add(col);
+                    }
+
+                    AddPart(split.Prefix, "");
+                    AddPart(split.KanjiCore, split.CoreReading);
+                    AddPart(split.Suffix, "");
+
+                    var box = new Border
+                    {
+                        Background = Brushes.Transparent,
+                        CornerRadius = new CornerRadius(3),
+                        Padding = new Thickness(1, 0, 1, 0),
+                        Margin = new Thickness(0, 0, trailingSpace ? spacePx : 0, 0),
+                        Cursor = tok.IsSkippable ? Cursors.Arrow : Cursors.Hand,
+                        Child = row
+                    };
+
+                    if (!tok.IsSkippable)
+                    {
+                        var capturedTok = tok;
+                        box.MouseEnter += (_, __) => box.Background = RubyHoverBrush;
+                        box.MouseLeave += (_, __) => box.Background = Brushes.Transparent;
+                        box.MouseLeftButtonUp += (_, ev) =>
+                        {
+                            if (!TryConsumeRubyTokenClick(ev)) return;
+                            ev.Handled = true;
+                            LookupToken(capturedTok);
+                        };
+                    }
+
+                    RubySubtitleBlock.Inlines.Add(new InlineUIContainer(box) { BaselineAlignment = BaselineAlignment.Bottom });
+                    _rubyTokens.Add((box, Math.Max(1, surf.Length)));
+
+                    prevEnd = tok.Start + tok.Length;
+                }
+
+                if (prevEnd < tx.Length)
+                    EmitTextWithNewlines(tx.Substring(prevEnd));
+            }
+
+            if (!useTypewriter || _rubyTokens.Count == 0) return;
+
+            int revealCount = 0;
+            if (c.TypewriterIncremental && !string.IsNullOrEmpty(prevRaw) &&
+                _twLastRendered.StartsWith(prevRaw, StringComparison.Ordinal) && _twLastRendered.Length > prevRaw.Length)
+            {
+                int skipChars = Math.Max(0, prevRaw.Length - _currentTextStartInDisplay);
+                int acc = 0;
+                while (revealCount < _rubyTokens.Count && acc < skipChars)
+                {
+                    acc += _rubyTokens[revealCount].charWeight;
+                    revealCount++;
+                }
+            }
+
+            if (revealCount >= _rubyTokens.Count) return;
+
+            for (int i = revealCount; i < _rubyTokens.Count; i++)
+                _rubyTokens[i].box.Opacity = 0;
+
+            _rubyTwIndex = revealCount;
+            _twTimer.Interval = TimeSpan.FromMilliseconds(1);
+            _twTimer.Start();
+        }
+
         private void TypewriterTimer_Tick(object sender, EventArgs e)
         {
+            if (_rubyTypewriterActive)
+            {
+                if (_rubyTwIndex >= _rubyTokens.Count)
+                {
+                    _twTimer.Stop();
+                    return;
+                }
+                var item = _rubyTokens[_rubyTwIndex++];
+                item.box.Opacity = 1;
+                if (_rubyTwIndex >= _rubyTokens.Count)
+                {
+                    _twTimer.Stop();
+                    return;
+                }
+                int bMs = Math.Max(1, SharedWebViewEnv.Config.TypewriterSpeedMs);
+                _twTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(12, bMs * item.charWeight));
+                return;
+            }
+
             if (_twIndex >= _twClusters.Count)
             {
                 _twTimer.Stop();
@@ -173,8 +447,18 @@ namespace LunaShell
         private void StopTypewriter(bool finishNow)
         {
             _twTimer?.Stop();
-            if (finishNow && SubtitleBox != null && SubtitleBox.Text != _twFullText)
-                SubtitleBox.Text = _twFullText;
+            if (finishNow)
+            {
+                if (_rubyTypewriterActive)
+                {
+                    for (int i = 0; i < _rubyTokens.Count; i++)
+                        _rubyTokens[i].box.Opacity = 1;
+                }
+                else if (SubtitleBox != null && SubtitleBox.Text != _twFullText)
+                {
+                    SubtitleBox.Text = _twFullText;
+                }
+            }
         }
 
         private void RestorePositionSafe()
@@ -275,7 +559,7 @@ namespace LunaShell
 
             if (c.TextShadow || c.StrokeWidth > 0)
             {
-                SubtitleBox.Effect = new DropShadowEffect
+                var fx = new DropShadowEffect
                 {
                     Color = strokeColor,
                     ShadowDepth = c.TextShadow ? 1.0 : 0.0,
@@ -283,11 +567,19 @@ namespace LunaShell
                     BlurRadius = c.TextShadow ? Math.Max(3.5, c.StrokeWidth * 2.0 + 2.0) : Math.Max(1.5, c.StrokeWidth * 1.4),
                     Opacity = 0.95
                 };
+                SubtitleBox.Effect = fx;
+                RubySubtitleBlock.Effect = fx;
             }
             else
             {
                 SubtitleBox.Effect = null;
+                RubySubtitleBlock.Effect = null;
             }
+
+            RubySubtitleBlock.FontFamily = fontFamily;
+            RubySubtitleBlock.FontWeight = fontWeight;
+            RubySubtitleBlock.FontSize = fontSize;
+            RubySubtitleBlock.Foreground = SubtitleBox.Foreground;
 
             double screenCap = Math.Max(320, SystemParameters.WorkArea.Width - 110);
             TextBoxBorder.MaxWidth = Math.Min(c.MaxWidth > 0 ? c.MaxWidth : 960, screenCap);
@@ -299,6 +591,9 @@ namespace LunaShell
             TextBoxBorder.BorderBrush = bgAlpha > 12
                 ? new SolidColorBrush(Color.FromArgb(22, 255, 255, 255))
                 : Brushes.Transparent;
+
+            if (!string.IsNullOrEmpty(_currentText) || !string.IsNullOrEmpty(_currentSpeaker))
+                RenderSubtitle(_currentSpeaker, _currentText, allowTypewriter: false);
 
             UpdateToolbarOpacity();
             SyncMagpieZOrderTick();

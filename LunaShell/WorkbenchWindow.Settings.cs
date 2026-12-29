@@ -71,6 +71,8 @@ namespace LunaShell
             DbDedupBox.IsChecked = c.EnableDbDedup;
             SudachiEnabledBox.IsChecked = c.SudachiEnabled;
             OverlayClickLookupBox.IsChecked = c.OverlayClickLookup;
+            OverlayWordSpacingBox.IsChecked = c.OverlayWordSpacing;
+            OverlayShowFuriganaBox.IsChecked = c.OverlayShowFurigana;
             SudachiDictPathBox.Text = c.SudachiDictPath ?? "";
             UpdateSudachiStatusUI();
             AutoAttachBox.IsChecked = c.AutoAttachLaunchedGame;

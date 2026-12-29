@@ -43,6 +43,8 @@ namespace LunaShell
             c.EnableDbDedup = DbDedupBox.IsChecked == true;
             c.SudachiEnabled = SudachiEnabledBox.IsChecked == true;
             c.OverlayClickLookup = OverlayClickLookupBox.IsChecked == true;
+            c.OverlayWordSpacing = OverlayWordSpacingBox.IsChecked == true;
+            c.OverlayShowFurigana = OverlayShowFuriganaBox.IsChecked == true;
             c.AutoAttachLaunchedGame = AutoAttachBox.IsChecked == true;
             c.MagpieKeepOverlayAbove = MagpieKeepAboveBox.IsChecked == true;
             c.AutoScaleWithMagpie = AutoScaleMagpieBox.IsChecked == true;

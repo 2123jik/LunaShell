@@ -122,6 +122,21 @@
                                     </ContextMenu>
                                 </TextBox.ContextMenu>
                             </TextBox>
+                            <TextBlock x:Name="RubySubtitleBlock" Visibility="Collapsed"
+                                       TextWrapping="Wrap" Margin="0" Padding="0"
+                                       LineStackingStrategy="MaxHeight"
+                                       PreviewMouseLeftButtonDown="RubySubtitleBlock_PreviewMouseLeftButtonDown"
+                                       MouseLeftButtonUp="RubySubtitleBlock_MouseLeftButtonUp">
+                                <TextBlock.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}"
+                                                 Foreground="{StaticResource JbText}"
+                                                 BorderBrush="{StaticResource JbBorder}"
+                                                 BorderThickness="1">
+                                        <MenuItem Header="查当前句" Click="SubtitleLookupCurrent_Click" />
+                                        <MenuItem Header="复制当前台词" Click="CopyBtn_Click" />
+                                    </ContextMenu>
+                                </TextBlock.ContextMenu>
+                            </TextBlock>
                         </Grid>
                     </Border>
 

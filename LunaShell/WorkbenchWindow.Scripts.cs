@@ -71,14 +71,33 @@ namespace LunaShell
             ScriptTestRun_Click(this, null);
         }
 
+        private bool _updatingScriptCombo;
+
+        private static string FormatShortScriptPath(string fullPath)
+        {
+            if (string.IsNullOrEmpty(fullPath)) return "";
+            string baseDir = AppContext.BaseDirectory;
+            return fullPath.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase)
+                ? fullPath.Substring(baseDir.Length).TrimStart('\\', '/')
+                : fullPath;
+        }
+
         private void RefreshScriptGamesCombo()
         {
             if (ScriptGameBox == null) return;
             long prevId = (ScriptGameBox.SelectedItem as GameRecord)?.Id ?? (_attachedGameRecord?.Id ?? (_selectedGame?.Id ?? 0));
             var opts = new List<GameRecord> { new GameRecord { Id = 0, Title = "默认脚本 (default.js)" } };
             opts.AddRange(_games);
-            ScriptGameBox.ItemsSource = opts;
-            ScriptGameBox.SelectedItem = opts.FirstOrDefault(x => x.Id == prevId) ?? opts[0];
+            _updatingScriptCombo = true;
+            try
+            {
+                ScriptGameBox.ItemsSource = opts;
+                ScriptGameBox.SelectedItem = opts.FirstOrDefault(x => x.Id == prevId) ?? opts[0];
+            }
+            finally
+            {
+                _updatingScriptCombo = false;
+            }
             LoadSelectedScriptIntoEditor();
         }
 
@@ -90,14 +109,26 @@ namespace LunaShell
             var g = SelectedScriptGame();
             string path = TextScriptEngine.GetGameScriptPath(g, false);
             bool hasCustom = TextScriptEngine.HasGameCustomScript(g);
-            ScriptPathLabel.Text = (g != null && !hasCustom)
-                ? $"{TextScriptEngine.GetGameScriptCandidatePath(g)}（当前继承 default.js，保存后创建专属脚本）"
-                : path;
+            if (g != null && !hasCustom)
+            {
+                string cand = TextScriptEngine.GetGameScriptCandidatePath(g);
+                ScriptPathLabel.Text = $"{FormatShortScriptPath(cand)}（继承 default.js，保存后创建专属脚本）";
+                ScriptPathLabel.ToolTip = cand;
+            }
+            else
+            {
+                ScriptPathLabel.Text = FormatShortScriptPath(path);
+                ScriptPathLabel.ToolTip = path;
+            }
             try { ScriptCodeBox.Text = File.Exists(path) ? File.ReadAllText(path, new UTF8Encoding(false)) : TextScriptEngine.DefaultScriptContent; }
             catch { ScriptCodeBox.Text = TextScriptEngine.DefaultScriptContent; }
         }
 
-        private void ScriptGameBox_SelectionChanged(object sender, SelectionChangedEventArgs e) { if (_ready) LoadSelectedScriptIntoEditor(); }
+        private void ScriptGameBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready || _updatingScriptCombo) return;
+            LoadSelectedScriptIntoEditor();
+        }
 
         private void ScriptSave_Click(object sender, RoutedEventArgs e)
         {
@@ -108,7 +139,8 @@ namespace LunaShell
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, ScriptCodeBox.Text ?? "", new UTF8Encoding(false));
                 TextScriptEngine.InvalidateCache(path);
-                ScriptPathLabel.Text = path;
+                ScriptPathLabel.Text = FormatShortScriptPath(path);
+                ScriptPathLabel.ToolTip = path;
                 AppLog.Write($"已保存并热重载脚本: {Path.GetFileName(path)}");
                 ScriptTestRun_Click(this, null);
             }

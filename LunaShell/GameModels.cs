@@ -36,6 +36,7 @@ namespace LunaShell
         public string Subtitle => !string.IsNullOrWhiteSpace(AltTitle) ? AltTitle : ExeName;
         public string LaunchBadge => !string.IsNullOrWhiteSpace(CustomLaunchCmd) ? "自定义" : (UseLe ? "LE转区" : "直启");
         public string MetaLine => string.Join(" · ", new[] { Developer, Released, $"{LineCount} 句" }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        public override string ToString() => Title ?? "";
 
         public double EffectiveCoverHeight =>
             CustomHeight > 0 ? CustomHeight : Math.Clamp(SharedWebViewEnv.Config.GameCardHeight, 130, 360);

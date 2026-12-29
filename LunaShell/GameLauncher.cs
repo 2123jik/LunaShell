@@ -14,6 +14,7 @@ namespace LunaShell
         public string Name { get; set; } = "";
         public string Guid { get; set; } = "";
         public string Display => string.IsNullOrEmpty(Name) ? Guid : $"{Name} ({Guid})";
+        public override string ToString() => string.IsNullOrEmpty(Name) ? Guid : Name;
     }
 
     public static class GameLauncher

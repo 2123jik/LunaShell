@@ -1,6 +1,6 @@
 # Project Source Export: LunaShell
-Generated: 2026-12-28 13:34:49
-Files: 72
+Generated: 2026-12-29 12:48:29
+Files: 73
 
 ## File Index
 - LunaHookBridge32/LunaHookBridge32.csproj (19 lines)
@@ -10,26 +10,27 @@ Files: 72
 - LunaShell/App.xaml (12 lines)
 - LunaShell/App.xaml.cs (55 lines)
 - LunaShell/AppAudioRouter.cs (38 lines)
-- LunaShell/AppConfig.cs (108 lines)
+- LunaShell/AppConfig.cs (110 lines)
 - LunaShell/AppLog.cs (71 lines)
 - LunaShell/AudioSplicer.cs (168 lines)
 - LunaShell/BleepDetector.cs (211 lines)
 - LunaShell/CableDspEngine.cs (154 lines)
 - LunaShell/CommandPaletteWindow.xaml (44 lines)
 - LunaShell/CommandPaletteWindow.xaml.cs (111 lines)
-- LunaShell/DictBrowserWindow.Commands.cs (157 lines)
+- LunaShell/DictBrowserWindow.Commands.cs (164 lines)
 - LunaShell/DictBrowserWindow.xaml (96 lines)
-- LunaShell/DictBrowserWindow.xaml.cs (355 lines)
+- LunaShell/DictBrowserWindow.xaml.cs (459 lines)
 - LunaShell/GameAudioCapture.cs (281 lines)
 - LunaShell/GameDb.cs (173 lines)
-- LunaShell/GameLauncher.cs (199 lines)
-- LunaShell/GameModels.cs (108 lines)
+- LunaShell/GameLauncher.cs (200 lines)
+- LunaShell/GameModels.cs (109 lines)
 - LunaShell/GlobalHotkeyHelper.cs (297 lines)
-- LunaShell/HistoryStore.cs (140 lines)
+- LunaShell/HistoryStore.cs (183 lines)
 - LunaShell/HookManager.cs (181 lines)
 - LunaShell/HookThreadItem.cs (46 lines)
-- LunaShell/JetBrainsTheme.xaml (467 lines)
-- LunaShell/LineDb.cs (119 lines)
+- LunaShell/JetBrainsTheme.xaml (593 lines)
+- LunaShell/LineDb.cs (139 lines)
+- LunaShell/LineDeduper.cs (450 lines)
 - LunaShell/LunaBridge32Client.cs (69 lines)
 - LunaShell/LunaHookNative.cs (112 lines)
 - LunaShell/LunaShell.csproj (43 lines)
@@ -38,19 +39,19 @@ Files: 72
 - LunaShell/NativeInjector.cs (100 lines)
 - LunaShell/NativeMethods.json (4 lines)
 - LunaShell/OverlayDefaultAnim.cs (103 lines)
-- LunaShell/OverlayHtmlTemplate.cs (252 lines)
-- LunaShell/OverlayWindow.Anim.cs (138 lines)
-- LunaShell/OverlayWindow.Hotkeys.cs (209 lines)
-- LunaShell/OverlayWindow.Magpie.cs (88 lines)
-- LunaShell/OverlayWindow.Messages.cs (107 lines)
-- LunaShell/OverlayWindow.xaml (16 lines)
-- LunaShell/OverlayWindow.xaml.cs (204 lines)
+- LunaShell/OverlayHtmlTemplate.cs (249 lines)
+- LunaShell/OverlayWindow.Anim.cs (271 lines)
+- LunaShell/OverlayWindow.Hotkeys.cs (236 lines)
+- LunaShell/OverlayWindow.Magpie.cs (152 lines)
+- LunaShell/OverlayWindow.Messages.cs (207 lines)
+- LunaShell/OverlayWindow.xaml (143 lines)
+- LunaShell/OverlayWindow.xaml.cs (210 lines)
 - LunaShell/RealtimeBeepGuard.cs (178 lines)
 - LunaShell/RealtimeCablePassthrough.cs (291 lines)
 - LunaShell/SharedWebViewEnv.cs (179 lines)
-- LunaShell/TextScriptEngine.cs (209 lines)
-- LunaShell/TextScriptModels.cs (230 lines)
-- LunaShell/TextScriptSandbox.cs (90 lines)
+- LunaShell/TextScriptEngine.cs (335 lines)
+- LunaShell/TextScriptModels.cs (253 lines)
+- LunaShell/TextScriptSandbox.cs (115 lines)
 - LunaShell/TrayIconHelper.cs (95 lines)
 - LunaShell/VndbClient.cs (126 lines)
 - LunaShell/VndbSearchWindow.xaml (74 lines)
@@ -61,19 +62,19 @@ Files: 72
 - LunaShell/WebBrowserWindow.xaml.cs (502 lines)
 - LunaShell/WebContentFilter.cs (371 lines)
 - LunaShell/Win32.cs (155 lines)
-- LunaShell/WorkbenchWindow.Appearance.cs (137 lines)
+- LunaShell/WorkbenchWindow.Appearance.cs (138 lines)
 - LunaShell/WorkbenchWindow.Cable.cs (77 lines)
 - LunaShell/WorkbenchWindow.Commands.cs (60 lines)
 - LunaShell/WorkbenchWindow.GameDetail.cs (216 lines)
 - LunaShell/WorkbenchWindow.Games.cs (178 lines)
-- LunaShell/WorkbenchWindow.History.cs (101 lines)
-- LunaShell/WorkbenchWindow.Hook.cs (221 lines)
-- LunaShell/WorkbenchWindow.Scripts.cs (217 lines)
-- LunaShell/WorkbenchWindow.Settings.cs (148 lines)
+- LunaShell/WorkbenchWindow.History.cs (151 lines)
+- LunaShell/WorkbenchWindow.Hook.cs (257 lines)
+- LunaShell/WorkbenchWindow.Scripts.cs (248 lines)
+- LunaShell/WorkbenchWindow.Settings.cs (149 lines)
 - LunaShell/WorkbenchWindow.ToolSettings.cs (269 lines)
 - LunaShell/WorkbenchWindow.Vndb.cs (91 lines)
 - LunaShell/WorkbenchWindow.Voice.cs (259 lines)
-- LunaShell/WorkbenchWindow.xaml (859 lines)
+- LunaShell/WorkbenchWindow.xaml (902 lines)
 - LunaShell/WorkbenchWindow.xaml.cs (209 lines)
 
 ## LunaHookBridge32/LunaHookBridge32.csproj
@@ -318,6 +319,8 @@ namespace LunaShell
         public double LineHeight { get; set; } = 1.38;
         public bool TextShadow { get; set; } = true;
         public bool AutoExtractSpeaker { get; set; } = true;
+        public bool EnableDbDedup { get; set; } = true;
+        public int DbDedupWindow { get; set; } = 500;
         public string MagpiePath { get; set; } = "";
         public string MagpieHotkey { get; set; } = "Win+Shift+A";
         public bool AutoScaleWithMagpie { get; set; } = false;
@@ -1287,14 +1290,21 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
             };
         }
 
-        private void SelectEngine(string eng)
+        private async void SelectEngine(string eng)
         {
             _currentEngine = eng;
             SharedWebViewEnv.Config.DefaultEngine = eng;
             SharedWebViewEnv.SaveConfig();
             UpdateEngineHighlight();
-            if (!string.IsNullOrEmpty(_currentWord) && WebPane.CoreWebView2 != null)
-                WebPane.CoreWebView2.Navigate(BuildEngineUrl(eng, _currentWord));
+            if (!string.IsNullOrEmpty(_currentWord))
+            {
+                try
+                {
+                    await EnsureWebPaneAsync();
+                    WebPane.CoreWebView2?.Navigate(BuildEngineUrl(eng, _currentWord));
+                }
+                catch (Exception ex) { AppLog.Write($"[WebPaneInitError] {ex.Message}"); }
+            }
         }
 
         private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -1449,6 +1459,7 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
@@ -1459,12 +1470,17 @@ namespace LunaShell
     public partial class DictBrowserWindow : Window
     {
         private Task _initTask;
+        private Task _webPaneInitTask;
         private string _yomitanId = "";
         private string _currentWord = "";
         private string _currentEngine = "google";
         private long _lastGameHwnd;
         private bool _allowClose;
         private bool _tempTopmostForMagpie;
+        private bool _prewarming;
+        private bool _lookupActive;
+        private double _prewarmSavedLeft;
+        private double _prewarmSavedTop;
         private readonly Action _onOpenPalette;
 
         public bool IsYomitanReady => !string.IsNullOrEmpty(_yomitanId);
@@ -1521,6 +1537,7 @@ namespace LunaShell
 
         private void SaveWindowMetrics()
         {
+            if (_prewarming) return;
             if (WindowState == WindowState.Normal)
             {
                 SharedWebViewEnv.Config.DictWidth = Width;
@@ -1545,6 +1562,56 @@ namespace LunaShell
             _initTask ??= InitAsync();
             try { await _initTask; }
             catch { _initTask = null; throw; }
+        }
+
+        private async Task EnsureWebPaneAsync()
+        {
+            await EnsureInitializedAsync();
+            _webPaneInitTask ??= InitWebPaneAsync();
+            try { await _webPaneInitTask; }
+            catch { _webPaneInitTask = null; throw; }
+        }
+
+        private void ExitPrewarmVisualState()
+        {
+            if (!_prewarming) return;
+            _prewarming = false;
+            Opacity = 1;
+            ShowInTaskbar = true;
+            ShowActivated = true;
+            Left = _prewarmSavedLeft;
+            Top = _prewarmSavedTop;
+        }
+
+        public async Task PrewarmAsync()
+        {
+            if (_initTask != null || _lookupActive) return;
+            _prewarmSavedLeft = Left;
+            _prewarmSavedTop = Top;
+            _prewarming = true;
+            try
+            {
+                ShowActivated = false;
+                ShowInTaskbar = false;
+                Opacity = 0;
+                Left = -32000;
+                Top = -32000;
+                Show();
+                await EnsureInitializedAsync();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[DictPrewarm] 后台预热失败: {ex.Message}");
+            }
+            finally
+            {
+                if (_prewarming)
+                {
+                    if (!_lookupActive)
+                        Hide();
+                    ExitPrewarmVisualState();
+                }
+            }
         }
 
         private Task WaitLoadedAsync()
@@ -1661,14 +1728,25 @@ namespace LunaShell
         {
             await WaitLoadedAsync();
             await SharedWebViewEnv.EnsureAppViewAsync(YomitanView);
-            await SharedWebViewEnv.EnsureAppViewAsync(WebPane);
-
-            WebPane.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
-            WebPane.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
             YomitanView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
             YomitanView.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
-            await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
+            _yomitanId = await SharedWebViewEnv.EnsureYomitanAsync(YomitanView.CoreWebView2.Profile);
 
+            if (string.IsNullOrEmpty(_yomitanId))
+                ShowYomitanHint();
+            else if (string.IsNullOrEmpty(_currentWord))
+                YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html");
+
+            OnYomitanChanged?.Invoke();
+        }
+
+        private async Task InitWebPaneAsync()
+        {
+            await WaitLoadedAsync();
+            await SharedWebViewEnv.EnsureAppViewAsync(WebPane);
+            WebPane.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
+            WebPane.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
+            await WebPane.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(VndbFullSizeCoversScript);
             await WebContentFilter.AttachAsync(WebPane.CoreWebView2);
             WebPane.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; WebBrowserWindow.OpenUrl(e.Uri); };
             WebPane.CoreWebView2.NavigationCompleted += (s, e) =>
@@ -1691,19 +1769,47 @@ namespace LunaShell
                     }
                 }
             };
-            _yomitanId = await SharedWebViewEnv.EnsureYomitanAsync(YomitanView.CoreWebView2.Profile);
+        }
 
-            if (string.IsNullOrEmpty(_yomitanId))
-                ShowYomitanHint();
-            else if (string.IsNullOrEmpty(_currentWord))
-                YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html");
-
-            if (string.IsNullOrEmpty(_currentWord))
+        private async Task QueryYomitanAsync(string word)
+        {
+            if (string.IsNullOrEmpty(_yomitanId) || YomitanView.CoreWebView2 == null)
             {
-                WebPane.CoreWebView2.NavigateToString(
-                    "<!DOCTYPE html><html><body style='background:#1e1f22;color:#8c919b;font-family:\"Yu Gothic UI\",sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;margin:0'><div>输入词条或网址开始查阅（默认仅查 Yomitan，点击上方引擎可手动搜索）</div></body></html>");
+                ShowYomitanHint();
+                return;
             }
-            OnYomitanChanged?.Invoke();
+
+            string targetUrl = $"chrome-extension://{_yomitanId}/search.html?query={Uri.EscapeDataString(word)}";
+            string cur = YomitanView.CoreWebView2.Source ?? "";
+            string prefix = $"chrome-extension://{_yomitanId}/search.html";
+            if (cur.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                string wordJson = JsonSerializer.Serialize(word);
+                string js = $$"""
+                    (function(q) {
+                        const input = document.querySelector('#search-textbox');
+                        if (!input) return false;
+                        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+                                    || Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+                        if (setter) setter.call(input, q);
+                        else input.value = q;
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        try { history.replaceState(null, '', '?query=' + encodeURIComponent(q)); } catch {}
+                        const btn = document.querySelector('#search-button') || document.querySelector('.search-button');
+                        if (btn) btn.click();
+                        else input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+                        return true;
+                    })({{wordJson}})
+                    """;
+                try
+                {
+                    string res = await YomitanView.CoreWebView2.ExecuteScriptAsync(js);
+                    if (string.Equals(res, "true", StringComparison.OrdinalIgnoreCase))
+                        return;
+                }
+                catch { }
+            }
+            YomitanView.CoreWebView2.Navigate(targetUrl);
         }
 
         public async Task LookupAsync(string word, long gameHwnd)
@@ -1711,6 +1817,9 @@ namespace LunaShell
             if (gameHwnd != 0) _lastGameHwnd = gameHwnd;
             word = (word ?? "").Trim();
             _currentWord = word;
+            _lookupActive = true;
+            ExitPrewarmVisualState();
+
             if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove && MagpieInterop.IsMagpieScaling())
             {
                 _tempTopmostForMagpie = true;
@@ -1718,9 +1827,12 @@ namespace LunaShell
             }
             Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            var dictHwnd = new WindowInteropHelper(this).Handle;
+            if (dictHwnd != IntPtr.Zero)
+                Win32.Restore(dictHwnd.ToInt64());
             Activate();
-            if (_tempTopmostForMagpie)
-                MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+            if (_tempTopmostForMagpie && dictHwnd != IntPtr.Zero)
+                MagpieInterop.EnsureTopmostNoActivate(dictHwnd);
             await EnsureInitializedAsync();
             if (string.IsNullOrEmpty(word))
             {
@@ -1737,18 +1849,19 @@ namespace LunaShell
             if (word.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                 word.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
+                await EnsureWebPaneAsync();
                 WebPane.CoreWebView2.Navigate(word);
                 return;
             }
 
             DictWordBadge.Text = $"查词: {word}";
-            if (!string.IsNullOrEmpty(_yomitanId))
-                YomitanView.CoreWebView2.Navigate($"chrome-extension://{_yomitanId}/search.html?query={Uri.EscapeDataString(word)}");
-            else
-                ShowYomitanHint();
+            await QueryYomitanAsync(word);
 
             if (SharedWebViewEnv.Config.AutoWebSearchOnLookup)
+            {
+                await EnsureWebPaneAsync();
                 WebPane.CoreWebView2.Navigate(BuildEngineUrl(_currentEngine, word));
+            }
         }
 
         public async Task PromptLoadYomitanAsync()
@@ -1789,6 +1902,7 @@ namespace LunaShell
 
         public void ReturnToGame()
         {
+            _lookupActive = false;
             SaveWindowMetrics();
             if (_tempTopmostForMagpie)
             {
@@ -2283,6 +2397,7 @@ namespace LunaShell
         public string Name { get; set; } = "";
         public string Guid { get; set; } = "";
         public string Display => string.IsNullOrEmpty(Name) ? Guid : $"{Name} ({Guid})";
+        public override string ToString() => string.IsNullOrEmpty(Name) ? Guid : Name;
     }
 
     public static class GameLauncher
@@ -2508,6 +2623,7 @@ namespace LunaShell
         public string Subtitle => !string.IsNullOrWhiteSpace(AltTitle) ? AltTitle : ExeName;
         public string LaunchBadge => !string.IsNullOrWhiteSpace(CustomLaunchCmd) ? "自定义" : (UseLe ? "LE转区" : "直启");
         public string MetaLine => string.Join(" · ", new[] { Developer, Released, $"{LineCount} 句" }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        public override string ToString() => Title ?? "";
 
         public double EffectiveCoverHeight =>
             CustomHeight > 0 ? CustomHeight : Math.Clamp(SharedWebViewEnv.Config.GameCardHeight, 130, 360);
@@ -2908,10 +3024,33 @@ namespace LunaShell
     public class HistoryStore
     {
         private const int MaxMemoryEntries = 1000;
+        private LineDeduper _deduper;
+        private long _deduperGameId = -1;
+        private int _deduperWindow;
+
         public ObservableCollection<HistoryEntry> Items { get; } = new ObservableCollection<HistoryEntry>();
         public int Offset { get; private set; } = 0;
 
         public event Action Changed;
+
+        private void InvalidateDeduper()
+        {
+            _deduper = null;
+            _deduperGameId = -1;
+        }
+
+        private LineDeduper EnsureDeduper(long gameId)
+        {
+            int win = Math.Clamp(SharedWebViewEnv.Config.DbDedupWindow, 20, 2000);
+            if (_deduper == null || _deduperGameId != gameId || _deduperWindow != win)
+            {
+                _deduper = new LineDeduper(win);
+                _deduper.SeedFromDesc(LineDb.QueryRecentByGame(gameId, win));
+                _deduperGameId = gameId;
+                _deduperWindow = win;
+            }
+            return _deduper;
+        }
 
         public void LoadFromDb(long? gameId = null, string keyword = "")
         {
@@ -2931,6 +3070,7 @@ namespace LunaShell
                     HookCode = r.HookCode
                 });
             }
+            InvalidateDeduper();
             Offset = 0;
             Changed?.Invoke();
         }
@@ -2941,14 +3081,31 @@ namespace LunaShell
             return Items[0].GameId == gameId && Items[0].Text == text && Items[0].Speaker == (speaker ?? "");
         }
 
+        public bool IsDuplicateInDb(long gameId, string speaker, string text, out string reason)
+        {
+            reason = "";
+            if (!SharedWebViewEnv.Config.EnableDbDedup)
+            {
+                if (IsDuplicateLatest(gameId, speaker, text))
+                {
+                    reason = "latest-exact";
+                    return true;
+                }
+                return false;
+            }
+            return EnsureDeduper(gameId).IsDuplicate(speaker, text, out reason);
+        }
+
         public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")
         {
             speaker = (speaker ?? "").Trim();
             text = (text ?? "").Trim();
             if (string.IsNullOrEmpty(text)) return;
-            if (IsDuplicateLatest(gameId, speaker, text)) return;
+            if (IsDuplicateInDb(gameId, speaker, text, out _)) return;
 
             long id = LineDb.InsertLine(gameId, gameTitle, speaker, text, rawText, hookCode, hookName, speakerHint);
+            if (_deduper != null && _deduperGameId == gameId)
+                _deduper.Remember(speaker, text);
             Items.Insert(0, new HistoryEntry
             {
                 Id = id,
@@ -2977,6 +3134,7 @@ namespace LunaShell
                 if (idx >= 0)
                     Items[idx] = existing;
             }
+            InvalidateDeduper();
             Changed?.Invoke();
         }
 
@@ -2985,6 +3143,7 @@ namespace LunaShell
             LineDb.DeleteLine(id);
             var existing = Items.FirstOrDefault(x => x.Id == id);
             if (existing != null) Items.Remove(existing);
+            InvalidateDeduper();
             Changed?.Invoke();
         }
 
@@ -3533,6 +3692,125 @@ namespace LunaShell
         </Setter>
     </Style>
 
+    <!-- ContextMenu / MenuItem / Separator -->
+    <Style TargetType="ContextMenu">
+        <Setter Property="Background" Value="{StaticResource JbBgPanel}" />
+        <Setter Property="Foreground" Value="{StaticResource JbText}" />
+        <Setter Property="BorderBrush" Value="#43454A" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="HasDropShadow" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Margin="8" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="7" Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="4" Opacity="0.45" Color="#000000" />
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Margin="8,4" Background="{StaticResource JbBorder}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{StaticResource JbText}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="bd" Margin="4,1" Padding="{TemplateBinding Padding}"
+                            CornerRadius="4" Background="Transparent">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter Grid.Column="0" ContentSource="Header"
+                                              RecognizesAccessKey="True" VerticalAlignment="Center" />
+                            <TextBlock x:Name="gesture" Grid.Column="1"
+                                       Text="{TemplateBinding InputGestureText}"
+                                       Foreground="{StaticResource JbTextMuted}"
+                                       FontSize="11.5" Margin="20,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="InputGestureText" Value="">
+                            <Setter TargetName="gesture" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource JbBgSelected}" />
+                            <Setter Property="Foreground" Value="#FFFFFF" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.42" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ContextMenu x:Key="JbReadOnlyTextContextMenu" x:Shared="False"
+                 Background="{StaticResource JbBgPanel}"
+                 Foreground="{StaticResource JbText}"
+                 BorderBrush="#43454A"
+                 BorderThickness="1">
+        <MenuItem Header="复制"
+                  Command="ApplicationCommands.Copy"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+        <MenuItem Header="全选"
+                  Command="ApplicationCommands.SelectAll"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+    </ContextMenu>
+
+    <!-- Read-only selectable text (looks like TextBlock, supports drag-select & Ctrl+C) -->
+    <Style x:Key="JbReadOnlyText" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="IsReadOnlyCaretVisible" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource JbText}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource JbAccent}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="ContextMenu" Value="{StaticResource JbReadOnlyTextContextMenu}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" Margin="0" Padding="{TemplateBinding Padding}"
+                                  Background="{TemplateBinding Background}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
+                                  VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"
+                                  Focusable="False" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- CheckBox -->
     <Style x:Key="JbCheckBox" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource JbText}" />
@@ -3577,6 +3855,9 @@ namespace LunaShell
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="#253450" />
+                        </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource JbBgSelected}" />
                         </Trigger>
@@ -3618,9 +3899,12 @@ namespace LunaShell
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <ContentPresenter IsHitTestVisible="False" Margin="9,4,22,4" VerticalAlignment="Center"
+                        <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" Margin="9,4,22,4"
+                                          VerticalAlignment="Center" HorizontalAlignment="Left"
                                           Content="{TemplateBinding SelectionBoxItem}"
-                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" />
                         <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                             <Border Background="{StaticResource JbBgPanel}" BorderBrush="{StaticResource JbBorder}"
@@ -3707,6 +3991,7 @@ namespace LunaShell
     <Style x:Key="JbListViewItem" TargetType="ListViewItem">
         <Setter Property="Foreground" Value="{StaticResource JbText}" />
         <Setter Property="Padding" Value="2,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="BorderBrush" Value="#2A2C30" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Template">
@@ -3825,6 +4110,26 @@ SELECT last_insert_rowid();",
             }
         }
 
+        public static List<DbLine> QueryRecentByGame(long gameId, int limit = 500)
+        {
+            GameDb.Init();
+            lock (GameDb.SyncRoot)
+            {
+                using var conn = GameDb.OpenConnection();
+                return conn.Query<DbLine>("SELECT * FROM lines WHERE game_id = @gid ORDER BY id DESC LIMIT @lim;", new { gid = gameId, lim = limit }).AsList();
+            }
+        }
+
+        public static List<long> ListGameIds()
+        {
+            GameDb.Init();
+            lock (GameDb.SyncRoot)
+            {
+                using var conn = GameDb.OpenConnection();
+                return conn.Query<long>("SELECT DISTINCT game_id FROM lines ORDER BY game_id ASC;").AsList();
+            }
+        }
+
         public static void ClearLines(long? gameId)
         {
             GameDb.Init();
@@ -3850,6 +4155,460 @@ SELECT last_insert_rowid();",
             });
             File.WriteAllLines(path, lines, new UTF8Encoding(false));
         }
+    }
+}
+```
+
+## LunaShell/LineDeduper.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace LunaShell
+{
+    public sealed class LineDeduper
+    {
+        private const int GramLen = 8;
+
+        private sealed record Entry(
+            string FullCompact,
+            string TextCompact,
+            int TextMeaningful,
+            int FullMeaningful,
+            string[] Grams);
+
+        private readonly int _windowSize;
+        private readonly List<Entry> _recent = new List<Entry>();
+        private readonly Dictionary<string, int> _gramCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        private int _lastMatchedIndex = -1;
+        private int _nonDupStreak;
+
+        public LineDeduper(int windowSize = 500)
+        {
+            _windowSize = Math.Clamp(windowSize, 20, 2000);
+        }
+
+        public void SeedFromDesc(IEnumerable<DbLine> rowsDesc)
+        {
+            _recent.Clear();
+            _gramCounts.Clear();
+            _lastMatchedIndex = -1;
+            _nonDupStreak = 0;
+            if (rowsDesc == null) return;
+            foreach (var r in rowsDesc.Reverse())
+                RememberInternal(r.Speaker, r.Text, resetScrollState: false);
+        }
+
+        public void Remember(string speaker, string text) => RememberInternal(speaker, text, resetScrollState: true);
+
+        private void RememberInternal(string speaker, string text, bool resetScrollState)
+        {
+            string textCompact = Compact(text);
+            if (textCompact.Length == 0) return;
+            string full = string.Concat(speaker ?? "", text ?? "");
+            string fullCompact = Compact(full);
+            string[] grams = BuildGrams(textCompact, fullCompact);
+            foreach (var g in grams)
+                _gramCounts[g] = _gramCounts.TryGetValue(g, out int cnt) ? cnt + 1 : 1;
+
+            _recent.Add(new Entry(fullCompact, textCompact, CountMeaningful(text), CountMeaningful(full), grams));
+            if (_recent.Count > _windowSize)
+            {
+                var evicted = _recent[0];
+                _recent.RemoveAt(0);
+                foreach (var g in evicted.Grams)
+                {
+                    if (_gramCounts.TryGetValue(g, out int cnt))
+                    {
+                        if (cnt <= 1) _gramCounts.Remove(g);
+                        else _gramCounts[g] = cnt - 1;
+                    }
+                }
+                if (_lastMatchedIndex >= 0) _lastMatchedIndex--;
+            }
+
+            if (resetScrollState)
+            {
+                _nonDupStreak++;
+                if (_nonDupStreak >= 2)
+                    _lastMatchedIndex = -1;
+            }
+        }
+
+        public bool IsDuplicate(string speaker, string text, out string reason)
+        {
+            reason = "";
+            if (_recent.Count == 0) return false;
+
+            string textCompact = Compact(text);
+            if (textCompact.Length == 0) return false;
+
+            string full = string.Concat(speaker ?? "", text ?? "");
+            string fullCompact = Compact(full);
+            int textMeaningful = CountMeaningful(text);
+
+            // 1. 紧接上一条完全重复（含短句/标点）
+            var latest = _recent[^1];
+            if (latest.TextCompact == textCompact && (latest.FullCompact == fullCompact || string.IsNullOrEmpty(speaker)))
+            {
+                MarkMatched(_recent.Count - 1);
+                reason = "latest-exact";
+                return true;
+            }
+
+            if (textMeaningful == 0) return false;
+
+            // 2. 单句完全重放（连续上下翻阅 + 近期 30 句 + 全窗口长句）
+            int recentStart = Math.Max(0, _recent.Count - 30);
+            for (int i = _recent.Count - 1; i >= 0; i--)
+            {
+                var e = _recent[i];
+                bool exact = e.TextCompact == textCompact || e.FullCompact == fullCompact || e.FullCompact == textCompact;
+                if (!exact) continue;
+
+                // 连续翻阅历史记录（相邻 ±4 条内），短句（如「ふむ……」「むむ！」）同样拦截
+                if (_lastMatchedIndex >= 0 && Math.Abs(i - _lastMatchedIndex) <= 4 && textMeaningful >= 2)
+                {
+                    MarkMatched(i);
+                    reason = "backlog-scroll";
+                    return true;
+                }
+                if (i >= recentStart && (textMeaningful >= 6 || (textMeaningful >= 5 && textCompact.Length >= 7)))
+                {
+                    MarkMatched(i);
+                    reason = "recent-replay";
+                    return true;
+                }
+                if (textMeaningful >= 12)
+                {
+                    MarkMatched(i);
+                    reason = "db-exact";
+                    return true;
+                }
+            }
+
+            // 3. 历史短句自重复拼接（如「ふむ……」　「ふむ……」重复出现）
+            if (IsRepeatedKnownUnit(textCompact, out int repIdx, out reason) ||
+                (fullCompact != textCompact && IsRepeatedKnownUnit(fullCompact, out repIdx, out reason)))
+            {
+                MarkMatched(repIdx);
+                return true;
+            }
+
+            // 4. 多句拼接回文（Backlog 整屏爆发）与单句重复/带噪回放覆盖率检测
+            string incoming = fullCompact;
+            var covered = new bool[incoming.Length];
+            int distinctLines = 0;
+            int maxSingleKeyMeaningful = 0;
+            int maxSingleMatchCount = 0;
+            int firstMatchedIdx = -1;
+
+            for (int i = _recent.Count - 1; i >= 0; i--)
+            {
+                var e = _recent[i];
+                bool lineMatched = false;
+
+                bool fullEligible = e.FullMeaningful >= 3 || e.FullCompact.Length >= 4;
+                if (fullEligible && e.FullCompact.Length <= incoming.Length &&
+                    MarkMatches(incoming, e.FullCompact, covered, out int newFull, out int cntFull))
+                {
+                    if (newFull >= 4 || newFull * 2 >= e.FullCompact.Length) lineMatched = true;
+                    if (e.FullMeaningful > maxSingleKeyMeaningful)
+                    {
+                        maxSingleKeyMeaningful = e.FullMeaningful;
+                        maxSingleMatchCount = cntFull;
+                    }
+                    else if (e.FullMeaningful == maxSingleKeyMeaningful && cntFull > maxSingleMatchCount)
+                    {
+                        maxSingleMatchCount = cntFull;
+                    }
+                }
+
+                bool textEligible = e.TextMeaningful >= 3 || e.TextCompact.Length >= 4;
+                if (e.TextCompact != e.FullCompact && textEligible && e.TextCompact.Length <= incoming.Length &&
+                    MarkMatches(incoming, e.TextCompact, covered, out int newText, out int cntText))
+                {
+                    if (newText >= 4 || newText * 2 >= e.TextCompact.Length) lineMatched = true;
+                    if (e.TextMeaningful > maxSingleKeyMeaningful)
+                    {
+                        maxSingleKeyMeaningful = e.TextMeaningful;
+                        maxSingleMatchCount = cntText;
+                    }
+                    else if (e.TextMeaningful == maxSingleKeyMeaningful && cntText > maxSingleMatchCount)
+                    {
+                        maxSingleMatchCount = cntText;
+                    }
+                }
+
+                if (lineMatched)
+                {
+                    distinctLines++;
+                    if (firstMatchedIdx < 0) firstMatchedIdx = i;
+                }
+            }
+
+            if (distinctLines > 0)
+            {
+                ComputeCoverage(incoming, covered, out int coveredChars, out int coveredMeaningful);
+                double coverage = (double)coveredChars / incoming.Length;
+
+                // 命中 >=2 条且覆盖有效字 >=32（即使其中夹杂注音差异句或被截断的新句），判定为 Backlog 整屏回文
+                if (distinctLines >= 2 && coveredMeaningful >= 32)
+                {
+                    MarkMatched(firstMatchedIdx);
+                    reason = $"backlog-{distinctLines}lines-{coveredMeaningful}ch";
+                    return true;
+                }
+                if (distinctLines >= 2 && coverage >= 0.70 && coveredMeaningful >= 12)
+                {
+                    MarkMatched(firstMatchedIdx);
+                    reason = $"backlog-{distinctLines}lines-{coverage:P0}";
+                    return true;
+                }
+                if (distinctLines >= 3 && coverage >= 0.55 && coveredMeaningful >= 16)
+                {
+                    MarkMatched(firstMatchedIdx);
+                    reason = $"backlog-{distinctLines}lines-{coverage:P0}";
+                    return true;
+                }
+                if (distinctLines >= 2 && coverage >= 0.85 && coveredChars >= 8)
+                {
+                    MarkMatched(firstMatchedIdx);
+                    reason = $"backlog-{distinctLines}lines-{coverage:P0}";
+                    return true;
+                }
+                if (maxSingleKeyMeaningful >= 12 && coverage >= 0.80)
+                {
+                    MarkMatched(firstMatchedIdx);
+                    reason = $"backlog-1line-{coverage:P0}";
+                    return true;
+                }
+                if (maxSingleMatchCount >= 2 && maxSingleKeyMeaningful >= 6 && coverage >= 0.90)
+                {
+                    MarkMatched(firstMatchedIdx);
+                    reason = "backlog-repeat";
+                    return true;
+                }
+            }
+
+            // 5. 8-gram 滑窗容错覆盖率检测（解决中间漏抓注音词如「反物」「駕籠」或被拆行导致整句匹配失效）
+            if (incoming.Length >= 14 && _gramCounts.Count > 0)
+            {
+                bool anyGramHit = false;
+                for (int i = 0; i <= incoming.Length - GramLen; i++)
+                {
+                    bool allCovered = true;
+                    for (int j = i; j < i + GramLen; j++)
+                    {
+                        if (!covered[j]) { allCovered = false; break; }
+                    }
+                    if (allCovered) continue;
+
+                    string gram = incoming.Substring(i, GramLen);
+                    if (_gramCounts.ContainsKey(gram))
+                    {
+                        anyGramHit = true;
+                        for (int j = i; j < i + GramLen; j++)
+                            covered[j] = true;
+                    }
+                }
+
+                if (anyGramHit)
+                {
+                    ComputeCoverage(incoming, covered, out int gramChars, out int gramMeaningful);
+                    double gramCoverage = (double)gramChars / incoming.Length;
+                    if ((gramCoverage >= 0.72 && gramMeaningful >= 12) ||
+                        (incoming.Length >= 40 && gramCoverage >= 0.65 && gramMeaningful >= 24))
+                    {
+                        _nonDupStreak = 0;
+                        reason = $"backlog-ngram-{gramCoverage:P0}";
+                        return true;
+                    }
+                }
+            }
+
+            // 6. 被屏幕截断的长句片段（完全落入已有历史台词内部）
+            if (textMeaningful >= 12)
+            {
+                for (int i = _recent.Count - 1; i >= 0; i--)
+                {
+                    var e = _recent[i];
+                    if (e.TextCompact.Length > textCompact.Length &&
+                        e.TextCompact.Contains(textCompact, StringComparison.Ordinal))
+                    {
+                        MarkMatched(i);
+                        reason = "backlog-clipped";
+                        return true;
+                    }
+                    if (e.FullCompact.Length > fullCompact.Length &&
+                        e.FullCompact.Contains(fullCompact, StringComparison.Ordinal))
+                    {
+                        MarkMatched(i);
+                        reason = "backlog-clipped";
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private void MarkMatched(int idx)
+        {
+            _lastMatchedIndex = idx;
+            _nonDupStreak = 0;
+        }
+
+        private bool IsRepeatedKnownUnit(string incoming, out int matchedIdx, out string reason)
+        {
+            matchedIdx = -1;
+            reason = "";
+            int len = incoming.Length;
+            if (len < 4) return false;
+
+            for (int reps = 2; reps <= 6; reps++)
+            {
+                if (len % reps != 0) continue;
+                int uLen = len / reps;
+                if (uLen < 2) break;
+
+                bool allSame = true;
+                for (int r = 1; r < reps; r++)
+                {
+                    if (!incoming.AsSpan(0, uLen).SequenceEqual(incoming.AsSpan(r * uLen, uLen)))
+                    {
+                        allSame = false;
+                        break;
+                    }
+                }
+                if (!allSame) continue;
+
+                string unit = incoming.Substring(0, uLen);
+                if (CountMeaningful(unit) < 2) continue;
+                for (int i = _recent.Count - 1; i >= 0; i--)
+                {
+                    if (_recent[i].TextCompact == unit || _recent[i].FullCompact == unit)
+                    {
+                        matchedIdx = i;
+                        reason = $"backlog-repeat-x{reps}";
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        public static List<(DbLine Line, string Reason)> ScanGameDuplicates(long gameId, int windowSize = 500)
+        {
+            var rows = LineDb.QueryLinesForGameAsc(gameId);
+            var deduper = new LineDeduper(windowSize);
+            var hits = new List<(DbLine Line, string Reason)>();
+            foreach (var row in rows)
+            {
+                if (deduper.IsDuplicate(row.Speaker, row.Text, out string reason))
+                    hits.Add((row, reason));
+                else
+                    deduper.Remember(row.Speaker, row.Text);
+            }
+            return hits;
+        }
+
+        public static List<(DbLine Line, string Reason)> ScanAllGamesDuplicates(int windowSize = 500)
+        {
+            var all = new List<(DbLine Line, string Reason)>();
+            foreach (var gid in LineDb.ListGameIds())
+                all.AddRange(ScanGameDuplicates(gid, windowSize));
+            return all;
+        }
+
+        private static string[] BuildGrams(string textCompact, string fullCompact)
+        {
+            if (textCompact.Length < GramLen && fullCompact.Length < GramLen)
+                return Array.Empty<string>();
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            AddGrams(set, textCompact);
+            if (fullCompact != textCompact) AddGrams(set, fullCompact);
+            return set.Count == 0 ? Array.Empty<string>() : set.ToArray();
+        }
+
+        private static void AddGrams(HashSet<string> set, string s)
+        {
+            if (s.Length < GramLen) return;
+            for (int i = 0; i <= s.Length - GramLen; i++)
+            {
+                string gram = s.Substring(i, GramLen);
+                if (CountMeaningful(gram) >= 4)
+                    set.Add(gram);
+            }
+        }
+
+        private static void ComputeCoverage(string incoming, bool[] covered, out int coveredChars, out int coveredMeaningful)
+        {
+            coveredChars = 0;
+            coveredMeaningful = 0;
+            for (int i = 0; i < covered.Length; i++)
+            {
+                if (!covered[i]) continue;
+                coveredChars++;
+                if (!IsPunctOnlyChar(incoming[i])) coveredMeaningful++;
+            }
+        }
+
+        private static bool MarkMatches(string incoming, string candidate, bool[] covered, out int newlyCovered, out int matchCount)
+        {
+            newlyCovered = 0;
+            matchCount = 0;
+            int idx = incoming.IndexOf(candidate, 0, StringComparison.Ordinal);
+            while (idx >= 0)
+            {
+                matchCount++;
+                for (int i = idx; i < idx + candidate.Length; i++)
+                {
+                    if (!covered[i])
+                    {
+                        covered[i] = true;
+                        newlyCovered++;
+                    }
+                }
+                idx = incoming.IndexOf(candidate, idx + candidate.Length, StringComparison.Ordinal);
+            }
+            return matchCount > 0;
+        }
+
+        private static string Compact(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            char[] buf = new char[s.Length];
+            int n = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (!IsNoiseChar(c)) buf[n++] = c;
+            }
+            return n == 0 ? "" : new string(buf, 0, n);
+        }
+
+        private static int CountMeaningful(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return 0;
+            int n = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (!IsPunctOnlyChar(s[i])) n++;
+            }
+            return n;
+        }
+
+        private static bool IsNoiseChar(char c) =>
+            char.IsWhiteSpace(c) || c is '\u3000' or '\u200B' or '\uFEFF'
+            or '「' or '」' or '『' or '』' or '【' or '】' or '〔' or '〕'
+            or '：' or ':' or '｜' or '|' or '─' or '―';
+
+        private static bool IsPunctOnlyChar(char c) =>
+            IsNoiseChar(c) || c is '…' or '‥' or '・' or 'ー' or '〜' or '~' or '～'
+            or '。' or '、' or '，' or '．' or '.' or ',' or '！' or '!' or '？' or '?'
+            or '；' or ';' or '（' or '）' or '(' or ')' or '-' or '－' or '—';
     }
 }
 ```
@@ -4631,8 +5390,7 @@ namespace LunaShell
   #root { display: inline-flex; width: max-content; align-items: flex-start; gap: 6px; padding: 4px; position: relative; }
   #bar {
     display: flex; flex-direction: column; gap: 1px; width: 24px; padding: 2px;
-    background: rgba(24, 25, 29, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(24, 25, 29, 0.84);
     border: 1px solid rgba(255,255,255,0.10);
     border-radius: 7px; flex-shrink: 0; user-select: none; cursor: move;
     transition: opacity 0.16s ease;
@@ -4649,7 +5407,6 @@ namespace LunaShell
     display: inline-block; min-width: 140px; max-width: 960px; padding: 7px 15px 8px;
     border-radius: 8px;
     background: rgba(24, 25, 29, 0.78);
-    backdrop-filter: blur(12px) saturate(1.15);
     border: 1px solid rgba(255,255,255,0.08);
     color: #FFFFFF;
     font-size: 28px;
@@ -4691,8 +5448,7 @@ namespace LunaShell
   #hist-badge {
     display: none; position: absolute; right: 7px; top: 5px;
     padding: 1px 6px; font-size: 10px; border-radius: 4px;
-    background: rgba(255,255,255,0.16); color: #fff; pointer-events: none;
-    backdrop-filter: blur(6px);
+    background: rgba(255,255,255,0.18); color: #fff; pointer-events: none;
   }
   #toast {
     display: none; position: absolute; left: 10px; bottom: -22px;
@@ -4852,7 +5608,7 @@ namespace LunaShell
       const op = Number(e.data.bgOpacity);
       textBox.style.background = `rgba(24,25,29,${op})`;
       textBox.style.borderColor = op > 0.05 ? 'rgba(255,255,255,0.08)' : 'transparent';
-      textBox.style.backdropFilter = op > 0.05 ? 'blur(12px) saturate(1.15)' : 'none';
+      textBox.style.backdropFilter = 'none';
       document.body.classList.toggle('autohide', !!e.data.autoHideBar);
     } else if (e.data.type === 'toast') {
       showToast(e.data.msg);
@@ -4867,68 +5623,146 @@ namespace LunaShell
 ## LunaShell/OverlayWindow.Anim.cs
 ```csharp
 using System;
-using System.IO;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
 
 namespace LunaShell
 {
     public partial class OverlayWindow
     {
-        private static void EnsureDefaultAnimScript()
+        private string _twFullText = "";
+        private string _twLastRendered = "";
+        private readonly List<string> _twClusters = new List<string>();
+        private int _twIndex;
+
+        private Task LoadAnimScriptAsync(bool notify)
         {
-            if (!File.Exists(AnimScriptPath))
-                File.WriteAllText(AnimScriptPath, OverlayDefaultAnim.Js, new UTF8Encoding(false));
+            if (notify) ShowToast("当前为原生零拷贝悬浮窗，已启用内置打字机动画");
+            return Task.CompletedTask;
         }
 
-        private async Task LoadAnimScriptAsync(bool notify)
+        private static string FormatDisplayLine(string speaker, string text)
         {
-            try
+            string sp = (speaker ?? "").Trim();
+            string tx = text ?? "";
+            if (string.IsNullOrEmpty(sp)) return tx;
+            string trimmed = tx.TrimStart();
+            if (trimmed.Length == 0) return sp;
+            bool startsWithBracket = trimmed[0] is '「' or '『' or '（' or '(' or '【' or '[';
+            return startsWithBracket ? sp + tx : $"{sp} ｜ {tx}";
+        }
+
+        private void RenderSubtitle(string speaker, string text, bool allowTypewriter)
+        {
+            StopTypewriter(false);
+            string full = FormatDisplayLine(speaker, text);
+            string prev = _twLastRendered;
+            _twLastRendered = full;
+            _twFullText = full;
+
+            if (string.IsNullOrEmpty(full))
             {
-                EnsureDefaultAnimScript();
-                if (OverlayView.CoreWebView2 == null) return;
-                string js = File.ReadAllText(AnimScriptPath, new UTF8Encoding(false));
-                var res = await OverlayView.CoreWebView2.ExecuteScriptWithResultAsync(js);
-                if (!res.Succeeded)
+                MeasureBlock.Text = "";
+                SubtitleBox.Text = "";
+                TextBoxBorder.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            TextBoxBorder.Visibility = Visibility.Visible;
+            MeasureBlock.Text = full;
+
+            var c = SharedWebViewEnv.Config;
+            if (_subtitleHidden || !allowTypewriter || !c.TypewriterEnabled || c.TypewriterSpeedMs <= 0)
+            {
+                SubtitleBox.Text = full;
+                return;
+            }
+
+            int startChar = 0;
+            if (c.TypewriterIncremental && !string.IsNullOrEmpty(prev) &&
+                full.StartsWith(prev, StringComparison.Ordinal) && full.Length > prev.Length)
+            {
+                startChar = prev.Length;
+            }
+
+            if (startChar >= full.Length)
+            {
+                SubtitleBox.Text = full;
+                return;
+            }
+
+            _twClusters.Clear();
+            var en = StringInfo.GetTextElementEnumerator(full);
+            int curPos = 0;
+            int startCluster = 0;
+            bool startFound = startChar == 0;
+            while (en.MoveNext())
+            {
+                string elem = en.GetTextElement();
+                if (!startFound && curPos >= startChar)
                 {
-                    AppLog.Write($"[overlay_anim.js] {res.Exception?.Message ?? "Script error"}");
-                    if (notify) ShowToast("overlay_anim.js 语法错误");
-                    return;
+                    startCluster = _twClusters.Count;
+                    startFound = true;
                 }
-                if (notify) ShowToast("已热重载 overlay_anim.js");
+                _twClusters.Add(elem);
+                curPos += elem.Length;
             }
-            catch (Exception ex) { AppLog.Write($"[overlay_anim.js] {ex.Message}"); }
+
+            if (startCluster >= _twClusters.Count)
+            {
+                SubtitleBox.Text = full;
+                return;
+            }
+
+            _twIndex = startCluster;
+            var sb = new StringBuilder(full.Length);
+            for (int i = 0; i < _twIndex; i++) sb.Append(_twClusters[i]);
+            SubtitleBox.Text = sb.ToString();
+
+            _twTimer.Interval = TimeSpan.FromMilliseconds(1);
+            _twTimer.Start();
         }
 
-        private void WatchAnimScript()
+        private void TypewriterTimer_Tick(object sender, EventArgs e)
         {
-            try
+            if (_twIndex >= _twClusters.Count)
             {
-                EnsureDefaultAnimScript();
-                _animWatcher = new FileSystemWatcher(AppContext.BaseDirectory, "overlay_anim.js")
-                {
-                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.FileName,
-                    EnableRaisingEvents = true
-                };
-                FileSystemEventHandler onChanged = (_, __) =>
-                {
-                    if (_exiting) return;
-                    var old = System.Threading.Interlocked.Exchange(
-                        ref _animReloadTimer,
-                        new System.Threading.Timer(_ =>
-                        {
-                            if (!_exiting)
-                                Dispatcher.BeginInvoke(async () => await LoadAnimScriptAsync(true));
-                        }, null, 180, System.Threading.Timeout.Infinite));
-                    try { old?.Dispose(); } catch { }
-                };
-                _animWatcher.Changed += onChanged;
-                _animWatcher.Created += onChanged;
-                _animWatcher.Renamed += (_, __) => onChanged(null, null);
+                _twTimer.Stop();
+                if (SubtitleBox.Text != _twFullText)
+                    SubtitleBox.Text = _twFullText;
+                return;
             }
-            catch { }
+
+            string ch = _twClusters[_twIndex++];
+            SubtitleBox.Text += ch;
+
+            if (_twIndex >= _twClusters.Count)
+            {
+                _twTimer.Stop();
+                return;
+            }
+
+            int baseMs = Math.Max(1, SharedWebViewEnv.Config.TypewriterSpeedMs);
+            int delay = baseMs;
+            if (string.IsNullOrWhiteSpace(ch)) delay = 1;
+            else if (ch.Length == 1 && "。！？…!?".Contains(ch[0])) delay = (int)Math.Round(baseMs * 2.2);
+            else if (ch.Length == 1 && "、，,".Contains(ch[0])) delay = (int)Math.Round(baseMs * 1.4);
+
+            _twTimer.Interval = TimeSpan.FromMilliseconds(delay);
+        }
+
+        private void StopTypewriter(bool finishNow)
+        {
+            _twTimer?.Stop();
+            if (finishNow && SubtitleBox != null && SubtitleBox.Text != _twFullText)
+                SubtitleBox.Text = _twFullText;
         }
 
         private void RestorePositionSafe()
@@ -4939,13 +5773,19 @@ namespace LunaShell
             double vy = SystemParameters.VirtualScreenTop;
             double vw = SystemParameters.VirtualScreenWidth;
             double vh = SystemParameters.VirtualScreenHeight;
-            if (l < vx - 20 || l > vx + vw - 60 || t < vy - 20 || t > vy + vh - 40) { ResetPosition(); return; }
-            Left = l; Top = t;
+            if (double.IsNaN(l) || double.IsNaN(t) || l < vx - 20 || l > vx + vw - 60 || t < vy - 20 || t > vy + vh - 40)
+            {
+                ResetPosition();
+                return;
+            }
+            Left = l;
+            Top = t;
         }
 
         private void ResetPosition()
         {
-            Left = Math.Max(40, (SystemParameters.PrimaryScreenWidth - Width) / 2);
+            double w = ActualWidth > 0 ? ActualWidth : 520;
+            Left = Math.Max(40, (SystemParameters.PrimaryScreenWidth - w) / 2);
             Top = Math.Max(40, SystemParameters.PrimaryScreenHeight - 200);
             SharedWebViewEnv.Config.OverlayLeft = Left;
             SharedWebViewEnv.Config.OverlayTop = Top;
@@ -4954,52 +5794,101 @@ namespace LunaShell
             ShowActivated = !noAct;
             Show();
             if (!noAct) Activate();
-            else MagpieInterop.EnsureTopmostNoActivate(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            else MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
             ShowActivated = true;
             ShowToast("已重置悬浮窗位置");
         }
 
-        private void PostJson(object obj)
+        private void ShowToast(string msg)
         {
-            if (_exiting) return;
-            try
-            {
-                if (OverlayView.CoreWebView2 != null)
-                    OverlayView.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(obj));
-            }
-            catch (Exception ex)
-            {
-                AppLog.Write($"[Overlay PostJson异常] {ex.Message}");
-            }
+            if (_exiting || string.IsNullOrEmpty(msg)) return;
+            ToastText.Text = msg;
+            ToastBorder.Visibility = Visibility.Visible;
+            _toastTimer.Stop();
+            _toastTimer.Start();
         }
 
-        private void ShowToast(string msg) => PostJson(new { type = "toast", msg });
+        private void UpdateToolbarOpacity()
+        {
+            if (_clickThrough)
+                BarBorder.Opacity = 0.18;
+            else if (SharedWebViewEnv.Config.AutoHideToolbar && !_pointerInOverlay)
+                BarBorder.Opacity = 0.12;
+            else
+                BarBorder.Opacity = 1.0;
+        }
+
+        private static Color ParseColor(string hex, Color fallback)
+        {
+            if (string.IsNullOrWhiteSpace(hex)) return fallback;
+            try
+            {
+                var obj = ColorConverter.ConvertFromString(hex.Trim());
+                return obj is Color col ? col : fallback;
+            }
+            catch
+            {
+                return fallback;
+            }
+        }
 
         private void ApplyStyleToOverlay()
         {
             var c = SharedWebViewEnv.Config;
             Topmost = c.Topmost || (_magpieScalingActive && c.MagpieKeepOverlayAbove);
-            PostJson(new
+
+            string ff = (c.FontFamily ?? "").Trim().Replace("'", "").Replace("\"", "");
+            string stack = string.IsNullOrEmpty(ff)
+                ? "Yu Gothic UI, Meiryo, Noto Sans JP, sans-serif"
+                : $"{ff}, Yu Gothic UI, Meiryo, Noto Sans JP, sans-serif";
+            var fontFamily = new FontFamily(stack);
+            var fontWeight = FontWeight.FromOpenTypeWeight(Math.Clamp(c.FontWeight, 100, 900));
+            double fontSize = Math.Clamp(c.FontSize, 12, 96);
+            double lineHeight = fontSize * Math.Clamp(c.LineHeight > 0 ? c.LineHeight : 1.42, 1.0, 2.5);
+            var textColor = ParseColor(c.TextColor, Colors.White);
+            var strokeColor = ParseColor(c.StrokeColor, Colors.Black);
+
+            MeasureBlock.FontFamily = fontFamily;
+            MeasureBlock.FontWeight = fontWeight;
+            MeasureBlock.FontSize = fontSize;
+            MeasureBlock.LineHeight = lineHeight;
+            MeasureBlock.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+
+            SubtitleBox.FontFamily = fontFamily;
+            SubtitleBox.FontWeight = fontWeight;
+            SubtitleBox.FontSize = fontSize;
+            SubtitleBox.Foreground = new SolidColorBrush(textColor);
+            TextBlock.SetLineHeight(SubtitleBox, lineHeight);
+            TextBlock.SetLineStackingStrategy(SubtitleBox, LineStackingStrategy.BlockLineHeight);
+
+            if (c.TextShadow || c.StrokeWidth > 0)
             {
-                type = "style",
-                fontFamily = c.FontFamily,
-                fontWeight = c.FontWeight,
-                textColor = c.TextColor,
-                strokeColor = c.StrokeColor,
-                speakerColor = c.SpeakerColor,
-                speakerBgColor = c.SpeakerBgColor,
-                lineHeight = c.LineHeight,
-                textShadow = c.TextShadow,
-                fontSize = c.FontSize,
-                strokeWidth = c.StrokeWidth,
-                maxWidth = c.MaxWidth,
-                bgOpacity = c.BgOpacity,
-                autoHideBar = c.AutoHideToolbar,
-                typewriterEnabled = c.TypewriterEnabled,
-                typewriterSpeedMs = c.TypewriterSpeedMs,
-                typewriterFade = c.TypewriterFade,
-                typewriterIncremental = c.TypewriterIncremental
-            });
+                SubtitleBox.Effect = new DropShadowEffect
+                {
+                    Color = strokeColor,
+                    ShadowDepth = c.TextShadow ? 1.0 : 0.0,
+                    Direction = 270,
+                    BlurRadius = c.TextShadow ? Math.Max(3.5, c.StrokeWidth * 2.0 + 2.0) : Math.Max(1.5, c.StrokeWidth * 1.4),
+                    Opacity = 0.95
+                };
+            }
+            else
+            {
+                SubtitleBox.Effect = null;
+            }
+
+            double screenCap = Math.Max(320, SystemParameters.WorkArea.Width - 110);
+            TextBoxBorder.MaxWidth = Math.Min(c.MaxWidth > 0 ? c.MaxWidth : 960, screenCap);
+
+            byte bgAlpha = (byte)Math.Round(Math.Clamp(c.BgOpacity, 0.0, 1.0) * 255.0);
+            // 保持文字框内最低 alpha=1，防止 BgOpacity=0 时点在字缝间被分层窗口穿透给游戏
+            byte hitAlpha = Math.Max((byte)1, bgAlpha);
+            TextBoxBorder.Background = new SolidColorBrush(Color.FromArgb(hitAlpha, 24, 25, 29));
+            TextBoxBorder.BorderBrush = bgAlpha > 12
+                ? new SolidColorBrush(Color.FromArgb(22, 255, 255, 255))
+                : Brushes.Transparent;
+
+            UpdateToolbarOpacity();
             SyncMagpieZOrderTick();
         }
     }
@@ -5078,15 +5967,42 @@ namespace LunaShell
             new PaletteCommand { Icon = "⏻", Title = "退出 LunaShell", Subtitle = "断开 Hook 并干净退出", Keywords = "exit quit close", Run = ExitApp }
         };
 
+        private void SetSubtitleHidden(bool hidden)
+        {
+            _subtitleHidden = hidden;
+            TextWrap.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+            BarToolsPanel.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+            BarBorder.Margin = hidden ? new Thickness(0) : new Thickness(0, 0, 6, 0);
+            if (hidden)
+            {
+                StopTypewriter(true);
+                HideBtn.Content = "◫";
+                HideBtn.Style = (Style)FindResource("OvBtn");
+                HideBtn.ToolTip = "显示字幕";
+            }
+            else
+            {
+                HideBtn.Content = "✕";
+                HideBtn.Style = (Style)FindResource("OvCloseBtn");
+                HideBtn.ToolTip = "隐藏字幕（仅保留此按钮）";
+            }
+            SyncMagpieZOrderTick();
+        }
+
         private void ToggleOverlay()
         {
-            if (IsVisible) { Hide(); return; }
-            bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
-            ShowActivated = !noAct;
-            Show();
-            if (!noAct) Activate();
-            else MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
-            ShowActivated = true;
+            if (!IsVisible)
+            {
+                bool noAct = _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove;
+                ShowActivated = !noAct;
+                Show();
+                if (!noAct) Activate();
+                else MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+                ShowActivated = true;
+                SetSubtitleHidden(false);
+                return;
+            }
+            SetSubtitleHidden(!_subtitleHidden);
         }
 
         private async void SendScreenshotSafe()
@@ -5113,7 +6029,7 @@ namespace LunaShell
         {
             _clickThrough = !_clickThrough;
             Win32.SetClickThrough(new WindowInteropHelper(this).Handle, _clickThrough);
-            PostJson(new { type = "passthrough", enabled = _clickThrough });
+            UpdateToolbarOpacity();
             ShowToast(_clickThrough ? "已开启鼠标穿透" : "已关闭鼠标穿透");
         }
 
@@ -5123,7 +6039,7 @@ namespace LunaShell
             ShowToast(_hookPaused ? "已暂停 Hook 捕获" : "已恢复 Hook 捕获");
         }
 
-        private void SkipAnimation() => PostJson(new { type = "skip_anim" });
+        private void SkipAnimation() => StopTypewriter(true);
 
         private void StepBacklog(int delta)
         {
@@ -5222,22 +6138,69 @@ namespace LunaShell
 ## LunaShell/OverlayWindow.Magpie.cs
 ```csharp
 using System;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Interop;
 
 namespace LunaShell
 {
     public partial class OverlayWindow
     {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT
+        {
+            public int X;
+            public int Y;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetCursorPos(out POINT lpPoint);
+
+        private static bool IsWindowAbove(IntPtr hwnd, IntPtr target)
+        {
+            if (hwnd == IntPtr.Zero || target == IntPtr.Zero) return true;
+            IntPtr cur = hwnd;
+            for (int i = 0; i < 64; i++)
+            {
+                cur = GetWindow(cur, 3); // GW_HWNDPREV
+                if (cur == IntPtr.Zero) return true;
+                if (cur == target) return false;
+            }
+            return true;
+        }
+
+        private bool IsCursorInSubtitleBox()
+        {
+            if (TextBoxBorder == null || !TextBoxBorder.IsVisible)
+                return false;
+            if (!GetCursorPos(out var pt)) return false;
+            try
+            {
+                var local = TextBoxBorder.PointFromScreen(new Point(pt.X, pt.Y));
+                return local.X >= 0 && local.Y >= 0 &&
+                       local.X <= TextBoxBorder.ActualWidth &&
+                       local.Y <= TextBoxBorder.ActualHeight;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private void ToggleMagpieScaling() => _ = TriggerMagpieInternalAsync();
 
         private async Task TriggerMagpieInternalAsync()
         {
-            bool ok = await MagpieInterop.TriggerMagpieAsync(_gameHwnd, msg => Dispatcher.BeginInvoke(() => AppLog.Write(msg)));
+            bool ok = await MagpieInterop.TriggerMagpieAsync(_gameHwnd, msg => _ = Dispatcher.BeginInvoke(() => AppLog.Write(msg)));
             if (!ok)
-                Dispatcher.BeginInvoke(() => ShowToast("未找到 Magpie，请在设置中心配置路径"));
+                _ = Dispatcher.BeginInvoke(() => ShowToast("未找到 Magpie，请在设置中心配置路径"));
             else
-                Dispatcher.BeginInvoke(() =>
+                _ = Dispatcher.BeginInvoke(() =>
                 {
                     if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
                         MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
@@ -5247,10 +6210,20 @@ namespace LunaShell
         private IntPtr OverlayWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             const int WM_MOUSEACTIVATE = 0x0021;
+            const int MA_ACTIVATE = 1;
             const int MA_NOACTIVATE = 3;
+            const int VK_MENU = 0x12;
 
             if (msg == WM_MOUSEACTIVATE && _magpieScalingActive && SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
             {
+                bool isAltDown = (GetAsyncKeyState(VK_MENU) & 0x8000) != 0;
+                if (!isAltDown && IsCursorInSubtitleBox())
+                {
+                    // 直接点击字幕区选词/复制：放行激活，并提前记住当前处于 Magpie 缩放态，方便查词 Esc 后自动恢复
+                    _subtitleActivatedWhileMagpieAt = DateTime.UtcNow;
+                    handled = true;
+                    return new IntPtr(MA_ACTIVATE);
+                }
                 handled = true;
                 return new IntPtr(MA_NOACTIVATE);
             }
@@ -5261,16 +6234,21 @@ namespace LunaShell
                 if (state == 1 || state == 2 || state == 3)
                 {
                     _magpieScalingActive = true;
+                    _subtitleActivatedWhileMagpieAt = DateTime.MinValue;
                     if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
                     {
                         Topmost = true;
-                        MagpieInterop.SetNoActivate(hwnd, true);
+                        // 不再加 WS_EX_NOACTIVATE，改由 WM_MOUSEACTIVATE 按点击区域精准分流
+                        MagpieInterop.SetNoActivate(hwnd, false);
                         MagpieInterop.EnsureTopmostNoActivate(hwnd);
-                        _ = Task.Delay(90).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+                        _ = Task.Delay(90).ContinueWith(delayTask =>
                         {
-                            if (!_exiting && IsVisible && SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
-                                MagpieInterop.EnsureTopmostNoActivate(hwnd);
-                        }));
+                            _ = Dispatcher.BeginInvoke(() =>
+                            {
+                                if (!_exiting && IsVisible && SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
+                                    MagpieInterop.EnsureTopmostNoActivate(hwnd);
+                            });
+                        });
                     }
                 }
                 else if (state == 0)
@@ -5289,16 +6267,18 @@ namespace LunaShell
             var hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd == IntPtr.Zero) return;
 
-            bool scalingNow = MagpieInterop.IsMagpieScaling();
+            IntPtr magpieHwnd = MagpieInterop.FindMagpieWindow();
+            bool scalingNow = magpieHwnd != IntPtr.Zero;
             if (scalingNow && SharedWebViewEnv.Config.MagpieKeepOverlayAbove)
             {
                 if (!_magpieScalingActive)
                 {
                     _magpieScalingActive = true;
                     Topmost = true;
-                    MagpieInterop.SetNoActivate(hwnd, true);
+                    MagpieInterop.SetNoActivate(hwnd, false);
                 }
-                MagpieInterop.EnsureTopmostNoActivate(hwnd);
+                if (!IsWindowAbove(hwnd, magpieHwnd))
+                    MagpieInterop.EnsureTopmostNoActivate(hwnd);
             }
             else if (_magpieScalingActive)
             {
@@ -5315,11 +6295,10 @@ namespace LunaShell
 ```csharp
 using System;
 using System.Runtime.InteropServices;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
-using Microsoft.Web.WebView2.Core;
 
 namespace LunaShell
 {
@@ -5329,6 +6308,9 @@ namespace LunaShell
         private const int HTCAPTION = 2;
         private const int VK_LBUTTON = 0x01;
 
+        private DateTime _lastCopyLookupAt = DateTime.MinValue;
+        private DateTime _subtitleActivatedWhileMagpieAt = DateTime.MinValue;
+
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
 
@@ -5337,27 +6319,44 @@ namespace LunaShell
 
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(int vKey);
+
         private void PushTextToOverlay(string speaker, string text, string badge = "")
         {
             _currentSpeaker = speaker ?? "";
             _currentText = text ?? "";
-            PostJson(new { type = "text", speaker = _currentSpeaker, text = _currentText, badge });
-            if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove && MagpieInterop.IsMagpieScaling())
-                MagpieInterop.EnsureTopmostNoActivate(new WindowInteropHelper(this).Handle);
+
+            bool isHist = !string.IsNullOrEmpty(badge);
+            if (isHist)
+            {
+                HistBadgeText.Text = badge;
+                HistBadgeBorder.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                HistBadgeBorder.Visibility = Visibility.Collapsed;
+            }
+
+            RenderSubtitle(_currentSpeaker, _currentText, allowTypewriter: !isHist);
+            SyncMagpieZOrderTick();
         }
 
-        private async Task DoLookupAsync(string word)
+        private async Task DoLookupAsync(string word, bool skipClipboard = false)
         {
             word = (word ?? "").Trim();
+            bool recentMagpieSelect = (DateTime.UtcNow - _subtitleActivatedWhileMagpieAt).TotalSeconds < 10;
+            _subtitleActivatedWhileMagpieAt = DateTime.MinValue;
             if (!_dictWin.IsVisible)
-                _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling();
+                _wasMagpieScalingBeforeLookup = MagpieInterop.IsMagpieScaling() || recentMagpieSelect;
             else
-                _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling();
+                _wasMagpieScalingBeforeLookup |= MagpieInterop.IsMagpieScaling() || recentMagpieSelect;
             bool isUrl = word.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                          word.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
             if (!string.IsNullOrEmpty(word) && !isUrl)
             {
-                try { Clipboard.SetText(word); } catch { }
+                if (!skipClipboard)
+                {
+                    try { Clipboard.SetText(word); } catch { }
+                }
                 if (SharedWebViewEnv.Config.AutoMinimizeOnLookup && !_wasMagpieScalingBeforeLookup)
                     Win32.Minimize(_gameHwnd);
             }
@@ -5372,51 +6371,132 @@ namespace LunaShell
             }
         }
 
-        private void OnWebMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+        private void StartNativeDrag()
         {
-            try
+            if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0) return;
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            ReleaseCapture();
+            SendMessageW(hwnd, WM_NCLBUTTONDOWN, new IntPtr(HTCAPTION), IntPtr.Zero);
+            SharedWebViewEnv.Config.OverlayLeft = Left;
+            SharedWebViewEnv.Config.OverlayTop = Top;
+            SharedWebViewEnv.SaveConfig();
+        }
+
+        private void DragBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+            StartNativeDrag();
+        }
+
+        private void Bar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (ReferenceEquals(e.OriginalSource, BarBorder))
             {
-                using var doc = JsonDocument.Parse(e.WebMessageAsJson);
-                var root = doc.RootElement;
-                switch (root.GetProperty("action").GetString())
-                {
-                    case "resize":
-                        double w = root.GetProperty("w").GetDouble();
-                        double h = root.GetProperty("h").GetDouble();
-                        if (double.IsFinite(w) && double.IsFinite(h))
-                        {
-                            Width = Math.Max(120, Math.Min(w, SystemParameters.VirtualScreenWidth));
-                            Height = Math.Max(48, Math.Min(h, SystemParameters.VirtualScreenHeight));
-                        }
-                        break;
-                    case "drag_start":
-                        Dispatcher.BeginInvoke(() =>
-                        {
-                            if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) == 0) return;
-                            var hwnd = new WindowInteropHelper(this).Handle;
-                            if (hwnd == IntPtr.Zero) return;
-                            ReleaseCapture();
-                            SendMessageW(hwnd, WM_NCLBUTTONDOWN, new IntPtr(HTCAPTION), IntPtr.Zero);
-                            SharedWebViewEnv.Config.OverlayLeft = Left;
-                            SharedWebViewEnv.Config.OverlayTop = Top;
-                            SharedWebViewEnv.SaveConfig();
-                        });
-                        break;
-                    case "open_palette": _palette.Open(); break;
-                    case "open_wb": _wbWin.Show(); _wbWin.Activate(); break;
-                    case "toggle_magpie": ToggleMagpieScaling(); break;
-                    case "screenshot": SendScreenshotSafe(); break;
-                    case "open_dict": _ = DoLookupAsync(""); break;
-                    case "copy_line": CopyCurrentLine(); break;
-                    case "wheel": StepBacklog(root.GetProperty("delta").GetInt32()); break;
-                    case "latest_line": JumpToLatestLine(); break;
-                    case "skip_anim": SkipAnimation(); break;
-                    case "lookup": _ = DoLookupAsync(root.GetProperty("word").GetString() ?? ""); break;
-                    case "hide_overlay": Hide(); break;
-                    case "exit": ExitApp(); break;
-                }
+                e.Handled = true;
+                StartNativeDrag();
             }
-            catch { }
+        }
+
+        private void PaletteBtn_Click(object sender, RoutedEventArgs e) => _palette.Open();
+        private void WorkbenchBtn_Click(object sender, RoutedEventArgs e) { _wbWin.Show(); _wbWin.Activate(); }
+        private void MagpieBtn_Click(object sender, RoutedEventArgs e) => ToggleMagpieScaling();
+        private void ShotBtn_Click(object sender, RoutedEventArgs e) => SendScreenshotSafe();
+        private void DictBtn_Click(object sender, RoutedEventArgs e) => _ = DoLookupAsync("");
+        private void CopyBtn_Click(object sender, RoutedEventArgs e) => CopyCurrentLine();
+        private void HideBtn_Click(object sender, RoutedEventArgs e) => ToggleOverlay();
+
+        private void RootStack_MouseEnter(object sender, MouseEventArgs e)
+        {
+            _pointerInOverlay = true;
+            UpdateToolbarOpacity();
+        }
+
+        private void RootStack_MouseLeave(object sender, MouseEventArgs e)
+        {
+            _pointerInOverlay = false;
+            UpdateToolbarOpacity();
+        }
+
+        private void TriggerSelectionLookup(string sel, bool skipClipboard)
+        {
+            sel = (sel ?? "").Trim();
+            if (string.IsNullOrEmpty(sel)) return;
+            var now = DateTime.UtcNow;
+            if ((now - _lastCopyLookupAt).TotalMilliseconds < 180) return;
+            _lastCopyLookupAt = now;
+            Dispatcher.BeginInvoke(() => _ = DoLookupAsync(sel, skipClipboard));
+        }
+
+        private void SubtitleBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+            {
+                e.Handled = true;
+                StartNativeDrag();
+                return;
+            }
+            StopTypewriter(true);
+            if (!IsActive) Activate();
+            Keyboard.Focus(SubtitleBox);
+        }
+
+        private void SubtitleBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
+            {
+                string sel = (SubtitleBox.SelectedText ?? "").Trim();
+                if (!string.IsNullOrEmpty(sel))
+                    TriggerSelectionLookup(sel, skipClipboard: true);
+            }
+        }
+
+        private void SubtitleBox_Copying(object sender, DataObjectCopyingEventArgs e)
+        {
+            TriggerSelectionLookup(SubtitleBox.SelectedText, skipClipboard: true);
+        }
+
+        private void SubtitleLookup_Click(object sender, RoutedEventArgs e)
+        {
+            string sel = (SubtitleBox.SelectedText ?? "").Trim();
+            _ = DoLookupAsync(string.IsNullOrEmpty(sel) ? _currentText : sel);
+        }
+
+        private void Overlay_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (e.Delta == 0) return;
+            e.Handled = true;
+            StepBacklog(e.Delta > 0 ? 1 : -1);
+        }
+
+        private void Overlay_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool hasSel = !string.IsNullOrWhiteSpace(SubtitleBox.SelectedText);
+            if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                _palette.Open();
+            }
+            else if (e.Key == Key.PageUp || (e.Key == Key.Up && !hasSel))
+            {
+                e.Handled = true;
+                StepBacklog(1);
+            }
+            else if (e.Key == Key.PageDown || (e.Key == Key.Down && !hasSel))
+            {
+                e.Handled = true;
+                StepBacklog(-1);
+            }
+            else if (e.Key == Key.End)
+            {
+                e.Handled = true;
+                JumpToLatestLine();
+            }
+            else if (e.Key == Key.Space)
+            {
+                e.Handled = true;
+                SkipAnimation();
+            }
         }
     }
 }
@@ -5427,7 +6507,6 @@ namespace LunaShell
 <Window x:Class="LunaShell.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="LunaShell Overlay"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -5435,9 +6514,137 @@ namespace LunaShell
         Topmost="True"
         ShowInTaskbar="False"
         ResizeMode="NoResize"
-        Width="520" Height="100">
-    <Grid Background="Transparent">
-        <wv2:WebView2CompositionControl x:Name="OverlayView" />
+        SizeToContent="WidthAndHeight"
+        PreviewMouseWheel="Overlay_PreviewMouseWheel"
+        PreviewKeyDown="Overlay_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="OvBtn" TargetType="Button">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="0,0.5" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#DFE1E5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#24FFFFFF" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OvCloseBtn" TargetType="Button" BasedOn="{StaticResource OvBtn}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#E6C94F4F" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid" Background="{x:Null}">
+        <StackPanel x:Name="RootStack" Orientation="Horizontal" VerticalAlignment="Top" Margin="4" Background="{x:Null}"
+                    MouseEnter="RootStack_MouseEnter" MouseLeave="RootStack_MouseLeave">
+            <!-- Left compact toolbar -->
+            <Border x:Name="BarBorder" Width="24" Padding="2" Margin="0,0,6,0"
+                    CornerRadius="7" VerticalAlignment="Top"
+                    Background="#D618191D" BorderBrush="#1AFFFFFF" BorderThickness="1"
+                    Cursor="SizeAll" MouseLeftButtonDown="Bar_MouseLeftButtonDown">
+                <StackPanel>
+                    <StackPanel x:Name="BarToolsPanel">
+                        <Border Width="18" Height="18" Margin="0,0.5" CornerRadius="4" Background="Transparent"
+                                Cursor="SizeAll" ToolTip="拖动悬浮窗（也可 Alt+左键 拖动字幕）"
+                                MouseLeftButtonDown="DragBtn_MouseLeftButtonDown">
+                            <TextBlock Text="⠿" FontSize="11" Foreground="#DFE1E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Button Content="⌘" Style="{StaticResource OvBtn}" Click="PaletteBtn_Click" ToolTip="命令面板" />
+                        <Button Content="▤" Style="{StaticResource OvBtn}" Click="WorkbenchBtn_Click" ToolTip="工作台 (游戏库/Hook/台词库/设置)" />
+                        <Button Content="⛶" Style="{StaticResource OvBtn}" Click="MagpieBtn_Click" ToolTip="Magpie 缩放游戏" />
+                        <Button Content="📷" Style="{StaticResource OvBtn}" Click="ShotBtn_Click" ToolTip="截图" />
+                        <Button Content="📖" Style="{StaticResource OvBtn}" Click="DictBtn_Click" ToolTip="查词浏览器" />
+                        <Button Content="⧉" Style="{StaticResource OvBtn}" Click="CopyBtn_Click" ToolTip="复制当前台词" />
+                    </StackPanel>
+                    <Button x:Name="HideBtn" Content="✕" Style="{StaticResource OvCloseBtn}" Click="HideBtn_Click" ToolTip="隐藏字幕（仅保留此按钮）" />
+                </StackPanel>
+            </Border>
+
+            <!-- Right subtitle box + toast -->
+            <StackPanel VerticalAlignment="Top" Background="{x:Null}">
+                <Grid x:Name="TextWrap" Background="{x:Null}">
+                    <Border x:Name="TextBoxBorder" CornerRadius="8" Padding="14,7,14,8"
+                            Background="#C718191D" BorderBrush="#14FFFFFF" BorderThickness="1"
+                            HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <Grid>
+                            <!-- Hidden TextBlock enforces exact shrink-wrap width/height for SizeToContent -->
+                            <TextBlock x:Name="MeasureBlock" Visibility="Hidden" IsHitTestVisible="False"
+                                       TextWrapping="Wrap" Margin="2,0,2,0" Padding="0" />
+                            <TextBox x:Name="SubtitleBox" Style="{StaticResource JbReadOnlyText}"
+                                     TextWrapping="Wrap" Margin="0" Padding="0"
+                                     HorizontalScrollBarVisibility="Disabled"
+                                     VerticalScrollBarVisibility="Disabled"
+                                     VerticalContentAlignment="Top"
+                                     SelectionBrush="#803574F0"
+                                     IsInactiveSelectionHighlightEnabled="True"
+                                     PreviewMouseLeftButtonDown="SubtitleBox_PreviewMouseLeftButtonDown"
+                                     PreviewKeyDown="SubtitleBox_PreviewKeyDown"
+                                     DataObject.Copying="SubtitleBox_Copying">
+                                <TextBox.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}"
+                                                 Foreground="{StaticResource JbText}"
+                                                 BorderBrush="{StaticResource JbBorder}"
+                                                 BorderThickness="1">
+                                        <MenuItem Header="查词" Click="SubtitleLookup_Click" />
+                                        <Separator />
+                                        <MenuItem Header="复制"
+                                                  Command="ApplicationCommands.Copy"
+                                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                        <MenuItem Header="全选"
+                                                  Command="ApplicationCommands.SelectAll"
+                                                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    </ContextMenu>
+                                </TextBox.ContextMenu>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="HistBadgeBorder" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,5,7,0" Padding="6,1" CornerRadius="4"
+                            Background="#29FFFFFF" IsHitTestVisible="False" Visibility="Collapsed">
+                        <TextBlock x:Name="HistBadgeText" FontSize="10" Foreground="#FFFFFF" />
+                    </Border>
+                </Grid>
+
+                <Border x:Name="ToastBorder" HorizontalAlignment="Left" Margin="4,4,0,0"
+                        Padding="8,2" CornerRadius="4"
+                        Background="#EB1C1E22" BorderBrush="#38FFFFFF" BorderThickness="1"
+                        IsHitTestVisible="False" Visibility="Collapsed">
+                    <TextBlock x:Name="ToastText" FontSize="11" Foreground="#F2F3F5" />
+                </Border>
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Window>
 ```
@@ -5446,11 +6653,10 @@ namespace LunaShell
 ```csharp
 using System;
 using System.ComponentModel;
-using System.Drawing;
-using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace LunaShell
 {
@@ -5464,9 +6670,9 @@ namespace LunaShell
         private TrayIconHelper _tray;
         private GlobalHotkeyHelper _hotkeys;
         private HwndSource _overlaySource;
-        private System.Windows.Threading.DispatcherTimer _magpieWatchTimer;
-        private FileSystemWatcher _animWatcher;
-        private System.Threading.Timer _animReloadTimer;
+        private DispatcherTimer _magpieWatchTimer;
+        private DispatcherTimer _twTimer;
+        private DispatcherTimer _toastTimer;
 
         private long _gameHwnd;
         private string _currentSpeaker = "";
@@ -5482,19 +6688,29 @@ namespace LunaShell
         private bool _magpieScalingActive;
         private bool _wasMagpieScalingBeforeLookup;
         private bool _sendingShortcut;
-
-        private static string AnimScriptPath => Path.Combine(AppContext.BaseDirectory, "overlay_anim.js");
+        private bool _pointerInOverlay;
+        private bool _subtitleHidden;
 
         public OverlayWindow()
         {
             InitializeComponent();
-            OverlayView.DefaultBackgroundColor = Color.Transparent;
             Topmost = SharedWebViewEnv.Config.Topmost;
             RestorePositionSafe();
-            Loaded += async (_, __) => await InitAsync();
+
+            _twTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(22) };
+            _twTimer.Tick += TypewriterTimer_Tick;
+
+            _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
+            _toastTimer.Tick += (_, __) =>
+            {
+                _toastTimer.Stop();
+                ToastBorder.Visibility = Visibility.Collapsed;
+            };
+
+            Loaded += (_, __) => Init();
         }
 
-        private async Task InitAsync()
+        private void Init()
         {
             try
             {
@@ -5502,67 +6718,57 @@ namespace LunaShell
                 GameDb.Init();
                 TextScriptEngine.StartWatcher();
 
-                OverlayView.DefaultBackgroundColor = Color.Transparent;
-                await SharedWebViewEnv.EnsureOverlayAsync(OverlayView);
-                OverlayView.CoreWebView2.ProcessFailed += (_, e) =>
+                _history = new HistoryStore();
+                _history.LoadFromDb();
+                _palette = new CommandPaletteWindow(BuildCommands(), w => _ = DoLookupAsync(w));
+                _dictWin = new DictBrowserWindow(() => _palette.Open());
+                _dictWin.OnReturnedToGame += OnDictReturnedToGame;
+                _hook = new HookManager();
+
+                _wbWin = CreateWorkbenchWindow();
+                _dictWin.OnYomitanChanged += () => Dispatcher.BeginInvoke(() => _wbWin?.UpdateStatusBar());
+                _wbWin.UpdateStatusBar();
+
+                _tray = new TrayIconHelper(
+                    () => Dispatcher.Invoke(() => { _wbWin.Show(); _wbWin.Activate(); }),
+                    () => Dispatcher.Invoke(ToggleOverlay),
+                    () => Dispatcher.Invoke(() => _palette.Open()),
+                    () => Dispatcher.Invoke(() => _ = DoLookupAsync("")),
+                    () => Dispatcher.Invoke(() => _wbWin.SwitchPage("settings")),
+                    () => Dispatcher.Invoke(ResetPosition),
+                    () => Dispatcher.Invoke(SendScreenshotSafe),
+                    () => Dispatcher.Invoke(ExitApp));
+
+                _hotkeys = new GlobalHotkeyHelper();
+                _hotkeys.Attach(this);
+                ApplyGlobalHotkeys();
+
+                var overlayHwnd = new WindowInteropHelper(this).EnsureHandle();
+                MagpieInterop.AllowMagpieMessages(overlayHwnd);
+                _overlaySource = HwndSource.FromHwnd(overlayHwnd);
+                _overlaySource?.AddHook(OverlayWndProc);
+                _magpieWatchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+                _magpieWatchTimer.Tick += (_, __) => SyncMagpieZOrderTick();
+                _magpieWatchTimer.Start();
+
+                ApplyStyleToOverlay();
+                RenderSubtitle("", "LunaShell 已就绪 · 点 ▤ 启动或附加游戏", allowTypewriter: false);
+
+                _hook.InitHost64();
+                _ = Task.Delay(600).ContinueWith(delayTask =>
                 {
-                    AppLog.Write($"[WebView2进程异常] {e.ProcessFailedKind}");
-                    Dispatcher.BeginInvoke(() =>
+                    _ = Dispatcher.BeginInvoke(() =>
                     {
-                        if (!_exiting && OverlayView.CoreWebView2 != null)
-                            OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
+                        if (!_exiting && _dictWin != null)
+                            _ = _dictWin.PrewarmAsync();
                     });
-                };
-                OverlayView.CoreWebView2.WebMessageReceived += OnWebMessage;
-
-                WatchAnimScript();
-                OverlayView.CoreWebView2.NavigationCompleted += async (_, __) =>
-                {
-                    await LoadAnimScriptAsync(false);
-                    ApplyStyleToOverlay();
-                };
-                OverlayView.CoreWebView2.NavigateToString(OverlayHtmlTemplate.Html);
-
-            _history = new HistoryStore();
-            _history.LoadFromDb();
-            _palette = new CommandPaletteWindow(BuildCommands(), w => _ = DoLookupAsync(w));
-            _dictWin = new DictBrowserWindow(() => _palette.Open());
-            _dictWin.OnReturnedToGame += OnDictReturnedToGame;
-            _hook = new HookManager();
-
-            _wbWin = CreateWorkbenchWindow();
-            _dictWin.OnYomitanChanged += () => Dispatcher.BeginInvoke(() => _wbWin?.UpdateStatusBar());
-            _wbWin.UpdateStatusBar();
-
-            _tray = new TrayIconHelper(
-                () => Dispatcher.Invoke(() => { _wbWin.Show(); _wbWin.Activate(); }),
-                () => Dispatcher.Invoke(ToggleOverlay),
-                () => Dispatcher.Invoke(() => _palette.Open()),
-                () => Dispatcher.Invoke(() => _ = DoLookupAsync("")),
-                () => Dispatcher.Invoke(() => _wbWin.SwitchPage("settings")),
-                () => Dispatcher.Invoke(ResetPosition),
-                () => Dispatcher.Invoke(SendScreenshotSafe),
-                () => Dispatcher.Invoke(ExitApp));
-
-            _hotkeys = new GlobalHotkeyHelper();
-            _hotkeys.Attach(this);
-            ApplyGlobalHotkeys();
-
-            var overlayHwnd = new WindowInteropHelper(this).EnsureHandle();
-            MagpieInterop.AllowMagpieMessages(overlayHwnd);
-            _overlaySource = HwndSource.FromHwnd(overlayHwnd);
-            _overlaySource?.AddHook(OverlayWndProc);
-            _magpieWatchTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            _magpieWatchTimer.Tick += (_, __) => SyncMagpieZOrderTick();
-            _magpieWatchTimer.Start();
-
-            _hook.InitHost64();
+                });
                 if (SharedWebViewEnv.Config.ShowWorkbenchOnStart)
                 {
                     _wbWin.Show();
                     _wbWin.Activate();
                 }
-                AppLog.Write("LunaShell v2 就绪。");
+                AppLog.Write("LunaShell v2 就绪（原生零拷贝悬浮窗）。");
             }
             catch (Exception ex)
             {
@@ -5589,7 +6795,14 @@ namespace LunaShell
                 string sp = (res.speaker ?? "").Trim();
                 string tx = (res.text ?? "").Trim();
                 long gid = game?.Id ?? 0;
-                if (string.IsNullOrEmpty(tx) || _history.IsDuplicateLatest(gid, sp, tx)) return null;
+                if (string.IsNullOrEmpty(tx)) return null;
+                if (_history.IsDuplicateInDb(gid, sp, tx, out string dupReason))
+                {
+                    string preview = tx.Replace("\r", "").Replace("\n", " ");
+                    if (preview.Length > 60) preview = preview.Substring(0, 60) + "…";
+                    AppLog.Write($"[DB去重] 已拦截 ({dupReason}): {preview}");
+                    return null;
+                }
 
                 _history.AddProcessed(gid, game?.Title ?? "", sp, tx, rawText, hookCode, hookName, speakerHint);
                 PushTextToOverlay(sp, tx);
@@ -5627,7 +6840,7 @@ namespace LunaShell
                 SharedWebViewEnv.SaveConfig();
             }
             catch { }
-            try { _animReloadTimer?.Dispose(); _animWatcher?.Dispose(); } catch { }
+            try { _twTimer?.Stop(); _toastTimer?.Stop(); } catch { }
             try { _magpieWatchTimer?.Stop(); _overlaySource?.RemoveHook(OverlayWndProc); } catch { }
             try { TextScriptEngine.StopWatcher(); } catch { }
             try { _hotkeys?.Dispose(); } catch { }
@@ -6241,7 +7454,7 @@ namespace LunaShell
             return SharedWebViewHost.GetEnvironmentAsync();
         }
 
-        public static Task<CoreWebView2> EnsureOverlayAsync(WebView2CompositionControl webView)
+        public static Task<CoreWebView2> EnsureOverlayAsync(WebView2 webView)
         {
             ApplyFolderOverride();
             return SharedWebViewHost.EnsureAsync(webView, ProfileName, inPrivate: true, defaultBackground: Color.Transparent);
@@ -6329,6 +7542,7 @@ namespace LunaShell
         private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
         public const string DefaultScriptContent = TextScriptDefaults.DefaultScriptContent;
+        public const string GameScriptTemplate = TextScriptDefaults.GameScriptTemplate;
         public static string ScriptsDir => Path.Combine(AppContext.BaseDirectory, "scripts");
         public static string GamesScriptsDir => Path.Combine(ScriptsDir, "games");
         public static string DefaultScriptPath => Path.Combine(ScriptsDir, "default.js");
@@ -6367,7 +7581,7 @@ namespace LunaShell
             if (createIfMissing && !File.Exists(full))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(full));
-                File.Copy(DefaultScriptPath, full, false);
+                File.WriteAllText(full, GameScriptTemplate, Utf8NoBom);
                 game.ScriptFile = rel;
                 GameDb.UpsertGame(game);
             }
@@ -6379,7 +7593,15 @@ namespace LunaShell
         public static void InvalidateCache(string scriptPath)
         {
             if (string.IsNullOrWhiteSpace(scriptPath)) return;
-            lock (_lock) _cache.Remove(Path.GetFullPath(scriptPath));
+            string full = Path.GetFullPath(scriptPath);
+            lock (_lock)
+            {
+                // 修改 default.js 时需清空全部游戏缓存，让串联的 DefaultEngine 同步热重载
+                if (string.Equals(full, Path.GetFullPath(DefaultScriptPath), StringComparison.OrdinalIgnoreCase))
+                    _cache.Clear();
+                else
+                    _cache.Remove(full);
+            }
         }
 
         public static void StartWatcher()
@@ -6396,11 +7618,8 @@ namespace LunaShell
                 };
                 FileSystemEventHandler invalidate = (_, e) =>
                 {
-                    lock (_lock)
-                    {
-                        if (e != null && !string.IsNullOrEmpty(e.FullPath)) _cache.Remove(e.FullPath);
-                        else _cache.Clear();
-                    }
+                    if (e != null && !string.IsNullOrEmpty(e.FullPath)) InvalidateCache(e.FullPath);
+                    else lock (_lock) _cache.Clear();
                     AppLog.Write($"[TextScript] 检测到脚本变更，已热重载: {e?.Name}");
                 };
                 _watcher.Changed += invalidate;
@@ -6424,6 +7643,9 @@ namespace LunaShell
             return engine;
         }
 
+        internal static bool HasFunction(Engine engine, string name) =>
+            engine != null && engine.Evaluate($"typeof {name} === 'function'").AsBoolean();
+
         internal static TextProcessResult EvaluateProcess(Engine engine, TextScriptInput input)
         {
             engine.Constraints.Reset();
@@ -6444,11 +7666,122 @@ namespace LunaShell
             return JsonSerializer.Deserialize<TextProcessResult>(json) ?? new TextProcessResult { text = input.raw ?? "" };
         }
 
+        internal static TextProcessResult EvaluateHook(Engine engine, string fnName, TextScriptInput input, string fallbackSpeaker, string fallbackText)
+        {
+            engine.Constraints.Reset();
+            engine.SetValue("__in", input);
+            string json = engine.Evaluate($$"""
+(function(){
+  var fn = typeof {{fnName}} === 'function' ? {{fnName}} : null;
+  if (!fn) return JSON.stringify({ drop: false, speaker: __in.speaker || '', text: __in.text || '' });
+  var r = fn({
+    raw: __in.raw, hookName: __in.hookName, hookCode: __in.hookCode, exe: __in.exe,
+    gameTitle: __in.gameTitle, prevRaw: __in.prevRaw, prevText: __in.prevText,
+    prevSpeaker: __in.prevSpeaker, speakerHint: __in.speakerHint,
+    autoExtractSpeaker: __in.autoExtractSpeaker,
+    speaker: __in.speaker, text: __in.text, state: __state
+  });
+  if (r == null) return JSON.stringify({ drop: true, speaker: '', text: '' });
+  if (typeof r === 'string') return JSON.stringify({ drop: false, speaker: __in.speaker || '', text: r });
+  return JSON.stringify({
+    drop: !!r.drop,
+    speaker: r.speaker !== undefined && r.speaker !== null ? String(r.speaker) : (__in.speaker || ''),
+    text: r.text !== undefined && r.text !== null ? String(r.text) : (__in.text || '')
+  });
+})()
+""").AsString();
+            return JsonSerializer.Deserialize<TextProcessResult>(json) ?? new TextProcessResult { speaker = fallbackSpeaker, text = fallbackText };
+        }
+
+        internal static TextProcessResult ExecutePipeline(
+            Engine defaultEngine,
+            Engine gameEngine,
+            bool hasPre,
+            bool hasProcess,
+            bool hasPost,
+            TextScriptInput input)
+        {
+            string originalRaw = input.raw ?? "";
+            string procRaw = originalRaw;
+            string procSpeakerHint = input.speakerHint ?? "";
+
+            if (gameEngine != null && hasPre)
+            {
+                input.speaker = procSpeakerHint;
+                input.text = procRaw;
+                var pre = EvaluateHook(gameEngine, "preProcess", input, procSpeakerHint, procRaw);
+                if (pre.drop) return new TextProcessResult { drop = true };
+                procRaw = pre.text ?? procRaw;
+                if (!string.IsNullOrWhiteSpace(pre.speaker))
+                    procSpeakerHint = pre.speaker;
+            }
+
+            Engine procEngine = (gameEngine != null && hasProcess) ? gameEngine : defaultEngine;
+            TextProcessResult res;
+            if (procEngine != null)
+            {
+                input.raw = procRaw;
+                input.speakerHint = procSpeakerHint;
+                res = EvaluateProcess(procEngine, input);
+            }
+            else
+            {
+                res = new TextProcessResult { drop = false, speaker = procSpeakerHint, text = procRaw.Trim() };
+            }
+
+            if (res.drop || string.IsNullOrWhiteSpace(res.text))
+                return res;
+
+            if (gameEngine != null && hasPost)
+            {
+                input.raw = originalRaw;
+                input.speakerHint = procSpeakerHint;
+                input.speaker = res.speaker ?? "";
+                input.text = res.text ?? "";
+                res = EvaluateHook(gameEngine, "postProcess", input, res.speaker ?? "", res.text ?? "");
+            }
+            return res;
+        }
+
+        internal static string ReadDefaultScriptCode()
+        {
+            EnsureDefaultScript();
+            return File.Exists(DefaultScriptPath) ? File.ReadAllText(DefaultScriptPath, Utf8NoBom) : DefaultScriptContent;
+        }
+
         private static ScriptRuntime BuildRuntime(string scriptPath)
         {
             var rt = new ScriptRuntime();
-            try { rt.Engine = CreateCompiledEngine(File.ReadAllText(scriptPath, Utf8NoBom)); }
-            catch (Exception ex) { AppLog.Write($"[TextScript Load Error] {Path.GetFileName(scriptPath)}: {ex.Message}"); }
+            bool isDefault = string.Equals(Path.GetFullPath(scriptPath), Path.GetFullPath(DefaultScriptPath), StringComparison.OrdinalIgnoreCase);
+            try
+            {
+                var compiled = CreateCompiledEngine(File.ReadAllText(scriptPath, Utf8NoBom));
+                if (isDefault)
+                {
+                    rt.DefaultEngine = compiled;
+                }
+                else
+                {
+                    rt.Engine = compiled;
+                    rt.HasPreProcess = HasFunction(compiled, "preProcess");
+                    rt.HasProcess = HasFunction(compiled, "process");
+                    rt.HasPostProcess = HasFunction(compiled, "postProcess");
+                    if (!rt.HasProcess)
+                    {
+                        try { rt.DefaultEngine = CreateCompiledEngine(ReadDefaultScriptCode()); }
+                        catch (Exception dex) { AppLog.Write($"[TextScript Default Load Error] {dex.Message}"); }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[TextScript Load Error] {Path.GetFileName(scriptPath)}: {ex.Message}");
+                if (!isDefault)
+                {
+                    try { rt.DefaultEngine = CreateCompiledEngine(ReadDefaultScriptCode()); }
+                    catch { }
+                }
+            }
             return rt;
         }
 
@@ -6463,7 +7796,7 @@ namespace LunaShell
                     rt = BuildRuntime(scriptPath);
                     _cache[scriptPath] = rt;
                 }
-                if (rt.Engine == null)
+                if (rt.Engine == null && rt.DefaultEngine == null)
                 {
                     var fb = new TextProcessResult { drop = false, speaker = speakerHint, text = (rawText ?? "").Trim() };
                     if (string.IsNullOrWhiteSpace(fb.speaker) && SharedWebViewEnv.Config.AutoExtractSpeaker &&
@@ -6476,19 +7809,25 @@ namespace LunaShell
 
                 try
                 {
-                    var res = EvaluateProcess(rt.Engine, new TextScriptInput
-                    {
-                        raw = rawText ?? "",
-                        hookName = hookName ?? "",
-                        hookCode = hookCode ?? "",
-                        exe = exeName ?? (game?.ExeName ?? ""),
-                        gameTitle = game?.Title ?? "",
-                        prevRaw = rt.PrevRaw,
-                        prevText = rt.PrevText,
-                        prevSpeaker = rt.PrevSpeaker,
-                        speakerHint = speakerHint,
-                        autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
-                    });
+                    var res = ExecutePipeline(
+                        rt.DefaultEngine,
+                        rt.Engine,
+                        rt.HasPreProcess,
+                        rt.HasProcess,
+                        rt.HasPostProcess,
+                        new TextScriptInput
+                        {
+                            raw = rawText ?? "",
+                            hookName = hookName ?? "",
+                            hookCode = hookCode ?? "",
+                            exe = exeName ?? (game?.ExeName ?? ""),
+                            gameTitle = game?.Title ?? "",
+                            prevRaw = rt.PrevRaw,
+                            prevText = rt.PrevText,
+                            prevSpeaker = rt.PrevSpeaker,
+                            speakerHint = speakerHint,
+                            autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
+                        });
                     rt.PrevRaw = rawText ?? "";
 
                     if (!res.drop && !string.IsNullOrWhiteSpace(res.text) && string.IsNullOrWhiteSpace(res.speaker))
@@ -6544,6 +7883,8 @@ namespace LunaShell
         public string prevSpeaker { get; set; } = "";
         public string speakerHint { get; set; } = "";
         public bool autoExtractSpeaker { get; set; } = true;
+        public string speaker { get; set; } = "";
+        public string text { get; set; } = "";
     }
 
     public class TextProcessResult
@@ -6556,6 +7897,10 @@ namespace LunaShell
     internal class ScriptRuntime
     {
         public Engine Engine;
+        public Engine DefaultEngine;
+        public bool HasPreProcess;
+        public bool HasProcess;
+        public bool HasPostProcess;
         public string PrevRaw = "";
         public string PrevText = "";
         public string PrevSpeaker = "";
@@ -6685,6 +8030,23 @@ function process(ctx) {
 }
 ";
 
+        public const string GameScriptTemplate = @"// 游戏专属脚本（自动与 scripts/default.js 串联执行，保存即热重载）
+// 执行管线：
+//   1. preProcess(ctx)            -> 预处理裸文本（清洗控制符/注音/多轮回文），返回 { text } 或 { drop: true }
+//   2. default.js 的 process(ctx) -> 自动复用通用去重、滚动重叠剥离、说话人提取
+//   3. postProcess(ctx)           -> 后处理最终结果（改人名映射、格式化、过滤），返回 { speaker, text } 或 { drop: true }
+//
+// 如需完全绕过 default.js 自行接管，直接定义 function process(ctx) { ... } 即可。
+
+function preProcess(ctx) {
+  return { text: ctx.raw };
+}
+
+// function postProcess(ctx) {
+//   return { speaker: ctx.speaker, text: ctx.text };
+// }
+";
+
         public static string CleanSpeakerName(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return "";
@@ -6777,8 +8139,9 @@ namespace LunaShell
             error = "";
             try
             {
-                var engine = TextScriptEngine.CreateCompiledEngine(scriptCode);
-                return TextScriptEngine.EvaluateProcess(engine, new TextScriptInput
+                bool isGameScript = game != null && game.Id > 0;
+                var compiled = TextScriptEngine.CreateCompiledEngine(scriptCode);
+                var input = new TextScriptInput
                 {
                     raw = rawText ?? "",
                     hookName = hookName ?? "",
@@ -6786,7 +8149,16 @@ namespace LunaShell
                     exe = game?.ExeName ?? "",
                     gameTitle = game?.Title ?? "",
                     autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
-                });
+                };
+
+                if (!isGameScript)
+                    return TextScriptEngine.EvaluateProcess(compiled, input);
+
+                bool hasPre = TextScriptEngine.HasFunction(compiled, "preProcess");
+                bool hasProcess = TextScriptEngine.HasFunction(compiled, "process");
+                bool hasPost = TextScriptEngine.HasFunction(compiled, "postProcess");
+                var defaultEngine = hasProcess ? null : TextScriptEngine.CreateCompiledEngine(TextScriptEngine.ReadDefaultScriptCode());
+                return TextScriptEngine.ExecutePipeline(defaultEngine, compiled, hasPre, hasProcess, hasPost, input);
             }
             catch (Exception ex)
             {
@@ -6800,8 +8172,16 @@ namespace LunaShell
             if (game == null || game.Id <= 0) return (0, 0, "未选择有效游戏");
             try
             {
-                var engine = TextScriptEngine.CreateCompiledEngine(scriptCode);
+                var compiled = TextScriptEngine.CreateCompiledEngine(scriptCode);
+                bool hasPre = TextScriptEngine.HasFunction(compiled, "preProcess");
+                bool hasProcess = TextScriptEngine.HasFunction(compiled, "process");
+                bool hasPost = TextScriptEngine.HasFunction(compiled, "postProcess");
+                var defaultEngine = hasProcess ? null : TextScriptEngine.CreateCompiledEngine(TextScriptEngine.ReadDefaultScriptCode());
+
                 var rows = LineDb.QueryLinesForGameAsc(game.Id);
+                var deduper = SharedWebViewEnv.Config.EnableDbDedup
+                    ? new LineDeduper(SharedWebViewEnv.Config.DbDedupWindow)
+                    : null;
                 string prevRaw = "", prevText = "", prevSpeaker = "";
                 var updates = new List<(long id, string speaker, string text)>(rows.Count);
                 var deletes = new List<long>();
@@ -6809,31 +8189,38 @@ namespace LunaShell
                 foreach (var row in rows)
                 {
                     string rawInput = !string.IsNullOrEmpty(row.RawText) ? row.RawText : row.Text;
-                    var res = TextScriptEngine.EvaluateProcess(engine, new TextScriptInput
-                    {
-                        raw = rawInput ?? "",
-                        hookName = row.HookName ?? "",
-                        hookCode = row.HookCode ?? "",
-                        exe = game.ExeName ?? "",
-                        gameTitle = game.Title ?? "",
-                        prevRaw = prevRaw,
-                        prevText = prevText,
-                        prevSpeaker = prevSpeaker,
-                        speakerHint = row.SpeakerHint ?? "",
-                        autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
-                    });
+                    var res = TextScriptEngine.ExecutePipeline(
+                        defaultEngine,
+                        compiled,
+                        hasPre,
+                        hasProcess,
+                        hasPost,
+                        new TextScriptInput
+                        {
+                            raw = rawInput ?? "",
+                            hookName = row.HookName ?? "",
+                            hookCode = row.HookCode ?? "",
+                            exe = game.ExeName ?? "",
+                            gameTitle = game.Title ?? "",
+                            prevRaw = prevRaw,
+                            prevText = prevText,
+                            prevSpeaker = prevSpeaker,
+                            speakerHint = row.SpeakerHint ?? "",
+                            autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
+                        });
                     prevRaw = rawInput ?? "";
                     string sp = (res.speaker ?? "").Trim();
                     if (string.IsNullOrEmpty(sp) && !string.IsNullOrWhiteSpace(row.SpeakerHint))
                         sp = TextScriptEngine.CleanSpeakerName(row.SpeakerHint);
                     string tx = (res.text ?? "").Trim();
-                    if (res.drop || string.IsNullOrWhiteSpace(tx))
+                    if (res.drop || string.IsNullOrWhiteSpace(tx) || (deduper != null && deduper.IsDuplicate(sp, tx, out _)))
                     {
                         deletes.Add(row.Id);
                     }
                     else
                     {
                         updates.Add((row.Id, sp, tx));
+                        deduper?.Remember(sp, tx);
                         prevText = tx;
                         prevSpeaker = sp;
                     }
@@ -8617,6 +10004,7 @@ namespace LunaShell
             c.TypewriterEnabled = TypewriterBox.IsChecked == true;
             c.TypewriterFade = TypewriterFadeBox.IsChecked == true;
             c.TypewriterIncremental = TypewriterIncBox.IsChecked == true;
+            c.EnableDbDedup = DbDedupBox.IsChecked == true;
             c.AutoAttachLaunchedGame = AutoAttachBox.IsChecked == true;
             c.MagpieKeepOverlayAbove = MagpieKeepAboveBox.IsChecked == true;
             c.AutoScaleWithMagpie = AutoScaleMagpieBox.IsChecked == true;
@@ -9353,6 +10741,56 @@ namespace LunaShell
             _history.Clear(gid);
         }
 
+        private async void HistDedup_Click(object sender, RoutedEventArgs e)
+        {
+            long? gid = SelectedHistoryGameId();
+            string scope = gid.HasValue ? $"「{(HistGameFilterBox.SelectedItem as GameRecord)?.Title}」" : "全部游戏";
+            int win = Math.Clamp(SharedWebViewEnv.Config.DbDedupWindow, 20, 2000);
+            HistDedupBtn.IsEnabled = false;
+            try
+            {
+                var hits = await System.Threading.Tasks.Task.Run(() =>
+                    gid.HasValue
+                        ? LineDeduper.ScanGameDuplicates(gid.Value, win)
+                        : LineDeduper.ScanAllGamesDuplicates(win));
+
+                if (hits.Count == 0)
+                {
+                    MessageBox.Show($"{scope} 未检测到重复或历史回放台词。", "LunaShell 去重清洗", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                string samples = string.Join("\n", hits.Take(4).Select(h =>
+                {
+                    string pv = (h.Line.Text ?? "").Replace("\r", "").Replace("\n", " ");
+                    if (pv.Length > 42) pv = pv.Substring(0, 42) + "…";
+                    return $"• [{h.Reason}] {pv}";
+                }));
+                var confirm = MessageBox.Show(
+                    $"在 {scope} 中检测到 {hits.Count} 条疑似历史回放/重复台词，是否从数据库删除？\n\n示例：\n{samples}",
+                    "LunaShell 去重清洗",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+                if (confirm != MessageBoxResult.Yes) return;
+
+                var delIds = hits.Select(h => h.Line.Id).ToList();
+                await System.Threading.Tasks.Task.Run(() =>
+                    LineDb.ApplyBatchChanges(Array.Empty<(long, string, string)>(), delIds));
+                _history.LoadFromDb();
+                RefreshGamesList();
+                AppLog.Write($"[DB去重] 已清洗 {scope}: 删除 {delIds.Count} 条重复/历史回放台词");
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[DB去重失败] {ex.Message}");
+                MessageBox.Show(ex.Message, "去重清洗失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                HistDedupBtn.IsEnabled = true;
+            }
+        }
+
         private void HistExport_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new SaveFileDialog { Filter = "Text File|*.txt", FileName = $"lunashell_history_{DateTime.Now:yyyyMMdd_HHmm}.txt" };
@@ -9587,6 +11025,42 @@ namespace LunaShell
                 UpdateStatusBar();
             }
         }
+
+        private static void CopyToClipboard(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            try { Clipboard.SetText(text); } catch { }
+        }
+
+        private void ProcList_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Handled || Keyboard.Modifiers != ModifierKeys.Control || e.Key != Key.C) return;
+            if (ProcList.SelectedItem is WindowProcessInfo proc)
+            {
+                e.Handled = true;
+                CopyToClipboard(proc.Display);
+            }
+        }
+
+        private void ProcCopyDisplay_Click(object sender, RoutedEventArgs e) { if (ProcList.SelectedItem is WindowProcessInfo p) CopyToClipboard(p.Display); }
+        private void ProcCopyExeName_Click(object sender, RoutedEventArgs e) { if (ProcList.SelectedItem is WindowProcessInfo p) CopyToClipboard(p.ExeName); }
+        private void ProcCopyExePath_Click(object sender, RoutedEventArgs e) { if (ProcList.SelectedItem is WindowProcessInfo p) CopyToClipboard(p.ExePath); }
+        private void ProcCopyPid_Click(object sender, RoutedEventArgs e) { if (ProcList.SelectedItem is WindowProcessInfo p) CopyToClipboard(p.Pid.ToString()); }
+
+        private void ThreadList_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Handled || e.OriginalSource is TextBox) return;
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C && ThreadList.SelectedItem is HookThreadItem item)
+            {
+                e.Handled = true;
+                CopyToClipboard($"{item.HookName}\t{item.HookCode}\t{item.LatestText}");
+            }
+        }
+
+        private void ThreadCopyCode_Click(object sender, RoutedEventArgs e) { if (ThreadList.SelectedItem is HookThreadItem t) CopyToClipboard(t.HookCode); }
+        private void ThreadCopyName_Click(object sender, RoutedEventArgs e) { if (ThreadList.SelectedItem is HookThreadItem t) CopyToClipboard(t.HookName); }
+        private void ThreadCopyText_Click(object sender, RoutedEventArgs e) { if (ThreadList.SelectedItem is HookThreadItem t) CopyToClipboard(t.LatestText); }
+        private void ThreadCopyRow_Click(object sender, RoutedEventArgs e) { if (ThreadList.SelectedItem is HookThreadItem t) CopyToClipboard($"{t.HookName}\t{t.HookCode}\t{t.LatestText}"); }
     }
 }
 ```
@@ -9666,14 +11140,33 @@ namespace LunaShell
             ScriptTestRun_Click(this, null);
         }
 
+        private bool _updatingScriptCombo;
+
+        private static string FormatShortScriptPath(string fullPath)
+        {
+            if (string.IsNullOrEmpty(fullPath)) return "";
+            string baseDir = AppContext.BaseDirectory;
+            return fullPath.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase)
+                ? fullPath.Substring(baseDir.Length).TrimStart('\\', '/')
+                : fullPath;
+        }
+
         private void RefreshScriptGamesCombo()
         {
             if (ScriptGameBox == null) return;
             long prevId = (ScriptGameBox.SelectedItem as GameRecord)?.Id ?? (_attachedGameRecord?.Id ?? (_selectedGame?.Id ?? 0));
             var opts = new List<GameRecord> { new GameRecord { Id = 0, Title = "默认脚本 (default.js)" } };
             opts.AddRange(_games);
-            ScriptGameBox.ItemsSource = opts;
-            ScriptGameBox.SelectedItem = opts.FirstOrDefault(x => x.Id == prevId) ?? opts[0];
+            _updatingScriptCombo = true;
+            try
+            {
+                ScriptGameBox.ItemsSource = opts;
+                ScriptGameBox.SelectedItem = opts.FirstOrDefault(x => x.Id == prevId) ?? opts[0];
+            }
+            finally
+            {
+                _updatingScriptCombo = false;
+            }
             LoadSelectedScriptIntoEditor();
         }
 
@@ -9685,14 +11178,25 @@ namespace LunaShell
             var g = SelectedScriptGame();
             string path = TextScriptEngine.GetGameScriptPath(g, false);
             bool hasCustom = TextScriptEngine.HasGameCustomScript(g);
-            ScriptPathLabel.Text = (g != null && !hasCustom)
-                ? $"{TextScriptEngine.GetGameScriptCandidatePath(g)}（当前继承 default.js，保存后创建专属脚本）"
-                : path;
+            if (g != null && !hasCustom)
+            {
+                string cand = TextScriptEngine.GetGameScriptCandidatePath(g);
+                ScriptPathLabel.Text = $"{FormatShortScriptPath(cand)}（将与 default.js 串联执行，保存后创建）";
+                ScriptPathLabel.ToolTip = cand;
+                ScriptCodeBox.Text = TextScriptEngine.GameScriptTemplate;
+                return;
+            }
+            ScriptPathLabel.Text = FormatShortScriptPath(path);
+            ScriptPathLabel.ToolTip = path;
             try { ScriptCodeBox.Text = File.Exists(path) ? File.ReadAllText(path, new UTF8Encoding(false)) : TextScriptEngine.DefaultScriptContent; }
             catch { ScriptCodeBox.Text = TextScriptEngine.DefaultScriptContent; }
         }
 
-        private void ScriptGameBox_SelectionChanged(object sender, SelectionChangedEventArgs e) { if (_ready) LoadSelectedScriptIntoEditor(); }
+        private void ScriptGameBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready || _updatingScriptCombo) return;
+            LoadSelectedScriptIntoEditor();
+        }
 
         private void ScriptSave_Click(object sender, RoutedEventArgs e)
         {
@@ -9703,7 +11207,8 @@ namespace LunaShell
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, ScriptCodeBox.Text ?? "", new UTF8Encoding(false));
                 TextScriptEngine.InvalidateCache(path);
-                ScriptPathLabel.Text = path;
+                ScriptPathLabel.Text = FormatShortScriptPath(path);
+                ScriptPathLabel.ToolTip = path;
                 AppLog.Write($"已保存并热重载脚本: {Path.GetFileName(path)}");
                 ScriptTestRun_Click(this, null);
             }
@@ -9884,6 +11389,7 @@ namespace LunaShell
             TypewriterBox.IsChecked = c.TypewriterEnabled;
             TypewriterFadeBox.IsChecked = c.TypewriterFade;
             TypewriterIncBox.IsChecked = c.TypewriterIncremental;
+            DbDedupBox.IsChecked = c.EnableDbDedup;
             AutoAttachBox.IsChecked = c.AutoAttachLaunchedGame;
 
             LeProcBox.Text = string.IsNullOrWhiteSpace(c.LeProcPath) ? GameLauncher.DetectLeProcPath() : c.LeProcPath;
@@ -10907,7 +12413,19 @@ namespace LunaShell
                         <Border Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
                             <ListBox x:Name="ProcList" Background="Transparent" BorderThickness="0" Padding="2"
                                      ItemContainerStyle="{StaticResource JbListBoxItem}"
-                                     DisplayMemberPath="Display" MouseDoubleClick="ProcList_MouseDoubleClick" />
+                                     DisplayMemberPath="Display" MouseDoubleClick="ProcList_MouseDoubleClick"
+                                     KeyDown="ProcList_KeyDown">
+                                <ListBox.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}" Foreground="{StaticResource JbText}" BorderBrush="{StaticResource JbBorder}">
+                                        <MenuItem Header="附加选中进程" Click="AttachProc_Click" />
+                                        <Separator />
+                                        <MenuItem Header="复制进程信息 (Ctrl+C)" Click="ProcCopyDisplay_Click" />
+                                        <MenuItem Header="复制进程名" Click="ProcCopyExeName_Click" />
+                                        <MenuItem Header="复制 EXE 路径" Click="ProcCopyExePath_Click" />
+                                        <MenuItem Header="复制 PID" Click="ProcCopyPid_Click" />
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                            </ListBox>
                         </Border>
                     </DockPanel>
 
@@ -10928,7 +12446,18 @@ namespace LunaShell
                         </DockPanel>
 
                         <Border Grid.Row="1" Background="{StaticResource JbBgInput}" BorderBrush="{StaticResource JbBorder}" BorderThickness="1" CornerRadius="6">
-                            <ListView x:Name="ThreadList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource JbListViewItem}">
+                            <ListView x:Name="ThreadList" Background="Transparent" BorderThickness="0"
+                                      ItemContainerStyle="{StaticResource JbListViewItem}"
+                                      KeyDown="ThreadList_KeyDown">
+                                <ListView.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}" Foreground="{StaticResource JbText}" BorderBrush="{StaticResource JbBorder}">
+                                        <MenuItem Header="复制 Hook 代码" Click="ThreadCopyCode_Click" />
+                                        <MenuItem Header="复制 Hook 名称" Click="ThreadCopyName_Click" />
+                                        <MenuItem Header="复制最新裸文本" Click="ThreadCopyText_Click" />
+                                        <Separator />
+                                        <MenuItem Header="复制整行信息 (Ctrl+C)" Click="ThreadCopyRow_Click" />
+                                    </ContextMenu>
+                                </ListView.ContextMenu>
                                 <ListView.View>
                                     <GridView>
                                         <GridViewColumn Header="显示" Width="46">
@@ -10945,9 +12474,27 @@ namespace LunaShell
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
-                                        <GridViewColumn Header="HOOK" Width="100" DisplayMemberBinding="{Binding HookName}" />
-                                        <GridViewColumn Header="代码" Width="105" DisplayMemberBinding="{Binding HookCode}" />
-                                        <GridViewColumn Header="最新裸文本" Width="340" DisplayMemberBinding="{Binding LatestText}" />
+                                        <GridViewColumn Header="HOOK" Width="100">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBox Style="{StaticResource JbReadOnlyText}" Text="{Binding HookName, Mode=OneWay}" ToolTip="{Binding HookName}" />
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                        <GridViewColumn Header="代码" Width="105">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBox Style="{StaticResource JbReadOnlyText}" Text="{Binding HookCode, Mode=OneWay}" ToolTip="{Binding HookCode}" />
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                        <GridViewColumn Header="最新裸文本" Width="340">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBox Style="{StaticResource JbReadOnlyText}" Text="{Binding LatestText, Mode=OneWay}" ToolTip="{Binding LatestText}" />
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -10973,12 +12520,12 @@ namespace LunaShell
                                 <Button DockPanel.Dock="Right" Content="在脚本台调试" Style="{StaticResource JbBtn}" Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center" Click="HookTestScript_Click" />
                                 <StackPanel>
                                     <DockPanel>
-                                        <TextBlock DockPanel.Dock="Left" Text="最新裸文本: " Foreground="{StaticResource JbTextMuted}" FontSize="11" />
-                                        <TextBlock x:Name="TbLiveRaw" Text="-" Foreground="#A5ABB6" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock DockPanel.Dock="Left" Text="最新裸文本: " Foreground="{StaticResource JbTextMuted}" FontSize="11" VerticalAlignment="Center" />
+                                        <TextBox x:Name="TbLiveRaw" Style="{StaticResource JbReadOnlyText}" Text="-" Foreground="#A5ABB6" FontSize="11" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                                     </DockPanel>
                                     <DockPanel Margin="0,2,0,0">
-                                        <TextBlock DockPanel.Dock="Left" Text="入库最终句: " Foreground="{StaticResource JbAccent}" FontSize="11.5" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="TbLiveFinal" Text="-" Foreground="{StaticResource JbText}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock DockPanel.Dock="Left" Text="入库最终句: " Foreground="{StaticResource JbAccent}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBox x:Name="TbLiveFinal" Style="{StaticResource JbReadOnlyText}" Text="-" Foreground="{StaticResource JbText}" FontSize="11.5" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                                     </DockPanel>
                                 </StackPanel>
                             </DockPanel>
@@ -11012,6 +12559,7 @@ namespace LunaShell
                             <Button Content="查词" Style="{StaticResource JbPrimaryBtn}" Margin="6,0,0,0" Click="HistLookup_Click" />
                             <Button Content="推到悬浮窗" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistPush_Click" />
                             <Button Content="导出TXT" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistExport_Click" />
+                            <Button x:Name="HistDedupBtn" Content="去重清洗" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="HistDedup_Click" ToolTip="基于已存数据库检测并清理历史窗口回放与多句合并重复行" />
                             <Button Content="清空" Style="{StaticResource JbDangerBtn}" Margin="6,0,0,0" Click="HistClear_Click" />
                         </StackPanel>
                         <TextBox x:Name="HistFilterBox" Style="{StaticResource JbTextBox}" TextChanged="HistFilterBox_TextChanged" ToolTip="搜索 SQLite 台词数据库..." />
@@ -11295,7 +12843,8 @@ namespace LunaShell
                         </DockPanel>
                         <CheckBox x:Name="TypewriterBox" Style="{StaticResource JbCheckBox}" Content="启用打字机动画" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="TypewriterFadeBox" Style="{StaticResource JbCheckBox}" Content="逐字淡入效果" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
-                        <CheckBox x:Name="TypewriterIncBox" Style="{StaticResource JbCheckBox}" Content="增量续写（分段吐字时不从头重打）" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="TypewriterIncBox" Style="{StaticResource JbCheckBox}" Content="增量续写（分段吐字时不从头重打）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="DbDedupBox" Style="{StaticResource JbCheckBox}" Content="启用基于数据库的自动去重（拦截历史窗口回放 / 多句合并回文）" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 

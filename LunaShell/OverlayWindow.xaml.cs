@@ -102,6 +102,8 @@ namespace LunaShell
                 RenderSubtitle("", "LunaShell 已就绪 · 点 ▤ 启动或附加游戏", allowTypewriter: false);
 
                 _hook.InitHost64();
+                if (SharedWebViewEnv.Config.SudachiEnabled)
+                    JapaneseTokenizerService.WarmupInBackground(() => Dispatcher.BeginInvoke(() => _wbWin?.UpdateSudachiStatusUI()));
                 _ = Task.Delay(600).ContinueWith(delayTask =>
                 {
                     _ = Dispatcher.BeginInvoke(() =>

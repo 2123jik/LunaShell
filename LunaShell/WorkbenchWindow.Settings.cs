@@ -69,6 +69,10 @@ namespace LunaShell
             TypewriterFadeBox.IsChecked = c.TypewriterFade;
             TypewriterIncBox.IsChecked = c.TypewriterIncremental;
             DbDedupBox.IsChecked = c.EnableDbDedup;
+            SudachiEnabledBox.IsChecked = c.SudachiEnabled;
+            OverlayClickLookupBox.IsChecked = c.OverlayClickLookup;
+            SudachiDictPathBox.Text = c.SudachiDictPath ?? "";
+            UpdateSudachiStatusUI();
             AutoAttachBox.IsChecked = c.AutoAttachLaunchedGame;
 
             LeProcBox.Text = string.IsNullOrWhiteSpace(c.LeProcPath) ? GameLauncher.DetectLeProcPath() : c.LeProcPath;

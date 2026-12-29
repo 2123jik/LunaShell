@@ -354,7 +354,7 @@ namespace LunaShell
             YomitanView.CoreWebView2.Navigate(targetUrl);
         }
 
-        public async Task LookupAsync(string word, long gameHwnd)
+        public async Task LookupAsync(string word, long gameHwnd, string displayBadgeHint = null)
         {
             if (gameHwnd != 0) _lastGameHwnd = gameHwnd;
             word = (word ?? "").Trim();
@@ -396,7 +396,7 @@ namespace LunaShell
                 return;
             }
 
-            DictWordBadge.Text = $"查词: {word}";
+            DictWordBadge.Text = string.IsNullOrWhiteSpace(displayBadgeHint) ? $"查词: {word}" : $"查词: {displayBadgeHint}";
             await QueryYomitanAsync(word);
 
             if (SharedWebViewEnv.Config.AutoWebSearchOnLookup)

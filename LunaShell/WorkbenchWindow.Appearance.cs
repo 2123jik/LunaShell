@@ -41,12 +41,21 @@ namespace LunaShell
             c.TypewriterFade = TypewriterFadeBox.IsChecked == true;
             c.TypewriterIncremental = TypewriterIncBox.IsChecked == true;
             c.EnableDbDedup = DbDedupBox.IsChecked == true;
+            c.SudachiEnabled = SudachiEnabledBox.IsChecked == true;
+            c.OverlayClickLookup = OverlayClickLookupBox.IsChecked == true;
             c.AutoAttachLaunchedGame = AutoAttachBox.IsChecked == true;
             c.MagpieKeepOverlayAbove = MagpieKeepAboveBox.IsChecked == true;
             c.AutoScaleWithMagpie = AutoScaleMagpieBox.IsChecked == true;
             c.MagpieRestoreOnBack = MagpieRestoreBackBox.IsChecked == true;
             SharedWebViewEnv.SaveConfig();
             _onStyleUpdated?.Invoke();
+            if (ReferenceEquals(sender, SudachiEnabledBox))
+            {
+                if (c.SudachiEnabled)
+                    JapaneseTokenizerService.WarmupInBackground(() => Dispatcher.BeginInvoke(UpdateSudachiStatusUI));
+                else
+                    UpdateSudachiStatusUI();
+            }
             if (ReferenceEquals(sender, GlobalHotkeyBox))
                 _onHotkeySettingChanged?.Invoke();
         }

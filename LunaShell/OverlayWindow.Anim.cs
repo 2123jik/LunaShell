@@ -17,6 +17,9 @@ namespace LunaShell
         private string _twLastRendered = "";
         private readonly List<string> _twClusters = new List<string>();
         private int _twIndex;
+        private int _currentTextStartInDisplay;
+        private IReadOnlyList<JapaneseToken> _currentTokens = Array.Empty<JapaneseToken>();
+        private string _tokenizedForText = "";
 
         private Task LoadAnimScriptAsync(bool notify)
         {
@@ -24,21 +27,54 @@ namespace LunaShell
             return Task.CompletedTask;
         }
 
-        private static string FormatDisplayLine(string speaker, string text)
+        private static string FormatDisplayLine(string speaker, string text, out int textStartOffset)
         {
             string sp = (speaker ?? "").Trim();
             string tx = text ?? "";
-            if (string.IsNullOrEmpty(sp)) return tx;
+            if (string.IsNullOrEmpty(sp))
+            {
+                textStartOffset = 0;
+                return tx;
+            }
             string trimmed = tx.TrimStart();
-            if (trimmed.Length == 0) return sp;
+            if (trimmed.Length == 0)
+            {
+                textStartOffset = sp.Length;
+                return sp;
+            }
             bool startsWithBracket = trimmed[0] is '「' or '『' or '（' or '(' or '【' or '[';
+            textStartOffset = startsWithBracket ? sp.Length : sp.Length + 3;
             return startsWithBracket ? sp + tx : $"{sp} ｜ {tx}";
+        }
+
+        private void ScheduleTokenizeCurrentText(string rawDialogue)
+        {
+            _currentTokens = Array.Empty<JapaneseToken>();
+            _tokenizedForText = "";
+            if (string.IsNullOrEmpty(rawDialogue) || !SharedWebViewEnv.Config.SudachiEnabled)
+                return;
+
+            string captured = rawDialogue;
+            _ = Task.Run(() => JapaneseTokenizerService.Tokenize(captured)).ContinueWith(t =>
+            {
+                if (t.IsFaulted || t.IsCanceled) return;
+                var tokens = t.Result;
+                _ = Dispatcher.BeginInvoke(() =>
+                {
+                    if (!_exiting && string.Equals(_currentText, captured, StringComparison.Ordinal))
+                    {
+                        _currentTokens = tokens;
+                        _tokenizedForText = captured;
+                    }
+                });
+            });
         }
 
         private void RenderSubtitle(string speaker, string text, bool allowTypewriter)
         {
             StopTypewriter(false);
-            string full = FormatDisplayLine(speaker, text);
+            string full = FormatDisplayLine(speaker, text, out _currentTextStartInDisplay);
+            ScheduleTokenizeCurrentText(text ?? "");
             string prev = _twLastRendered;
             _twLastRendered = full;
             _twFullText = full;

@@ -103,6 +103,7 @@
                                      SelectionBrush="#803574F0"
                                      IsInactiveSelectionHighlightEnabled="True"
                                      PreviewMouseLeftButtonDown="SubtitleBox_PreviewMouseLeftButtonDown"
+                                     PreviewMouseLeftButtonUp="SubtitleBox_PreviewMouseLeftButtonUp"
                                      PreviewKeyDown="SubtitleBox_PreviewKeyDown"
                                      DataObject.Copying="SubtitleBox_Copying">
                                 <TextBox.ContextMenu>

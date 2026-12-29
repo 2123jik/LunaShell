@@ -26,6 +26,9 @@ namespace LunaShell
         public double LineHeight { get; set; } = 1.38;
         public bool TextShadow { get; set; } = true;
         public bool AutoExtractSpeaker { get; set; } = true;
+        public bool SudachiEnabled { get; set; } = true;
+        public bool OverlayClickLookup { get; set; } = true;
+        public string SudachiDictPath { get; set; } = "";
         public bool EnableDbDedup { get; set; } = true;
         public int DbDedupWindow { get; set; } = 500;
         public string MagpiePath { get; set; } = "";

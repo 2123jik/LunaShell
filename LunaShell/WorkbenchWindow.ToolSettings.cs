@@ -259,6 +259,33 @@ namespace LunaShell
         private void OpenDir_Click(object sender, RoutedEventArgs e) =>
             Process.Start(new ProcessStartInfo("explorer.exe", AppContext.BaseDirectory) { UseShellExecute = true });
 
+        public void UpdateSudachiStatusUI()
+        {
+            if (SudachiStatusText == null) return;
+            SudachiStatusText.Text = JapaneseTokenizerService.StatusMessage;
+        }
+
+        private void BrowseSudachiDict_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = "选择 Sudachi V1 词典文件 (system_core.dic)",
+                Filter = "Sudachi 词典 (*.dic)|*.dic"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            SudachiDictPathBox.Text = dlg.FileName;
+            SharedWebViewEnv.Config.SudachiDictPath = dlg.FileName;
+            SharedWebViewEnv.SaveConfig();
+            JapaneseTokenizerService.ReloadInBackground(() => Dispatcher.BeginInvoke(UpdateSudachiStatusUI));
+        }
+
+        private void ReloadSudachiDict_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.SudachiDictPath = (SudachiDictPathBox.Text ?? "").Trim();
+            SharedWebViewEnv.SaveConfig();
+            JapaneseTokenizerService.ReloadInBackground(() => Dispatcher.BeginInvoke(UpdateSudachiStatusUI));
+        }
+
         private void OpenLogDir_Click(object sender, RoutedEventArgs e)
         {
             string d = Path.Combine(AppContext.BaseDirectory, "logs");

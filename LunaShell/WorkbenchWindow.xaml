@@ -743,6 +743,19 @@
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 
+                        <TextBlock Text="Sudachi 日语分词与悬浮窗单击查词" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <CheckBox x:Name="SudachiEnabledBox" Style="{StaticResource JbCheckBox}" Content="启用 Sudachi 日语分词（V1 词典，查词时自动还原词干原形）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="OverlayClickLookupBox" Style="{StaticResource JbCheckBox}" Content="悬浮窗左键单击词汇直接查词（保留按住拖拽划词与 Alt+左键拖窗）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="Sudachi 词典" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="重新加载" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="ReloadSudachiDict_Click" />
+                            <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="BrowseSudachiDict_Click" />
+                            <TextBox x:Name="SudachiDictPathBox" Style="{StaticResource JbTextBox}" ToolTip="留空自动探测 data\sudachi\system_core.dic（需 SudachiDict V1 格式）" />
+                        </DockPanel>
+                        <TextBlock x:Name="SudachiStatusText" Text="状态: 检测中..." Foreground="{StaticResource JbTextMuted}" FontSize="11.5" Margin="130,0,0,16" TextWrapping="Wrap" />
+
+                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
+
                         <TextBlock Text="Locale Emulator 转区与启动器" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                         <DockPanel Margin="0,0,0,8">
                             <TextBlock Text="LEProc.exe 路径" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />

@@ -15,6 +15,9 @@ namespace LunaShell
 
         private DateTime _lastCopyLookupAt = DateTime.MinValue;
         private DateTime _subtitleActivatedWhileMagpieAt = DateTime.MinValue;
+        private bool _mouseDownInSubtitle;
+        private Point _mouseDownPoint;
+        private bool _mouseDownWasStoppingTypewriter;
 
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
@@ -45,7 +48,7 @@ namespace LunaShell
             SyncMagpieZOrderTick();
         }
 
-        private async Task DoLookupAsync(string word, bool skipClipboard = false)
+        private async Task DoLookupAsync(string word, bool skipClipboard = false, string displayBadgeHint = null)
         {
             word = (word ?? "").Trim();
             bool recentMagpieSelect = (DateTime.UtcNow - _subtitleActivatedWhileMagpieAt).TotalSeconds < 10;
@@ -67,7 +70,7 @@ namespace LunaShell
             }
             try
             {
-                await _dictWin.LookupAsync(word, _gameHwnd);
+                await _dictWin.LookupAsync(word, _gameHwnd, displayBadgeHint);
             }
             catch (Exception ex)
             {
@@ -138,12 +141,69 @@ namespace LunaShell
             if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
             {
                 e.Handled = true;
+                _mouseDownInSubtitle = false;
                 StartNativeDrag();
                 return;
             }
+            _mouseDownWasStoppingTypewriter = _twTimer.IsEnabled;
+            _mouseDownInSubtitle = true;
+            _mouseDownPoint = e.GetPosition(SubtitleBox);
             StopTypewriter(true);
             if (!IsActive) Activate();
             Keyboard.Focus(SubtitleBox);
+        }
+
+        private void SubtitleBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (!_mouseDownInSubtitle) return;
+            _mouseDownInSubtitle = false;
+
+            if (_mouseDownWasStoppingTypewriter || e.ClickCount > 1) return;
+            if (!SharedWebViewEnv.Config.SudachiEnabled || !SharedWebViewEnv.Config.OverlayClickLookup) return;
+            if (!string.IsNullOrEmpty(SubtitleBox.SelectedText)) return;
+
+            var upPoint = e.GetPosition(SubtitleBox);
+            if (Math.Abs(upPoint.X - _mouseDownPoint.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                Math.Abs(upPoint.Y - _mouseDownPoint.Y) > SystemParameters.MinimumVerticalDragDistance)
+                return;
+
+            string displayText = SubtitleBox.Text ?? "";
+            if (string.IsNullOrEmpty(displayText)) return;
+
+            int charIdx = SubtitleBox.GetCharacterIndexFromPoint(upPoint, snapToText: false);
+            if (charIdx < 0 || charIdx >= displayText.Length) return;
+
+            int textIdx = charIdx - _currentTextStartInDisplay;
+            if (textIdx < 0 || textIdx >= _currentText.Length) return;
+
+            if (!JapaneseTokenizerService.IsAvailable)
+            {
+                ShowToast(JapaneseTokenizerService.StatusMessage);
+                return;
+            }
+
+            var tokens = (_tokenizedForText == _currentText && _currentTokens.Count > 0)
+                ? _currentTokens
+                : JapaneseTokenizerService.Tokenize(_currentText);
+            _currentTokens = tokens;
+            _tokenizedForText = _currentText;
+
+            var token = JapaneseTokenizerService.FindTokenAt(tokens, textIdx);
+            if (token == null || token.IsSkippable) return;
+
+            int selStart = _currentTextStartInDisplay + token.Start;
+            int selLen = token.Length;
+            _ = Dispatcher.BeginInvoke(() =>
+            {
+                if (selStart >= 0 && selStart + selLen <= (SubtitleBox.Text?.Length ?? 0))
+                    SubtitleBox.Select(selStart, selLen);
+            });
+
+            string lookupWord = token.BestLookupForm;
+            string badgeHint = string.Equals(token.Surface, lookupWord, StringComparison.Ordinal)
+                ? null
+                : $"{token.Surface} → {lookupWord}";
+            _ = DoLookupAsync(lookupWord, skipClipboard: false, displayBadgeHint: badgeHint);
         }
 
         private void SubtitleBox_PreviewKeyDown(object sender, KeyEventArgs e)

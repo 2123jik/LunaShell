@@ -8,8 +8,10 @@ namespace LunaShell
     {
         private readonly int _windowSize;
         private readonly List<DeduperEntry> _recent = new List<DeduperEntry>();
-        private readonly Dictionary<string, int> _gramCounts = new Dictionary<string, int>(StringComparer.Ordinal);
-        private int _lastMatchedIndex = -1;
+        private readonly Dictionary<string, HashSet<long>> _gramSources = new Dictionary<string, HashSet<long>>(StringComparer.Ordinal);
+        private long _nextSeqId = 1;
+        private long _pendingScrollSeq = -1;
+        private long _activeScrollSeq = -1;
         private int _nonDupStreak;
 
         public LineDeduper(int windowSize = 500)
@@ -20,8 +22,10 @@ namespace LunaShell
         public void SeedFromDesc(IEnumerable<DbLine> rowsDesc)
         {
             _recent.Clear();
-            _gramCounts.Clear();
-            _lastMatchedIndex = -1;
+            _gramSources.Clear();
+            _nextSeqId = 1;
+            _pendingScrollSeq = -1;
+            _activeScrollSeq = -1;
             _nonDupStreak = 0;
             if (rowsDesc == null) return;
             foreach (var r in rowsDesc.Reverse())
@@ -37,10 +41,20 @@ namespace LunaShell
             string full = string.Concat(speaker ?? "", text ?? "");
             string fullCompact = LineTextNormalizer.Compact(full);
             string[] grams = LineTextNormalizer.BuildGrams(textCompact, fullCompact);
+            long seqId = _nextSeqId++;
+
             foreach (var g in grams)
-                _gramCounts[g] = _gramCounts.TryGetValue(g, out int cnt) ? cnt + 1 : 1;
+            {
+                if (!_gramSources.TryGetValue(g, out var set))
+                {
+                    set = new HashSet<long>();
+                    _gramSources[g] = set;
+                }
+                set.Add(seqId);
+            }
 
             _recent.Add(new DeduperEntry(
+                seqId,
                 fullCompact,
                 textCompact,
                 LineTextNormalizer.CountMeaningful(text),
@@ -53,20 +67,19 @@ namespace LunaShell
                 _recent.RemoveAt(0);
                 foreach (var g in evicted.Grams)
                 {
-                    if (_gramCounts.TryGetValue(g, out int cnt))
+                    if (_gramSources.TryGetValue(g, out var set))
                     {
-                        if (cnt <= 1) _gramCounts.Remove(g);
-                        else _gramCounts[g] = cnt - 1;
+                        set.Remove(evicted.SeqId);
+                        if (set.Count == 0) _gramSources.Remove(g);
                     }
                 }
-                if (_lastMatchedIndex >= 0) _lastMatchedIndex--;
             }
 
             if (resetScrollState)
             {
                 _nonDupStreak++;
                 if (_nonDupStreak >= 2)
-                    _lastMatchedIndex = -1;
+                    _activeScrollSeq = -1;
             }
         }
 
@@ -85,75 +98,78 @@ namespace LunaShell
             var latest = _recent[^1];
             if (latest.TextCompact == textCompact && (latest.FullCompact == fullCompact || string.IsNullOrEmpty(speaker)))
             {
-                MarkMatched(_recent.Count - 1);
+                _nonDupStreak = 0;
                 reason = "latest-exact";
                 return true;
             }
 
-            if (textMeaningful == 0) return false;
-
-            int recentStart = Math.Max(0, _recent.Count - 30);
-            for (int i = _recent.Count - 1; i >= 0; i--)
+            if (textMeaningful == 0)
             {
-                var e = _recent[i];
-                bool exact = e.TextCompact == textCompact || e.FullCompact == fullCompact || e.FullCompact == textCompact;
-                if (!exact) continue;
-
-                if (_lastMatchedIndex >= 0 && Math.Abs(i - _lastMatchedIndex) <= 4 && textMeaningful >= 2)
-                {
-                    MarkMatched(i);
-                    reason = "backlog-scroll";
-                    return true;
-                }
-                if (i >= recentStart && (textMeaningful >= 6 || (textMeaningful >= 5 && textCompact.Length >= 7)))
-                {
-                    MarkMatched(i);
-                    reason = "recent-replay";
-                    return true;
-                }
-                if (textMeaningful >= 12)
-                {
-                    MarkMatched(i);
-                    reason = "db-exact";
-                    return true;
-                }
+                _pendingScrollSeq = -1;
+                return false;
             }
 
-            if (LineDeduperMatcher.IsRepeatedKnownUnit(_recent, textCompact, out int repIdx, out reason) ||
-                (fullCompact != textCompact && LineDeduperMatcher.IsRepeatedKnownUnit(_recent, fullCompact, out repIdx, out reason)))
-            {
-                MarkMatched(repIdx);
+            if (TryMatchSequentialScroll(textCompact, fullCompact, textMeaningful, out reason))
                 return true;
-            }
 
-            string incoming = fullCompact;
-            var covered = new bool[incoming.Length];
-            if (LineDeduperMatcher.MatchBacklogCoverage(_recent, incoming, covered, out int covIdx, out reason))
-            {
-                MarkMatched(covIdx);
-                return true;
-            }
-
-            if (LineDeduperMatcher.MatchNgramCoverage(_gramCounts, incoming, covered, out reason))
+            if (LineDeduperMatcher.IsRepeatedKnownUnit(_recent, textCompact, out reason) ||
+                (fullCompact != textCompact && LineDeduperMatcher.IsRepeatedKnownUnit(_recent, fullCompact, out reason)))
             {
                 _nonDupStreak = 0;
                 return true;
             }
 
-            if (LineDeduperMatcher.MatchClippedFragment(_recent, textCompact, fullCompact, textMeaningful, out int clipIdx))
+            string incoming = fullCompact;
+            var covered = new bool[incoming.Length];
+            if (LineDeduperMatcher.MatchBacklogCoverage(_recent, incoming, covered, out reason) ||
+                LineDeduperMatcher.MatchNgramCoverage(_gramSources, incoming, covered, out reason))
             {
-                MarkMatched(clipIdx);
-                reason = "backlog-clipped";
+                _nonDupStreak = 0;
                 return true;
             }
 
             return false;
         }
 
-        private void MarkMatched(int idx)
+        private bool TryMatchSequentialScroll(string textCompact, string fullCompact, int textMeaningful, out string reason)
         {
-            _lastMatchedIndex = idx;
-            _nonDupStreak = 0;
+            reason = "";
+            if (textMeaningful < 2)
+            {
+                _pendingScrollSeq = -1;
+                return false;
+            }
+
+            long firstMatchedSeq = -1;
+            for (int i = _recent.Count - 1; i >= 0; i--)
+            {
+                var e = _recent[i];
+                bool exact = e.TextCompact == textCompact || e.FullCompact == fullCompact || e.FullCompact == textCompact;
+                if (!exact) continue;
+
+                if (firstMatchedSeq < 0) firstMatchedSeq = e.SeqId;
+
+                if (_activeScrollSeq >= 0 && Math.Abs(e.SeqId - _activeScrollSeq) <= 3)
+                {
+                    _activeScrollSeq = e.SeqId;
+                    _pendingScrollSeq = -1;
+                    _nonDupStreak = 0;
+                    reason = "backlog-scroll";
+                    return true;
+                }
+
+                if (_pendingScrollSeq >= 0 && e.SeqId != _pendingScrollSeq && Math.Abs(e.SeqId - _pendingScrollSeq) <= 2)
+                {
+                    _activeScrollSeq = e.SeqId;
+                    _pendingScrollSeq = -1;
+                    _nonDupStreak = 0;
+                    reason = "backlog-scroll";
+                    return true;
+                }
+            }
+
+            _pendingScrollSeq = firstMatchedSeq;
+            return false;
         }
 
         public static List<(DbLine Line, string Reason)> ScanGameDuplicates(long gameId, int windowSize = 500)

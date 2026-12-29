@@ -5,6 +5,7 @@ using System.Linq;
 namespace LunaShell
 {
     internal sealed record DeduperEntry(
+        long SeqId,
         string FullCompact,
         string TextCompact,
         int TextMeaningful,

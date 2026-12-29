@@ -15,6 +15,7 @@ namespace LunaShell
         private int _currentTextStartInDisplay;
         private IReadOnlyList<JapaneseToken> _currentTokens = Array.Empty<JapaneseToken>();
         private IReadOnlyList<DisplayTokenSpan> _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+        private bool[] _insertedSpaceMask;
         private string _tokenizedForText = "";
 
         private static string FormatDisplayLine(string speaker, string text, out int textStartOffset)
@@ -90,6 +91,7 @@ namespace LunaShell
             {
                 _currentTokens = Array.Empty<JapaneseToken>();
                 _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+                _insertedSpaceMask = null;
                 _rubyTokens.Clear();
                 RubySubtitleBlock.Inlines.Clear();
                 MeasureBlock.Text = "";
@@ -105,6 +107,7 @@ namespace LunaShell
 
             if (c.SudachiEnabled && c.OverlayShowFurigana)
             {
+                _insertedSpaceMask = null;
                 MeasureBlock.Visibility = Visibility.Collapsed;
                 SubtitleBox.Visibility = Visibility.Collapsed;
                 RubySubtitleBlock.Visibility = Visibility.Visible;
@@ -120,12 +123,14 @@ namespace LunaShell
             SubtitleBox.Visibility = Visibility.Visible;
 
             string displayTx = tx;
+            HashSet<int> inserted = null;
             if (tokens.Count > 0)
             {
-                var (spaced, spans) = JapaneseRubyHelper.BuildDisplaySpans(
+                var (spaced, spans, ins) = JapaneseRubyHelper.BuildDisplaySpansWithMask(
                     tx, tokens, insertWordSpaces: c.SudachiEnabled && c.OverlayWordSpacing);
                 displayTx = spaced;
                 _displayTokenSpans = spans;
+                inserted = ins;
             }
             else
             {
@@ -133,6 +138,7 @@ namespace LunaShell
             }
 
             string full = FormatDisplayLine(sp, displayTx, out _currentTextStartInDisplay);
+            _insertedSpaceMask = BuildInsertedMask(full.Length, _currentTextStartInDisplay, inserted);
             string prev = _twLastRendered;
             _twLastRendered = full;
             _twFullText = full;
@@ -223,6 +229,18 @@ namespace LunaShell
             else if (ch.Length == 1 && "。！？…!?".Contains(ch[0])) delay = (int)Math.Round(baseMs * 2.2);
             else if (ch.Length == 1 && "、，,".Contains(ch[0])) delay = (int)Math.Round(baseMs * 1.4);
             _twTimer.Interval = TimeSpan.FromMilliseconds(delay);
+        }
+
+        private static bool[] BuildInsertedMask(int totalLen, int textStart, HashSet<int> inserted)
+        {
+            if (inserted == null || inserted.Count == 0 || totalLen <= 0) return null;
+            var mask = new bool[totalLen];
+            foreach (int idx in inserted)
+            {
+                int pos = textStart + idx;
+                if (pos >= 0 && pos < totalLen) mask[pos] = true;
+            }
+            return mask;
         }
 
         private void StopTypewriter(bool finishNow)

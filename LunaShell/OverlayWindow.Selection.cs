@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -260,12 +261,28 @@ namespace LunaShell
         private void RubySubtitleBlock_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _mouseDownInRuby = false;
         private void SubtitleLookupCurrent_Click(object sender, RoutedEventArgs e) => _ = DoLookupAsync(_currentText);
 
+        private string GetCleanSelectedText()
+        {
+            string sel = SubtitleBox.SelectedText ?? "";
+            if (string.IsNullOrEmpty(sel) || _insertedSpaceMask == null) return sel;
+            int start = SubtitleBox.SelectionStart;
+            int len = SubtitleBox.SelectionLength;
+            if (start < 0 || len <= 0 || start >= _insertedSpaceMask.Length) return sel;
+
+            string full = SubtitleBox.Text ?? "";
+            int end = Math.Min(start + len, Math.Min(full.Length, _insertedSpaceMask.Length));
+            var sb = new StringBuilder(len);
+            for (int i = start; i < end; i++)
+                if (!_insertedSpaceMask[i]) sb.Append(full[i]);
+            return sb.ToString();
+        }
+
         private void SubtitleBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
             {
                 if (_autoSelectedFromClick) return;
-                string sel = (SubtitleBox.SelectedText ?? "").Trim();
+                string sel = GetCleanSelectedText().Trim();
                 if (!string.IsNullOrEmpty(sel))
                     TriggerSelectionLookup(sel, skipClipboard: true);
             }
@@ -277,13 +294,20 @@ namespace LunaShell
 
         private void SubtitleBox_Copying(object sender, DataObjectCopyingEventArgs e)
         {
-            if (_autoSelectedFromClick) return;
-            TriggerSelectionLookup(SubtitleBox.SelectedText, skipClipboard: true);
+            string cleanSel = GetCleanSelectedText();
+            if (_insertedSpaceMask != null && cleanSel != SubtitleBox.SelectedText)
+            {
+                e.DataObject.SetData(DataFormats.UnicodeText, cleanSel);
+                e.DataObject.SetData(DataFormats.Text, cleanSel);
+                e.DataObject.SetData(DataFormats.StringFormat, cleanSel);
+            }
+            if (!_autoSelectedFromClick)
+                TriggerSelectionLookup(cleanSel, skipClipboard: true);
         }
 
         private void SubtitleLookup_Click(object sender, RoutedEventArgs e)
         {
-            string sel = (SubtitleBox.SelectedText ?? "").Trim();
+            string sel = GetCleanSelectedText().Trim();
             _ = DoLookupAsync(string.IsNullOrEmpty(sel) ? _currentText : sel);
         }
     }

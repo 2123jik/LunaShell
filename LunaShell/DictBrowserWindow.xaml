@@ -43,13 +43,16 @@
                     <Button Content="↻" Style="{StaticResource JbIconBtn}" Click="NavReload_Click" ToolTip="刷新" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,4,8,4" VerticalAlignment="Center">
-                    <Button x:Name="EngGoogle" Content="Google纯网页" Tag="google" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
-                    <Button x:Name="EngKotobank" Content="Kotobank" Tag="kotobank" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
-                    <Button x:Name="EngWeblio" Content="Weblio" Tag="weblio" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
-                    <Button x:Name="EngPixiv" Content="Pixiv百科" Tag="pixiv" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
-                    <Button x:Name="EngWiki" Content="Wiki" Tag="wiki" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="EngineBtn_Click" />
-                    <Button x:Name="EngCustom" Content="自定义" Tag="custom" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="EngineBtn_Click" />
-                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="OpenVndbHome_Click" ToolTip="在内置浏览器中打开 VNDB" />
+                    <Button x:Name="EngGoogle" Content="Google" Tag="google" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="Google 纯网页（无AI/去垃圾站，Ctrl+1）" />
+                    <Button x:Name="EngMassif" Content="例句" Tag="massif" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="Massif 日文小说真实用例检索 (Ctrl+2)" />
+                    <Button x:Name="EngImmersion" Content="原声" Tag="immersion" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="Immersion Kit 动画/影视带截图原声例句 (Ctrl+3)" />
+                    <Button x:Name="EngRuigo" Content="类语" Tag="ruigo" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="連想類語辞典：近义词与文学语感 (Ctrl+4)" />
+                    <Button x:Name="EngGogen" Content="词源" Tag="gogen" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="語源由来辞典：词源与典故来历 (Ctrl+5)" />
+                    <Button x:Name="EngNico" Content="Nico" Tag="nicopedia" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="ニコニコ大百科：ACG/网络梗/俗语 (Ctrl+6)" />
+                    <Button x:Name="EngPixiv" Content="Pixiv" Tag="pixiv" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="Pixiv 百科事典：二次元与设定术语 (Ctrl+7)" />
+                    <Button x:Name="EngWikt" Content="Wikt" Tag="wiktionary" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,4,0" Click="EngineBtn_Click" ToolTip="Wiktionary 日语版：音调/活用/古语字源 (Ctrl+8)" />
+                    <Button x:Name="EngCustom" Content="自定义" Tag="custom" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,0" Click="EngineBtn_Click" ToolTip="自定义查词引擎 URL (Ctrl+9)" />
+                    <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="7,3" Margin="0,0,6,0" Click="OpenVndbHome_Click" ToolTip="在内置浏览器中打开 VNDB" />
                     <Button Content="⌘" Style="{StaticResource JbIconBtn}" Click="Palette_Click" ToolTip="Search Everywhere (Ctrl+K)" />
                 </StackPanel>
                 <TextBox x:Name="SearchBox" Style="{StaticResource JbTextBox}" Margin="0,4"

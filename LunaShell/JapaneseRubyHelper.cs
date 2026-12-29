@@ -27,28 +27,43 @@ namespace LunaShell
             IReadOnlyList<JapaneseToken> tokens,
             bool insertWordSpaces)
         {
+            var (text, spans, _) = BuildDisplaySpansWithMask(rawText, tokens, insertWordSpaces);
+            return (text, spans);
+        }
+
+        public static (string text, List<DisplayTokenSpan> spans, HashSet<int> insertedSpaces) BuildDisplaySpansWithMask(
+            string rawText,
+            IReadOnlyList<JapaneseToken> tokens,
+            bool insertWordSpaces)
+        {
             rawText ??= "";
             if (tokens == null || tokens.Count == 0)
-                return (rawText, new List<DisplayTokenSpan>());
+                return (rawText, new List<DisplayTokenSpan>(), null);
 
             var spans = new List<DisplayTokenSpan>(tokens.Count);
             if (!insertWordSpaces)
             {
                 for (int i = 0; i < tokens.Count; i++)
                     spans.Add(new DisplayTokenSpan(tokens[i].Start, tokens[i].Length, tokens[i]));
-                return (rawText, spans);
+                return (rawText, spans, null);
             }
 
             var sb = new StringBuilder(rawText.Length + tokens.Count);
+            var inserted = new HashSet<int>();
             int prevEnd = 0;
             JapaneseToken prevTok = null;
             for (int i = 0; i < tokens.Count; i++)
             {
                 var tok = tokens[i];
                 if (tok.Start > prevEnd)
+                {
                     sb.Append(rawText, prevEnd, tok.Start - prevEnd);
+                }
                 else if (prevTok != null && ShouldInsertSpace(prevTok, tok))
+                {
+                    inserted.Add(sb.Length);
                     sb.Append(' ');
+                }
 
                 int dStart = sb.Length;
                 sb.Append(tok.Surface);
@@ -59,7 +74,7 @@ namespace LunaShell
             if (prevEnd < rawText.Length)
                 sb.Append(rawText, prevEnd, rawText.Length - prevEnd);
 
-            return (sb.ToString(), spans);
+            return (sb.ToString(), spans, inserted.Count > 0 ? inserted : null);
         }
 
         public static bool IsKanji(char c) =>

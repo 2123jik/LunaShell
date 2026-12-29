@@ -51,11 +51,14 @@ namespace LunaShell
                 string eng = e.Key switch
                 {
                     Key.D1 => "google",
-                    Key.D2 => "kotobank",
-                    Key.D3 => "weblio",
-                    Key.D4 => "pixiv",
-                    Key.D5 => "wiki",
-                    Key.D6 => "custom",
+                    Key.D2 => "massif",
+                    Key.D3 => "immersion",
+                    Key.D4 => "ruigo",
+                    Key.D5 => "gogen",
+                    Key.D6 => "nicopedia",
+                    Key.D7 => "pixiv",
+                    Key.D8 => "wiktionary",
+                    Key.D9 => "custom",
                     _ => null
                 };
                 if (eng != null)
@@ -70,7 +73,7 @@ namespace LunaShell
         {
             var accent = (Brush)FindResource("JbAccent");
             var def = new SolidColorBrush(Color.FromRgb(49, 51, 56));
-            Button[] btns = { EngGoogle, EngKotobank, EngWeblio, EngPixiv, EngWiki, EngCustom };
+            Button[] btns = { EngGoogle, EngMassif, EngImmersion, EngRuigo, EngGogen, EngNico, EngPixiv, EngWikt, EngCustom };
             foreach (var b in btns)
                 b.Background = (b.Tag?.ToString() == _currentEngine) ? accent : def;
         }
@@ -91,9 +94,15 @@ code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style>
             string q = Uri.EscapeDataString(word);
             return engine switch
             {
+                "massif" => $"https://massif.la/ja/search?q={q}",
+                "immersion" => $"https://www.immersionkit.com/dictionary?keyword={q}",
+                "ruigo" => $"https://renso-ruigo.com/word/{q}",
+                "gogen" => $"https://gogen-yurai.jp/?s={q}",
+                "nicopedia" => $"https://dic.nicovideo.jp/a/{q}",
+                "pixiv" => $"https://dic.pixiv.net/a/{q}",
+                "wiktionary" => $"https://ja.wiktionary.org/wiki/{q}",
                 "kotobank" => $"https://kotobank.jp/word/{q}",
                 "weblio" => $"https://www.weblio.jp/content/{q}",
-                "pixiv" => $"https://dic.pixiv.net/a/{q}",
                 "wiki" => $"https://ja.wikipedia.org/wiki/{q}",
                 "custom" => WebContentFilter.BuildSearchUrl("custom", word),
                 _ => WebContentFilter.BuildSearchUrl("google", word),

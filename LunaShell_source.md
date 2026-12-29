@@ -1,5 +1,5 @@
 # Project Source Export: LunaShell
-Generated: 2026-12-29 15:04:10
+Generated: 2026-12-29 16:48:28
 Files: 74
 
 ## File Index
@@ -10,7 +10,7 @@ Files: 74
 - LunaShell/App.xaml (12 lines)
 - LunaShell/App.xaml.cs (55 lines)
 - LunaShell/AppAudioRouter.cs (38 lines)
-- LunaShell/AppConfig.cs (117 lines)
+- LunaShell/AppConfig.cs (119 lines)
 - LunaShell/AppLog.cs (71 lines)
 - LunaShell/AudioSplicer.cs (168 lines)
 - LunaShell/BleepDetector.cs (211 lines)
@@ -49,7 +49,7 @@ Files: 74
 - LunaShell/OverlayWindow.xaml.cs (212 lines)
 - LunaShell/RealtimeBeepGuard.cs (178 lines)
 - LunaShell/RealtimeCablePassthrough.cs (291 lines)
-- LunaShell/SharedWebViewEnv.cs (179 lines)
+- LunaShell/SharedWebViewEnv.cs (431 lines)
 - LunaShell/TextScriptEngine.cs (335 lines)
 - LunaShell/TextScriptModels.cs (253 lines)
 - LunaShell/TextScriptSandbox.cs (115 lines)
@@ -59,8 +59,8 @@ Files: 74
 - LunaShell/VndbSearchWindow.xaml.cs (90 lines)
 - LunaShell/VoiceModels.cs (72 lines)
 - LunaShell/VoiceUnbleepPipeline.cs (98 lines)
-- LunaShell/WebBrowserWindow.xaml (99 lines)
-- LunaShell/WebBrowserWindow.xaml.cs (502 lines)
+- LunaShell/WebBrowserWindow.xaml (100 lines)
+- LunaShell/WebBrowserWindow.xaml.cs (675 lines)
 - LunaShell/WebContentFilter.cs (371 lines)
 - LunaShell/Win32.cs (155 lines)
 - LunaShell/WorkbenchWindow.Appearance.cs (151 lines)
@@ -72,10 +72,10 @@ Files: 74
 - LunaShell/WorkbenchWindow.Hook.cs (257 lines)
 - LunaShell/WorkbenchWindow.Scripts.cs (248 lines)
 - LunaShell/WorkbenchWindow.Settings.cs (159 lines)
-- LunaShell/WorkbenchWindow.ToolSettings.cs (296 lines)
+- LunaShell/WorkbenchWindow.ToolSettings.cs (297 lines)
 - LunaShell/WorkbenchWindow.Vndb.cs (91 lines)
 - LunaShell/WorkbenchWindow.Voice.cs (259 lines)
-- LunaShell/WorkbenchWindow.xaml (922 lines)
+- LunaShell/WorkbenchWindow.xaml (923 lines)
 - LunaShell/WorkbenchWindow.xaml.cs (209 lines)
 
 ## LunaHookBridge32/LunaHookBridge32.csproj
@@ -375,6 +375,8 @@ namespace LunaShell
         public string CableOutputDeviceId { get; set; } = "";
         public string VoiceTriggerPatterns { get; set; } = VoiceTriggerMatcher.DefaultPatterns;
         public string VoiceRestoreMap { get; set; } = VoiceTriggerMatcher.DefaultRestoreMap;
+        public Dictionary<string, string> ExtensionDirs { get; set; } = new Dictionary<string, string>();
+        public Dictionary<string, string> ExtensionPages { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, List<string>> SavedHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, List<string>> SavedNameHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, string> Hotkeys { get; set; } = new Dictionary<string, string>();
@@ -8261,8 +8263,10 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -8275,10 +8279,13 @@ namespace LunaShell
         public const string ProfileName = "LunaShell";
 
         private static readonly object _configLock = new object();
+        private static readonly SemaphoreSlim _extLock = new SemaphoreSlim(1, 1);
         private static AppConfig _cfg;
         private static CoreWebView2Profile _lastProfile;
+        private static CoreWebView2Profile _extraExtsProfile;
 
         public static string ConfigPath => Path.Combine(AppContext.BaseDirectory, "config.json");
+        public static string ExtensionsDir => Path.Combine(AppContext.BaseDirectory, "data", "extensions");
 
         public static string UserDataFolder
         {
@@ -8303,6 +8310,8 @@ namespace LunaShell
                 }
                 catch { }
                 _cfg ??= new AppConfig();
+                _cfg.ExtensionDirs ??= new Dictionary<string, string>();
+                _cfg.ExtensionPages ??= new Dictionary<string, string>();
                 _cfg.SavedHooksByExe ??= new Dictionary<string, List<string>>();
                 _cfg.SavedNameHooksByExe ??= new Dictionary<string, List<string>>();
                 _cfg.Hotkeys ??= new Dictionary<string, string>();
@@ -8388,14 +8397,259 @@ namespace LunaShell
                 shouldShow: shouldShow,
                 onRevealed: onRevealed);
             _lastProfile = core.Profile;
+            await EnsureExtraExtensionsAsync(core.Profile);
             return core;
         }
 
         public static Task ClearDiskCacheAsync() => SharedWebViewHost.ClearCacheAsync(_lastProfile);
 
+        public static async Task EnsureExtraExtensionsAsync(CoreWebView2Profile profile)
+        {
+            if (profile == null) return;
+            await _extLock.WaitAsync();
+            try
+            {
+                if (ReferenceEquals(_extraExtsProfile, profile)) return;
+                _extraExtsProfile = profile;
+                if (Config.ExtensionDirs.Count == 0) return;
+
+                var installed = await profile.GetBrowserExtensionsAsync();
+                var installedIds = new HashSet<string>(installed.Select(e => e.Id), StringComparer.OrdinalIgnoreCase);
+                bool changed = false;
+
+                foreach (var kv in Config.ExtensionDirs.ToArray())
+                {
+                    if (installedIds.Contains(kv.Key)) continue;
+                    string dir = kv.Value;
+                    string manifest = string.IsNullOrWhiteSpace(dir) ? "" : Path.Combine(dir, "manifest.json");
+                    if (!File.Exists(manifest)) continue;
+                    try
+                    {
+                        var added = await profile.AddBrowserExtensionAsync(dir);
+                        if (!string.Equals(added.Id, kv.Key, StringComparison.OrdinalIgnoreCase))
+                        {
+                            Config.ExtensionDirs.Remove(kv.Key);
+                            Config.ExtensionDirs[added.Id] = dir;
+                            changed = true;
+                        }
+                        if (!Config.ExtensionPages.ContainsKey(added.Id))
+                        {
+                            string page = ReadManifestEntryPage(manifest);
+                            if (!string.IsNullOrEmpty(page))
+                            {
+                                Config.ExtensionPages[added.Id] = page;
+                                changed = true;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        AppLog.Write($"[拓展恢复失败] {dir}: {ex.Message}");
+                    }
+                }
+                if (changed) SaveConfig();
+            }
+            finally
+            {
+                _extLock.Release();
+            }
+        }
+
+        public static async Task<(CoreWebView2BrowserExtension ext, string entryPage)> InstallExtensionAsync(
+            CoreWebView2Profile profile,
+            string fileOrDirPath)
+        {
+            if (profile == null) throw new ArgumentNullException(nameof(profile));
+            if (string.IsNullOrWhiteSpace(fileOrDirPath)) throw new ArgumentException("路径为空");
+
+            string extDir;
+            if (Directory.Exists(fileOrDirPath))
+            {
+                extDir = Path.GetFullPath(fileOrDirPath);
+            }
+            else if (File.Exists(fileOrDirPath))
+            {
+                string ext = Path.GetExtension(fileOrDirPath).ToLowerInvariant();
+                if (Path.GetFileName(fileOrDirPath).Equals("manifest.json", StringComparison.OrdinalIgnoreCase))
+                    extDir = Path.GetDirectoryName(Path.GetFullPath(fileOrDirPath))!;
+                else if (ext == ".zip" || ext == ".crx")
+                    extDir = ExtractExtensionPackage(fileOrDirPath);
+                else
+                    throw new NotSupportedException("仅支持拓展文件夹、manifest.json、.zip 或 .crx 文件");
+            }
+            else
+            {
+                throw new FileNotFoundException("找不到指定的拓展文件或目录", fileOrDirPath);
+            }
+
+            string manifestPath = Path.Combine(extDir, "manifest.json");
+            if (!File.Exists(manifestPath))
+                throw new FileNotFoundException("目标目录内未找到 manifest.json", manifestPath);
+
+            string entryPage = ReadManifestEntryPage(manifestPath);
+
+            await _extLock.WaitAsync();
+            try
+            {
+                var added = await profile.AddBrowserExtensionAsync(extDir);
+                Config.ExtensionDirs[added.Id] = extDir;
+                if (!string.IsNullOrEmpty(entryPage))
+                    Config.ExtensionPages[added.Id] = entryPage;
+                SaveConfig();
+                AppLog.Write($"已安装浏览器拓展: {added.Name} ({added.Id})");
+                return (added, GetExtensionEntryUrl(added));
+            }
+            finally
+            {
+                _extLock.Release();
+            }
+        }
+
+        public static async Task RemoveExtensionAsync(CoreWebView2Profile profile, CoreWebView2BrowserExtension ext)
+        {
+            if (ext == null) return;
+            await _extLock.WaitAsync();
+            try
+            {
+                string id = ext.Id;
+                string name = ext.Name;
+                await ext.RemoveAsync();
+                bool changed = Config.ExtensionDirs.Remove(id) | Config.ExtensionPages.Remove(id);
+                if (string.Equals(Config.YomitanId, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    Config.YomitanId = "";
+                    changed = true;
+                }
+                if (changed) SaveConfig();
+                AppLog.Write($"已卸载浏览器拓展: {name} ({id})");
+            }
+            finally
+            {
+                _extLock.Release();
+            }
+        }
+
+        public static string GetExtensionEntryUrl(CoreWebView2BrowserExtension ext)
+        {
+            if (ext == null) return "";
+            if (Config.ExtensionPages.TryGetValue(ext.Id, out var page) && !string.IsNullOrWhiteSpace(page))
+                return $"chrome-extension://{ext.Id}/{page.TrimStart('/')}";
+            if (string.Equals(ext.Id, Config.YomitanId, StringComparison.OrdinalIgnoreCase) ||
+                (ext.Name != null && ext.Name.IndexOf("Yomitan", StringComparison.OrdinalIgnoreCase) >= 0))
+                return $"chrome-extension://{ext.Id}/settings.html";
+            return $"chrome-extension://{ext.Id}/options.html";
+        }
+
+        private static string ExtractExtensionPackage(string packagePath)
+        {
+            Directory.CreateDirectory(ExtensionsDir);
+            string baseName = Path.GetFileNameWithoutExtension(packagePath);
+            string safeName = string.Concat(baseName.Where(c => !Path.GetInvalidFileNameChars().Contains(c) && c != '.')).Trim();
+            if (string.IsNullOrWhiteSpace(safeName)) safeName = "ext";
+            string targetDir = Path.Combine(ExtensionsDir, $"{safeName}_{DateTime.Now:yyyyMMddHHmmss}");
+            Directory.CreateDirectory(targetDir);
+
+            try
+            {
+                using var fs = new FileStream(packagePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                long zipOffset = DetectCrxZipOffset(fs);
+                using Stream zipStream = zipOffset == 0 ? fs : CopySliceToMemoryStream(fs, zipOffset);
+                using var archive = new ZipArchive(zipStream, ZipArchiveMode.Read, leaveOpen: true);
+
+                string fullRoot = Path.GetFullPath(targetDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                                  + Path.DirectorySeparatorChar;
+                foreach (var entry in archive.Entries)
+                {
+                    if (string.IsNullOrEmpty(entry.Name)) continue;
+                    string destPath = Path.GetFullPath(Path.Combine(targetDir, entry.FullName));
+                    if (!destPath.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase)) continue;
+                    string dir = Path.GetDirectoryName(destPath);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                    entry.ExtractToFile(destPath, overwrite: true);
+                }
+
+                if (File.Exists(Path.Combine(targetDir, "manifest.json")))
+                    return targetDir;
+
+                var manifests = Directory.GetFiles(targetDir, "manifest.json", SearchOption.AllDirectories)
+                    .OrderBy(p => p.Length)
+                    .ToList();
+                if (manifests.Count > 0)
+                    return Path.GetDirectoryName(manifests[0])!;
+
+                throw new FileNotFoundException("压缩包内未找到 manifest.json");
+            }
+            catch
+            {
+                try { if (Directory.Exists(targetDir)) Directory.Delete(targetDir, true); } catch { }
+                throw;
+            }
+        }
+
+        private static long DetectCrxZipOffset(FileStream fs)
+        {
+            if (fs.Length < 12) return 0;
+            Span<byte> hdr = stackalloc byte[16];
+            int read = fs.Read(hdr);
+            fs.Position = 0;
+            if (read < 12) return 0;
+
+            if (hdr[0] == (byte)'C' && hdr[1] == (byte)'r' && hdr[2] == (byte)'2' && hdr[3] == (byte)'4')
+            {
+                uint version = BitConverter.ToUInt32(hdr.Slice(4, 4));
+                if (version == 2 && read >= 16)
+                {
+                    uint pubLen = BitConverter.ToUInt32(hdr.Slice(8, 4));
+                    uint sigLen = BitConverter.ToUInt32(hdr.Slice(12, 4));
+                    return 16L + pubLen + sigLen;
+                }
+                if (version == 3)
+                {
+                    uint hdrSize = BitConverter.ToUInt32(hdr.Slice(8, 4));
+                    return 12L + hdrSize;
+                }
+                throw new InvalidDataException($"不支持的 CRX 格式版本: {version}");
+            }
+            return 0;
+        }
+
+        private static MemoryStream CopySliceToMemoryStream(FileStream fs, long offset)
+        {
+            if (offset < 0 || offset >= fs.Length)
+                throw new InvalidDataException("CRX 包头偏移无效");
+            var ms = new MemoryStream();
+            fs.Position = offset;
+            fs.CopyTo(ms);
+            ms.Position = 0;
+            return ms;
+        }
+
+        private static string ReadManifestEntryPage(string manifestPath)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+                var root = doc.RootElement;
+                if (root.TryGetProperty("options_page", out var op) && op.ValueKind == JsonValueKind.String)
+                    return op.GetString()?.TrimStart('/') ?? "";
+                if (root.TryGetProperty("options_ui", out var oui) && oui.ValueKind == JsonValueKind.Object &&
+                    oui.TryGetProperty("page", out var ouip) && ouip.ValueKind == JsonValueKind.String)
+                    return ouip.GetString()?.TrimStart('/') ?? "";
+                if (root.TryGetProperty("action", out var act) && act.ValueKind == JsonValueKind.Object &&
+                    act.TryGetProperty("default_popup", out var ap) && ap.ValueKind == JsonValueKind.String)
+                    return ap.GetString()?.TrimStart('/') ?? "";
+                if (root.TryGetProperty("browser_action", out var ba) && ba.ValueKind == JsonValueKind.Object &&
+                    ba.TryGetProperty("default_popup", out var bp) && bp.ValueKind == JsonValueKind.String)
+                    return bp.GetString()?.TrimStart('/') ?? "";
+            }
+            catch { }
+            return "";
+        }
+
         public static async Task<string> EnsureYomitanAsync(CoreWebView2Profile profile)
         {
             _lastProfile = profile;
+            await EnsureExtraExtensionsAsync(profile);
             var exts = await profile.GetBrowserExtensionsAsync();
             var existing = exts.FirstOrDefault(e =>
                 (!string.IsNullOrEmpty(Config.YomitanId) && e.Id == Config.YomitanId) ||
@@ -9821,6 +10075,7 @@ namespace LunaShell
                         <ComboBoxItem Content="自定义引擎" Tag="custom" />
                     </ComboBox>
                     <Button x:Name="PurifyToggleBtn" Content="🛡 净化:开" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="PurifyToggleBtn_Click" ToolTip="开关广告拦截、AI摘要隐藏与垃圾站过滤" />
+                    <Button x:Name="ExtensionsBtn" Content="🧩 拓展" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="ExtensionsBtn_Click" ToolTip="安装或管理浏览器拓展（支持油猴 Tampermonkey 的 .crx / .zip / 解压目录）" />
                     <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="OpenVndbTab_Click" ToolTip="新标签页打开 VNDB" />
                     <Button Content="Bangumi" Style="{StaticResource JbBtn}" Padding="8,3" Click="OpenBangumiTab_Click" ToolTip="新标签页打开 Bangumi" />
                 </StackPanel>
@@ -9845,10 +10100,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
+using Microsoft.Win32;
 
 namespace LunaShell
 {
@@ -10084,6 +10342,34 @@ namespace LunaShell
             });
         }
 
+        public static void OpenExtensionsManager()
+        {
+            var disp = Application.Current?.Dispatcher;
+            if (disp == null) return;
+            disp.BeginInvoke(async () =>
+            {
+                WebBrowserWindow win;
+                bool created = false;
+                if (_shared != null && !_shared._isClosed)
+                {
+                    win = _shared;
+                }
+                else
+                {
+                    win = new WebBrowserWindow();
+                    _shared = win;
+                    created = true;
+                }
+                win.ShowAndFocus();
+                if (created || win._tabs.Count == 0)
+                    await win.OpenTabAsync("https://vndb.org/");
+                else if (win._activeTab?.InitTask != null)
+                    await win._activeTab.InitTask;
+                if (!win._isClosed)
+                    await win.ShowExtensionsMenuAsync(win.ExtensionsBtn);
+            });
+        }
+
         public void ShowAndFocus()
         {
             if (SharedWebViewEnv.Config.MagpieKeepOverlayAbove && MagpieInterop.IsMagpieScaling())
@@ -10127,6 +10413,8 @@ namespace LunaShell
             BrowserHost.Children.Add(wv);
 
             var tab = new BrowserTab(wv) { Title = target };
+            var readyTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            tab.InitTask = readyTcs.Task;
             _tabs.Add(tab);
             SelectTab(tab);
 
@@ -10136,6 +10424,7 @@ namespace LunaShell
                     wv,
                     shouldShow: () => !_isClosed && _tabs.Contains(tab) && ReferenceEquals(_activeTab, tab),
                     onRevealed: () => tab.IsReady = true);
+                readyTcs.TrySetResult(true);
                 if (_isClosed || !_tabs.Contains(tab)) return;
 
                 wv.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
@@ -10171,6 +10460,7 @@ namespace LunaShell
             }
             catch (Exception ex)
             {
+                readyTcs.TrySetResult(false);
                 AppLog.Write($"[BrowserTabError] {ex.Message}");
                 tab.Title = "加载失败";
             }
@@ -10218,7 +10508,12 @@ namespace LunaShell
             input = (input ?? "").Trim();
             if (string.IsNullOrEmpty(input)) return "https://vndb.org/";
             if (input.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                input.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                input.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                input.StartsWith("chrome-extension://", StringComparison.OrdinalIgnoreCase) ||
+                input.StartsWith("extension://", StringComparison.OrdinalIgnoreCase) ||
+                input.StartsWith("about:", StringComparison.OrdinalIgnoreCase) ||
+                input.StartsWith("edge://", StringComparison.OrdinalIgnoreCase) ||
+                input.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
                 return input;
             if (!input.Contains(' ') && input.Contains('.'))
                 return "https://" + input;
@@ -10244,6 +10539,139 @@ namespace LunaShell
             {
                 if (t.WebView.CoreWebView2 != null)
                     await WebContentFilter.PushSettingsToPageAsync(t.WebView.CoreWebView2);
+            }
+        }
+
+        private async void ExtensionsBtn_Click(object sender, RoutedEventArgs e)
+            => await ShowExtensionsMenuAsync(ExtensionsBtn);
+
+        private async Task<CoreWebView2Profile> GetProfileAsync()
+        {
+            if (_activeTab?.InitTask != null)
+                await _activeTab.InitTask;
+            return _activeTab?.WebView?.CoreWebView2?.Profile;
+        }
+
+        private async Task ShowExtensionsMenuAsync(FrameworkElement anchor)
+        {
+            var profile = await GetProfileAsync();
+            if (profile == null)
+            {
+                MessageBox.Show("浏览器内核仍在初始化，请稍后再试。", "LunaShell 拓展", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            IReadOnlyList<CoreWebView2BrowserExtension> exts;
+            try { exts = await profile.GetBrowserExtensionsAsync(); }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"读取拓展列表失败: {ex.Message}", "LunaShell 拓展", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            var menu = new ContextMenu();
+
+            var miInstallFile = new MenuItem { Header = "➕ 安装拓展 (.crx / .zip / manifest.json)..." };
+            miInstallFile.Click += async (_, __) => await InstallExtensionFromFileAsync(profile);
+            menu.Items.Add(miInstallFile);
+
+            var miInstallFolder = new MenuItem { Header = "📁 从已解压文件夹安装拓展..." };
+            miInstallFolder.Click += async (_, __) => await InstallExtensionFromFolderAsync(profile);
+            menu.Items.Add(miInstallFolder);
+
+            menu.Items.Add(new Separator());
+
+            if (exts.Count == 0)
+            {
+                menu.Items.Add(new MenuItem { Header = "（当前尚未安装任何浏览器拓展）", IsEnabled = false });
+            }
+            else
+            {
+                foreach (var ext in exts)
+                {
+                    string state = ext.IsEnabled ? "已启用" : "已禁用";
+                    var miOpen = new MenuItem { Header = $"⚙ 打开「{ext.Name}」设置/管理面板 ({state})" };
+                    miOpen.Click += (_, __) =>
+                    {
+                        string url = SharedWebViewEnv.GetExtensionEntryUrl(ext);
+                        if (!string.IsNullOrEmpty(url))
+                            _ = OpenTabAsync(url);
+                    };
+                    menu.Items.Add(miOpen);
+
+                    var miToggle = new MenuItem { Header = ext.IsEnabled ? $"⏸ 禁用「{ext.Name}」" : $"▶ 启用「{ext.Name}」" };
+                    miToggle.Click += async (_, __) =>
+                    {
+                        try { await ext.EnableAsync(!ext.IsEnabled); }
+                        catch (Exception ex) { MessageBox.Show(ex.Message, "切换拓展状态失败", MessageBoxButton.OK, MessageBoxImage.Error); }
+                    };
+                    menu.Items.Add(miToggle);
+
+                    var miRemove = new MenuItem { Header = $"🗑 卸载「{ext.Name}」" };
+                    miRemove.Click += async (_, __) =>
+                    {
+                        if (MessageBox.Show($"确定要卸载拓展「{ext.Name}」吗？", "LunaShell 拓展", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                            return;
+                        try { await SharedWebViewEnv.RemoveExtensionAsync(profile, ext); }
+                        catch (Exception ex) { MessageBox.Show(ex.Message, "卸载拓展失败", MessageBoxButton.OK, MessageBoxImage.Error); }
+                    };
+                    menu.Items.Add(miRemove);
+
+                    menu.Items.Add(new Separator());
+                }
+            }
+
+            var miHelp = new MenuItem { Header = "❓ 如何获取并安装油猴 (Tampermonkey)？" };
+            miHelp.Click += (_, __) => MessageBox.Show(
+                "安装油猴 (Tampermonkey) 任意一种方式即可：\n\n" +
+                "方式 1（最简单，直接从 Edge 复制）：\n" +
+                "  1. 在 Edge 浏览器安装好 Tampermonkey。\n" +
+                "  2. 点「📁 从已解压文件夹安装拓展...」，选择：\n" +
+                "     %LocalAppData%\\Microsoft\\Edge\\User Data\\Default\\Extensions\\iikmkjmpaadaobahmlepeloendndfphd\\<版本号>\n" +
+                "     （或 Chrome 版 ID dhdgffkkebhmkfjojejmpbldmpobfkfo）\n\n" +
+                "方式 2（安装包导入）：\n" +
+                "  下载 Tampermonkey 的 .crx 或 .zip，点「➕ 安装拓展...」直接选中即可，程序会自动解压并打开油猴管理面板。",
+                "安装油猴拓展说明",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            menu.Items.Add(miHelp);
+
+            menu.PlacementTarget = anchor;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+
+        private async Task InstallExtensionFromFileAsync(CoreWebView2Profile profile)
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = "选择拓展包或 manifest.json（支持 Tampermonkey .crx / .zip）",
+                Filter = "拓展文件 (*.crx;*.zip;manifest.json)|*.crx;*.zip;manifest.json|所有文件 (*.*)|*.*"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            await RunInstallExtensionAsync(profile, dlg.FileName);
+        }
+
+        private async Task InstallExtensionFromFolderAsync(CoreWebView2Profile profile)
+        {
+            var dlg = new OpenFolderDialog { Title = "选择包含 manifest.json 的拓展文件夹" };
+            if (dlg.ShowDialog(this) != true) return;
+            await RunInstallExtensionAsync(profile, dlg.FolderName);
+        }
+
+        private async Task RunInstallExtensionAsync(CoreWebView2Profile profile, string path)
+        {
+            try
+            {
+                var (ext, entryUrl) = await SharedWebViewEnv.InstallExtensionAsync(profile, path);
+                if (!string.IsNullOrEmpty(entryUrl))
+                    await OpenTabAsync(entryUrl);
+                MessageBox.Show($"已安装拓展：{ext.Name}\n（已自动打开管理/设置页面）", "LunaShell 拓展", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[安装拓展失败] {ex.Message}");
+                MessageBox.Show($"安装拓展失败：\n{ex.Message}", "LunaShell 拓展", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -12652,6 +13080,7 @@ namespace LunaShell
 
         private void ResetPos_Click(object sender, RoutedEventArgs e) => _onResetPos?.Invoke();
         private void LoadYomitan_Click(object sender, RoutedEventArgs e) => _onLoadYomitan?.Invoke();
+        private void ManageExtensions_Click(object sender, RoutedEventArgs e) => WebBrowserWindow.OpenExtensionsManager();
 
         private void EditAnimScript_Click(object sender, RoutedEventArgs e)
         {
@@ -13961,6 +14390,7 @@ namespace LunaShell
                         <WrapPanel>
                             <Button Content="重置悬浮窗位置" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ResetPos_Click" />
                             <Button Content="选择 Yomitan 拓展..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="LoadYomitan_Click" />
+                            <Button Content="浏览器拓展管理 (油猴等)..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ManageExtensions_Click" ToolTip="打开内置浏览器并管理/安装油猴 (Tampermonkey) 等拓展" />
                             <Button Content="清理网页缓存 (保密码/词典)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ClearWebViewCache_Click" />
                             <Button Content="编辑动画脚本 (overlay_anim.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditAnimScript_Click" />
                             <Button Content="重载动画脚本" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ReloadAnimScript_Click" />

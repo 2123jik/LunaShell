@@ -2,18 +2,44 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LunaShell
 {
-    public class HistoryEntry
+    public class HistoryEntry : ObservableObject
     {
+        private string _speaker = "";
+        private string _text = "";
+
         public long Id { get; set; }
         public long GameId { get; set; }
         public string GameTitle { get; set; } = "";
         public DateTime Time { get; set; }
         public string TimeText => Time.ToLocalTime().ToString("HH:mm:ss");
-        public string Speaker { get; set; } = "";
-        public string Text { get; set; } = "";
+
+        public string Speaker
+        {
+            get => _speaker;
+            set
+            {
+                if (SetProperty(ref _speaker, value ?? ""))
+                    OnPropertyChanged(nameof(CopyText));
+            }
+        }
+
+        public string Text
+        {
+            get => _text;
+            set
+            {
+                if (SetProperty(ref _text, value ?? ""))
+                {
+                    OnPropertyChanged(nameof(Preview));
+                    OnPropertyChanged(nameof(CopyText));
+                }
+            }
+        }
+
         public string RawText { get; set; } = "";
         public string HookCode { get; set; } = "";
         public string Preview => Text.Replace("\r", "").Replace("\n", " ");
@@ -28,7 +54,7 @@ namespace LunaShell
         private int _deduperWindow;
 
         public ObservableCollection<HistoryEntry> Items { get; } = new ObservableCollection<HistoryEntry>();
-        public int Offset { get; private set; } = 0;
+        public int Offset { get; private set; }
 
         public event Action Changed;
 
@@ -129,9 +155,6 @@ namespace LunaShell
             {
                 existing.Speaker = speaker ?? "";
                 existing.Text = text ?? "";
-                int idx = Items.IndexOf(existing);
-                if (idx >= 0)
-                    Items[idx] = existing;
             }
             InvalidateDeduper();
             Changed?.Invoke();

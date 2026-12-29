@@ -90,7 +90,8 @@ namespace LunaHookCore
 
                 WAIT_EVENT wait = PInvoke.WaitForSingleObject(hThread, 5000);
                 safeToFree = wait == WAIT_EVENT.WAIT_OBJECT_0;
-                bool gotExit = safeToFree && GetExitCodeThread(hThread, out uint exitCode);
+                uint exitCode = 0;
+                bool gotExit = safeToFree && GetExitCodeThread(hThread, out exitCode);
                 PInvoke.CloseHandle(hThread);
 
                 if (!safeToFree)

@@ -2,61 +2,37 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LunaShell
 {
-    public class HistoryEntry : ObservableObject
-    {
-        private string _speaker = "";
-        private string _text = "";
-
-        public long Id { get; set; }
-        public long GameId { get; set; }
-        public string GameTitle { get; set; } = "";
-        public DateTime Time { get; set; }
-        public string TimeText => Time.ToLocalTime().ToString("HH:mm:ss");
-
-        public string Speaker
-        {
-            get => _speaker;
-            set
-            {
-                if (SetProperty(ref _speaker, value ?? ""))
-                    OnPropertyChanged(nameof(CopyText));
-            }
-        }
-
-        public string Text
-        {
-            get => _text;
-            set
-            {
-                if (SetProperty(ref _text, value ?? ""))
-                {
-                    OnPropertyChanged(nameof(Preview));
-                    OnPropertyChanged(nameof(CopyText));
-                }
-            }
-        }
-
-        public string RawText { get; set; } = "";
-        public string HookCode { get; set; } = "";
-        public string Preview => Text.Replace("\r", "").Replace("\n", " ");
-        public string CopyText => string.IsNullOrEmpty(Speaker) ? Text : $"{Speaker}: {Text}";
-    }
-
     public class HistoryStore
     {
         private const int MaxMemoryEntries = 1000;
         private LineDeduper _deduper;
         private long _deduperGameId = -1;
         private int _deduperWindow;
+        private DateTime _wheelArmedUntil = DateTime.MinValue;
+        private DateTime _lastWheelAt = DateTime.MinValue;
 
         public ObservableCollection<HistoryEntry> Items { get; } = new ObservableCollection<HistoryEntry>();
         public int Offset { get; private set; }
 
         public event Action Changed;
+
+        public void NotifyGameMouseWheel(bool isUp)
+        {
+            var now = DateTime.UtcNow;
+            if (isUp)
+            {
+                _lastWheelAt = now;
+                _wheelArmedUntil = now.AddSeconds(2.5);
+            }
+            else if (now <= _wheelArmedUntil)
+            {
+                _lastWheelAt = now;
+                _wheelArmedUntil = now.AddSeconds(2.0);
+            }
+        }
 
         private void InvalidateDeduper()
         {
@@ -118,7 +94,13 @@ namespace LunaShell
                 }
                 return false;
             }
-            return EnsureDeduper(gameId).IsDuplicate(speaker, text, out reason);
+
+            var now = DateTime.UtcNow;
+            bool armed = now <= _wheelArmedUntil;
+            bool dup = EnsureDeduper(gameId).IsDuplicate(speaker, text, out reason, armed);
+            if (!dup && armed && (now - _lastWheelAt).TotalMilliseconds > 450)
+                _wheelArmedUntil = DateTime.MinValue;
+            return dup;
         }
 
         public void AddProcessed(long gameId, string gameTitle, string speaker, string text, string rawText, string hookCode, string hookName, string speakerHint = "")

@@ -70,6 +70,7 @@ namespace LunaShell
 
         private IntPtr OverlayWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
+            _wheelMonitor?.HandleWndProc(msg, lParam);
             const int WM_MOUSEACTIVATE = 0x0021;
             const int MA_ACTIVATE = 1;
             const int MA_NOACTIVATE = 3;

@@ -17,6 +17,7 @@ namespace LunaShell
         private TrayIconHelper _tray;
         private GlobalHotkeyHelper _hotkeys;
         private HwndSource _overlaySource;
+        private MouseWheelMonitor _wheelMonitor;
         private DispatcherTimer _magpieWatchTimer;
         private DispatcherTimer _twTimer;
         private DispatcherTimer _toastTimer;
@@ -90,6 +91,7 @@ namespace LunaShell
                 MagpieInterop.AllowMagpieMessages(overlayHwnd);
                 _overlaySource = HwndSource.FromHwnd(overlayHwnd);
                 _overlaySource?.AddHook(OverlayWndProc);
+                _wheelMonitor = new MouseWheelMonitor(overlayHwnd, () => _gameHwnd, isUp => _history?.NotifyGameMouseWheel(isUp));
                 _magpieWatchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
                 _magpieWatchTimer.Tick += (_, __) => SyncMagpieZOrderTick();
                 _magpieWatchTimer.Start();
@@ -185,7 +187,7 @@ namespace LunaShell
             }
             catch { }
             try { _twTimer?.Stop(); _toastTimer?.Stop(); } catch { }
-            try { _magpieWatchTimer?.Stop(); _overlaySource?.RemoveHook(OverlayWndProc); } catch { }
+            try { _magpieWatchTimer?.Stop(); _wheelMonitor?.Dispose(); _overlaySource?.RemoveHook(OverlayWndProc); } catch { }
             try { TextScriptEngine.StopWatcher(); } catch { }
             try { _hotkeys?.Dispose(); } catch { }
             try { _tray?.Dispose(); } catch { }

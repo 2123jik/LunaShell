@@ -83,7 +83,7 @@ namespace LunaShell
             }
         }
 
-        public bool IsDuplicate(string speaker, string text, out string reason)
+        public bool IsDuplicate(string speaker, string text, out string reason, bool mouseWheelArmed = false)
         {
             reason = "";
             if (_recent.Count == 0) return false;
@@ -109,7 +109,7 @@ namespace LunaShell
                 return false;
             }
 
-            if (TryMatchSequentialScroll(textCompact, fullCompact, textMeaningful, out reason))
+            if (TryMatchSequentialScroll(textCompact, fullCompact, textMeaningful, mouseWheelArmed, out reason))
                 return true;
 
             if (LineDeduperMatcher.IsRepeatedKnownUnit(_recent, textCompact, out reason) ||
@@ -131,7 +131,7 @@ namespace LunaShell
             return false;
         }
 
-        private bool TryMatchSequentialScroll(string textCompact, string fullCompact, int textMeaningful, out string reason)
+        private bool TryMatchSequentialScroll(string textCompact, string fullCompact, int textMeaningful, bool mouseWheelArmed, out string reason)
         {
             reason = "";
             if (textMeaningful < 2)
@@ -166,6 +166,15 @@ namespace LunaShell
                     reason = "backlog-scroll";
                     return true;
                 }
+            }
+
+            if (mouseWheelArmed && firstMatchedSeq >= 0)
+            {
+                _activeScrollSeq = firstMatchedSeq;
+                _pendingScrollSeq = -1;
+                _nonDupStreak = 0;
+                reason = "backlog-mouse-wheel";
+                return true;
             }
 
             _pendingScrollSeq = firstMatchedSeq;

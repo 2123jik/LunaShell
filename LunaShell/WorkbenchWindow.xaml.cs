@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using System.Windows;
-using System.Windows.Media;
 
 namespace LunaShell
 {
@@ -27,8 +25,14 @@ namespace LunaShell
         private readonly Action _onReloadAnim;
         private readonly Func<(string raw, string hookName, string hookCode, GameRecord game)> _getLastRaw;
         private readonly Action _onScreenshot;
+
         private readonly Action<string> _logHandler;
+        private readonly Action _historyChangedHandler;
+        private readonly Action<string> _hookLogHandler;
         private readonly Action<uint> _hookDiscHandler;
+        private readonly Action<HookThreadEventArgs> _hookCreatedHandler;
+        private readonly Action<HookThreadEventArgs> _hookRemovedHandler;
+        private readonly Action<HookThreadEventArgs, string> _hookOutputHandler;
 
         private List<WindowProcessInfo> _allProcs = new List<WindowProcessInfo>();
         private List<GameRecord> _games = new List<GameRecord>();
@@ -62,23 +66,14 @@ namespace LunaShell
             Action onScreenshot = null)
         {
             InitializeComponent();
-            _hook = hook;
-            _history = history;
-            _onHookText = onHookText;
-            _onGameBound = onGameBound;
-            _onPushHistoryLine = onPushHistoryLine;
-            _onStyleUpdated = onStyleUpdated;
-            _onToggleOverlay = onToggleOverlay;
-            _onOpenPalette = onOpenPalette;
-            _onLookup = onLookup;
-            _onResetPos = onResetPos;
-            _onLoadYomitan = onLoadYomitan;
-            _onHotkeySettingChanged = onHotkeySettingChanged;
-            _isYomitanReady = isYomitanReady;
-            _onExit = onExit;
-            _onReloadAnim = onReloadAnim;
-            _getLastRaw = getLastRaw;
-            _onScreenshot = onScreenshot;
+            _hook = hook; _history = history;
+            _onHookText = onHookText; _onGameBound = onGameBound;
+            _onPushHistoryLine = onPushHistoryLine; _onStyleUpdated = onStyleUpdated;
+            _onToggleOverlay = onToggleOverlay; _onOpenPalette = onOpenPalette;
+            _onLookup = onLookup; _onResetPos = onResetPos;
+            _onLoadYomitan = onLoadYomitan; _onHotkeySettingChanged = onHotkeySettingChanged;
+            _isYomitanReady = isYomitanReady; _onExit = onExit;
+            _onReloadAnim = onReloadAnim; _getLastRaw = getLastRaw; _onScreenshot = onScreenshot;
 
             var cfg = SharedWebViewEnv.Config;
             if (cfg.WorkbenchWidth >= 840) Width = cfg.WorkbenchWidth;
@@ -86,11 +81,13 @@ namespace LunaShell
 
             ThreadList.ItemsSource = _threads;
             HistoryList.ItemsSource = _history.Items;
-            _history.Changed += () => Dispatcher.BeginInvoke(() =>
+
+            _historyChangedHandler = () => Dispatcher.BeginInvoke(() =>
             {
                 SbHistory.Text = $"台词库: {_history.Items.Count} 句";
                 RefreshHistoryFilter();
             });
+            _history.Changed += _historyChangedHandler;
 
             LoadSettingsIntoUI();
             LoadVoiceSettingsUI();
@@ -110,12 +107,16 @@ namespace LunaShell
             });
             AppLog.OnLine += _logHandler;
 
+            _hookLogHandler = msg => AppLog.Write(msg);
             _hookDiscHandler = pid => Dispatcher.BeginInvoke(() => HandleProcessDisconnected(pid));
-            _hook.OnLog += msg => AppLog.Write(msg);
+            _hookCreatedHandler = info => Dispatcher.BeginInvoke(() => AddOrGetThread(info));
+            _hookRemovedHandler = info => Dispatcher.BeginInvoke(() => RemoveThread(info));
+            _hookOutputHandler = (info, text) => Dispatcher.BeginInvoke(() => HandleOutput(info, text));
+            _hook.OnLog += _hookLogHandler;
             _hook.OnDisconnected += _hookDiscHandler;
-            _hook.OnThreadCreated += info => Dispatcher.BeginInvoke(() => AddOrGetThread(info));
-            _hook.OnThreadRemoved += info => Dispatcher.BeginInvoke(() => RemoveThread(info));
-            _hook.OnOutput += (info, text) => Dispatcher.BeginInvoke(() => HandleOutput(info, text));
+            _hook.OnThreadCreated += _hookCreatedHandler;
+            _hook.OnThreadRemoved += _hookRemovedHandler;
+            _hook.OnOutput += _hookOutputHandler;
 
             StateChanged += (_, __) => RootBorder.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
             Deactivated += (_, __) => _hotkeyRecorder.Stop();
@@ -126,65 +127,21 @@ namespace LunaShell
             UpdateStatusBar();
         }
 
-        public void SwitchPage(string page)
-        {
-            PageGames.Visibility = page == "games" ? Visibility.Visible : Visibility.Collapsed;
-            PageHook.Visibility = page == "hook" ? Visibility.Visible : Visibility.Collapsed;
-            PageHistory.Visibility = page == "history" ? Visibility.Visible : Visibility.Collapsed;
-            PageScripts.Visibility = page == "scripts" ? Visibility.Visible : Visibility.Collapsed;
-            PageVoice.Visibility = page == "voice" ? Visibility.Visible : Visibility.Collapsed;
-            PageSettings.Visibility = page == "settings" ? Visibility.Visible : Visibility.Collapsed;
-            var sel = (Brush)FindResource("JbBgSelected");
-            NavGames.Background = page == "games" ? sel : Brushes.Transparent;
-            NavHook.Background = page == "hook" ? sel : Brushes.Transparent;
-            NavHistory.Background = page == "history" ? sel : Brushes.Transparent;
-            NavScripts.Background = page == "scripts" ? sel : Brushes.Transparent;
-            NavVoice.Background = page == "voice" ? sel : Brushes.Transparent;
-            NavSettings.Background = page == "settings" ? sel : Brushes.Transparent;
-            if (page == "games") RefreshGamesList();
-            if (page == "hook") RefreshProcesses();
-            if (page == "history") RefreshHistoryGameCombo();
-            if (page == "scripts") RefreshScriptGamesCombo();
-            Show();
-            Activate();
-        }
-
-        private void SbHook_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => SwitchPage("hook");
-        private void SbHistory_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => SwitchPage("history");
-        private void SbPalette_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => _onOpenPalette?.Invoke();
-        private void SbYomitan_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (_isYomitanReady?.Invoke() == true) _onLookup?.Invoke("");
-            else _onLoadYomitan?.Invoke();
-        }
-
-        public void UpdateStatusBar()
-        {
-            SbCodepage.Text = $"CP: {SharedWebViewEnv.Config.Codepage}";
-            SbThreads.Text = $"活跃线程: {_threads.Count(t => t.Selected)}";
-            SbHistory.Text = $"台词库: {_history.Items.Count} 句";
-            bool yr = _isYomitanReady?.Invoke() == true || !string.IsNullOrEmpty(SharedWebViewEnv.Config.YomitanId);
-            SbYomitan.Text = yr ? "Yomitan: 已就绪" : "Yomitan: 未加载";
-            if (_currentGame != null)
-            {
-                GameStatusDot.Fill = (Brush)FindResource("JbSuccess");
-                GameStatusText.Text = $"{_attachedGameRecord?.Title ?? _currentGame.ExeName} [{_currentGame.Arch}]";
-                GameStatusText.Foreground = (Brush)FindResource("JbText");
-            }
-            else
-            {
-                GameStatusDot.Fill = new SolidColorBrush(Color.FromRgb(111, 115, 122));
-                GameStatusText.Text = "未附加游戏";
-                GameStatusText.Foreground = (Brush)FindResource("JbTextMuted");
-            }
-        }
-
         public void ForceClose()
         {
             SaveMetrics();
-            try { AppLog.OnLine -= _logHandler; _hook.OnDisconnected -= _hookDiscHandler; } catch { }
-            try { _voiceCaptureCts?.Cancel(); } catch { }
-            try { _voiceDirWatcher?.Dispose(); _voiceCapture.Dispose(); _beepGuard.Dispose(); _cable.Dispose(); } catch { }
+            try
+            {
+                AppLog.OnLine -= _logHandler;
+                _history.Changed -= _historyChangedHandler;
+                _hook.OnLog -= _hookLogHandler;
+                _hook.OnDisconnected -= _hookDiscHandler;
+                _hook.OnThreadCreated -= _hookCreatedHandler;
+                _hook.OnThreadRemoved -= _hookRemovedHandler;
+                _hook.OnOutput -= _hookOutputHandler;
+            }
+            catch { }
+            try { _voice.Dispose(); _cable.Dispose(); } catch { }
             _allowClose = true;
             Close();
         }

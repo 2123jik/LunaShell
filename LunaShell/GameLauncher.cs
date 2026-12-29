@@ -2,72 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 using LunaHookCore;
 
 namespace LunaShell
 {
-    public class LeProfileEntry
-    {
-        public string Name { get; set; } = "";
-        public string Guid { get; set; } = "";
-        public string Display => string.IsNullOrEmpty(Name) ? Guid : $"{Name} ({Guid})";
-        public override string ToString() => string.IsNullOrEmpty(Name) ? Guid : Name;
-    }
-
     public static class GameLauncher
     {
         public static List<LeProfileEntry> DetectLeProfiles(string leProcPath = null)
-        {
-            var list = new List<LeProfileEntry>();
-            try
-            {
-                string proc = !string.IsNullOrWhiteSpace(leProcPath) ? leProcPath : DetectLeProcPath();
-                if (string.IsNullOrWhiteSpace(proc) || !File.Exists(proc)) return list;
-                string cfg = Path.Combine(Path.GetDirectoryName(proc) ?? "", "LEConfig.xml");
-                if (!File.Exists(cfg)) return list;
-                var doc = XDocument.Load(cfg);
-                foreach (var p in doc.Descendants("Profile"))
-                {
-                    string name = p.Attribute("Name")?.Value ?? "";
-                    string guid = p.Attribute("Guid")?.Value ?? "";
-                    if (!string.IsNullOrWhiteSpace(guid))
-                        list.Add(new LeProfileEntry { Name = name, Guid = guid });
-                }
-            }
-            catch { }
-            return list;
-        }
+            => LeProfileHelper.DetectLeProfiles(leProcPath);
 
         public static (string target, string args) ResolveShortcut(string lnkPath)
-        {
-            try
-            {
-                using var sc = WindowsShortcutFactory.WindowsShortcut.Load(lnkPath);
-                return (sc.Path ?? "", sc.Arguments ?? "");
-            }
-            catch { return ("", ""); }
-        }
+            => LeProfileHelper.ResolveShortcut(lnkPath);
 
         public static string DetectLeProcPath()
-        {
-            var cfgPath = SharedWebViewEnv.Config.LeProcPath;
-            if (!string.IsNullOrWhiteSpace(cfgPath) && File.Exists(cfgPath))
-                return cfgPath;
-
-            string[] candidates =
-            {
-                Path.Combine(AppContext.BaseDirectory, "LocaleEmulator", "LEProc.exe"),
-                Path.Combine(AppContext.BaseDirectory, "LEProc.exe"),
-                @"C:\tool\Locale.Emulator\LEProc.exe",
-                @"C:\tool\LocaleEmulator\LEProc.exe",
-                @"C:\Program Files\Locale Emulator\LEProc.exe",
-                @"C:\Program Files (x86)\Locale Emulator\LEProc.exe"
-            };
-            return candidates.FirstOrDefault(File.Exists) ?? "";
-        }
+            => LeProfileHelper.DetectLeProcPath();
 
         private static (string file, string args) SplitCommandLine(string cmd)
         {
@@ -117,13 +66,7 @@ namespace LunaShell
                 var (f, a) = SplitCommandLine(expanded);
                 if (string.IsNullOrEmpty(f))
                     throw new InvalidOperationException("自定义启动命令无效");
-                psi = new ProcessStartInfo
-                {
-                    FileName = f,
-                    Arguments = a,
-                    WorkingDirectory = dir,
-                    UseShellExecute = true
-                };
+                psi = new ProcessStartInfo { FileName = f, Arguments = a, WorkingDirectory = dir, UseShellExecute = true };
                 log?.Invoke($"按自定义模板启动: {f} {a}");
             }
             else if (game.UseLe)
@@ -133,24 +76,12 @@ namespace LunaShell
                 string args = string.IsNullOrWhiteSpace(profile)
                     ? $"-run \"{exe}\" {extraArgs}".Trim()
                     : $"-runas \"{profile}\" \"{exe}\" {extraArgs}".Trim();
-                psi = new ProcessStartInfo
-                {
-                    FileName = leProc,
-                    Arguments = args,
-                    WorkingDirectory = dir,
-                    UseShellExecute = true
-                };
+                psi = new ProcessStartInfo { FileName = leProc, Arguments = args, WorkingDirectory = dir, UseShellExecute = true };
                 log?.Invoke($"使用 Locale Emulator 启动: {Path.GetFileName(exe)}");
             }
             else
             {
-                psi = new ProcessStartInfo
-                {
-                    FileName = exe,
-                    Arguments = extraArgs,
-                    WorkingDirectory = dir,
-                    UseShellExecute = true
-                };
+                psi = new ProcessStartInfo { FileName = exe, Arguments = extraArgs, WorkingDirectory = dir, UseShellExecute = true };
                 log?.Invoke($"直接启动游戏: {Path.GetFileName(exe)}");
             }
 

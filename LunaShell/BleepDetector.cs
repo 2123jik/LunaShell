@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Generic;
-using NAudio.Vorbis;
-using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 using NWaves.Transforms;
 using NWaves.Windows;
 
@@ -11,41 +8,7 @@ namespace LunaShell
     public static class BleepDetector
     {
         public static (float[] mono, int sampleRate) LoadMonoSamples(string audioPath)
-        {
-            WaveStream stream = audioPath.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase)
-                ? new VorbisWaveReader(audioPath)
-                : new AudioFileReader(audioPath);
-            using (stream)
-            {
-                ISampleProvider sp = (ISampleProvider)stream;
-                int sr = sp.WaveFormat.SampleRate;
-                int ch = sp.WaveFormat.Channels;
-                if (ch == 2)
-                    sp = new StereoToMonoSampleProvider(sp) { LeftVolume = 0.5f, RightVolume = 0.5f };
-
-                var list = new List<float>(sr * 4);
-                int readCh = ch == 2 ? 1 : ch;
-                float[] buf = new float[sr * readCh];
-                int read;
-                while ((read = sp.Read(buf, 0, buf.Length)) > 0)
-                {
-                    if (readCh == 1)
-                    {
-                        for (int i = 0; i < read; i++) list.Add(buf[i]);
-                    }
-                    else
-                    {
-                        for (int i = 0; i < read; i += readCh)
-                        {
-                            float sum = 0;
-                            for (int c = 0; c < readCh; c++) sum += buf[i + c];
-                            list.Add(sum / readCh);
-                        }
-                    }
-                }
-                return (list.ToArray(), sr);
-            }
-        }
+            => BleepAudioLoader.LoadMonoSamples(audioPath);
 
         public static List<CensoredSpan> Detect(float[] mono, int sampleRate, out string diagnostics, float minFreq = 350f, float maxFreq = 4200f)
         {
@@ -90,7 +53,6 @@ namespace LunaShell
                     if (mag > maxE) { maxE = mag; maxBin = k; }
                 }
 
-                // 抛物线插值估计亚 bin 频率精度 (<2Hz)，用于区分恒频哔声与滑音女声
                 double refinedBin = maxBin;
                 if (maxBin > 1 && maxBin < half - 1)
                 {
@@ -124,7 +86,6 @@ namespace LunaShell
                     bleepCandidates.Add((f.tMs, f.rms, f.freq));
             }
 
-            // 仅保留“频率锁死(std<=10Hz) + 响度平直(cv<=0.18)”的真·振荡器哔声，彻底过滤女声喘息
             var spans = MergeStableBeepSpans(bleepCandidates, hopMs);
             var mutes = DetectAbruptMutes(frameRms, hopMs, maxRms, out double minMidRms, out double voicedMed);
             if (spans.Count == 0) spans.AddRange(mutes);
@@ -188,7 +149,6 @@ namespace LunaShell
             active.Sort();
             voicedMedian = active[active.Count / 2];
 
-            // 硬静音消音：能量骤降至极低 (< max(0.00025, 0.04*median)) 且前后紧贴有声段
             double zeroThr = Math.Max(0.00025, voicedMedian * 0.04);
             int mStart = -1;
             for (int i = first; i <= last; i++)

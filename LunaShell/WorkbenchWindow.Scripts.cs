@@ -112,14 +112,13 @@ namespace LunaShell
             if (g != null && !hasCustom)
             {
                 string cand = TextScriptEngine.GetGameScriptCandidatePath(g);
-                ScriptPathLabel.Text = $"{FormatShortScriptPath(cand)}（继承 default.js，保存后创建专属脚本）";
+                ScriptPathLabel.Text = $"{FormatShortScriptPath(cand)}（将与 default.js 串联执行，保存后创建）";
                 ScriptPathLabel.ToolTip = cand;
+                ScriptCodeBox.Text = TextScriptEngine.GameScriptTemplate;
+                return;
             }
-            else
-            {
-                ScriptPathLabel.Text = FormatShortScriptPath(path);
-                ScriptPathLabel.ToolTip = path;
-            }
+            ScriptPathLabel.Text = FormatShortScriptPath(path);
+            ScriptPathLabel.ToolTip = path;
             try { ScriptCodeBox.Text = File.Exists(path) ? File.ReadAllText(path, new UTF8Encoding(false)) : TextScriptEngine.DefaultScriptContent; }
             catch { ScriptCodeBox.Text = TextScriptEngine.DefaultScriptContent; }
         }

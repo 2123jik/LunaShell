@@ -17,6 +17,8 @@ namespace LunaShell
         public string prevSpeaker { get; set; } = "";
         public string speakerHint { get; set; } = "";
         public bool autoExtractSpeaker { get; set; } = true;
+        public string speaker { get; set; } = "";
+        public string text { get; set; } = "";
     }
 
     public class TextProcessResult
@@ -29,6 +31,10 @@ namespace LunaShell
     internal class ScriptRuntime
     {
         public Engine Engine;
+        public Engine DefaultEngine;
+        public bool HasPreProcess;
+        public bool HasProcess;
+        public bool HasPostProcess;
         public string PrevRaw = "";
         public string PrevText = "";
         public string PrevSpeaker = "";
@@ -156,6 +162,23 @@ function process(ctx) {
   ctx.state.pendingSpeaker = '';
   return { speaker: sp, text: fmt(s) };
 }
+";
+
+        public const string GameScriptTemplate = @"// 游戏专属脚本（自动与 scripts/default.js 串联执行，保存即热重载）
+// 执行管线：
+//   1. preProcess(ctx)            -> 预处理裸文本（清洗控制符/注音/多轮回文），返回 { text } 或 { drop: true }
+//   2. default.js 的 process(ctx) -> 自动复用通用去重、滚动重叠剥离、说话人提取
+//   3. postProcess(ctx)           -> 后处理最终结果（改人名映射、格式化、过滤），返回 { speaker, text } 或 { drop: true }
+//
+// 如需完全绕过 default.js 自行接管，直接定义 function process(ctx) { ... } 即可。
+
+function preProcess(ctx) {
+  return { text: ctx.raw };
+}
+
+// function postProcess(ctx) {
+//   return { speaker: ctx.speaker, text: ctx.text };
+// }
 ";
 
         public static string CleanSpeakerName(string raw)

@@ -15,6 +15,7 @@ namespace LunaShell
         private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
         public const string DefaultScriptContent = TextScriptDefaults.DefaultScriptContent;
+        public const string GameScriptTemplate = TextScriptDefaults.GameScriptTemplate;
         public static string ScriptsDir => Path.Combine(AppContext.BaseDirectory, "scripts");
         public static string GamesScriptsDir => Path.Combine(ScriptsDir, "games");
         public static string DefaultScriptPath => Path.Combine(ScriptsDir, "default.js");
@@ -53,7 +54,7 @@ namespace LunaShell
             if (createIfMissing && !File.Exists(full))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(full));
-                File.Copy(DefaultScriptPath, full, false);
+                File.WriteAllText(full, GameScriptTemplate, Utf8NoBom);
                 game.ScriptFile = rel;
                 GameDb.UpsertGame(game);
             }
@@ -65,7 +66,15 @@ namespace LunaShell
         public static void InvalidateCache(string scriptPath)
         {
             if (string.IsNullOrWhiteSpace(scriptPath)) return;
-            lock (_lock) _cache.Remove(Path.GetFullPath(scriptPath));
+            string full = Path.GetFullPath(scriptPath);
+            lock (_lock)
+            {
+                // 修改 default.js 时需清空全部游戏缓存，让串联的 DefaultEngine 同步热重载
+                if (string.Equals(full, Path.GetFullPath(DefaultScriptPath), StringComparison.OrdinalIgnoreCase))
+                    _cache.Clear();
+                else
+                    _cache.Remove(full);
+            }
         }
 
         public static void StartWatcher()
@@ -82,11 +91,8 @@ namespace LunaShell
                 };
                 FileSystemEventHandler invalidate = (_, e) =>
                 {
-                    lock (_lock)
-                    {
-                        if (e != null && !string.IsNullOrEmpty(e.FullPath)) _cache.Remove(e.FullPath);
-                        else _cache.Clear();
-                    }
+                    if (e != null && !string.IsNullOrEmpty(e.FullPath)) InvalidateCache(e.FullPath);
+                    else lock (_lock) _cache.Clear();
                     AppLog.Write($"[TextScript] 检测到脚本变更，已热重载: {e?.Name}");
                 };
                 _watcher.Changed += invalidate;
@@ -110,6 +116,9 @@ namespace LunaShell
             return engine;
         }
 
+        internal static bool HasFunction(Engine engine, string name) =>
+            engine != null && engine.Evaluate($"typeof {name} === 'function'").AsBoolean();
+
         internal static TextProcessResult EvaluateProcess(Engine engine, TextScriptInput input)
         {
             engine.Constraints.Reset();
@@ -130,11 +139,122 @@ namespace LunaShell
             return JsonSerializer.Deserialize<TextProcessResult>(json) ?? new TextProcessResult { text = input.raw ?? "" };
         }
 
+        internal static TextProcessResult EvaluateHook(Engine engine, string fnName, TextScriptInput input, string fallbackSpeaker, string fallbackText)
+        {
+            engine.Constraints.Reset();
+            engine.SetValue("__in", input);
+            string json = engine.Evaluate($$"""
+(function(){
+  var fn = typeof {{fnName}} === 'function' ? {{fnName}} : null;
+  if (!fn) return JSON.stringify({ drop: false, speaker: __in.speaker || '', text: __in.text || '' });
+  var r = fn({
+    raw: __in.raw, hookName: __in.hookName, hookCode: __in.hookCode, exe: __in.exe,
+    gameTitle: __in.gameTitle, prevRaw: __in.prevRaw, prevText: __in.prevText,
+    prevSpeaker: __in.prevSpeaker, speakerHint: __in.speakerHint,
+    autoExtractSpeaker: __in.autoExtractSpeaker,
+    speaker: __in.speaker, text: __in.text, state: __state
+  });
+  if (r == null) return JSON.stringify({ drop: true, speaker: '', text: '' });
+  if (typeof r === 'string') return JSON.stringify({ drop: false, speaker: __in.speaker || '', text: r });
+  return JSON.stringify({
+    drop: !!r.drop,
+    speaker: r.speaker !== undefined && r.speaker !== null ? String(r.speaker) : (__in.speaker || ''),
+    text: r.text !== undefined && r.text !== null ? String(r.text) : (__in.text || '')
+  });
+})()
+""").AsString();
+            return JsonSerializer.Deserialize<TextProcessResult>(json) ?? new TextProcessResult { speaker = fallbackSpeaker, text = fallbackText };
+        }
+
+        internal static TextProcessResult ExecutePipeline(
+            Engine defaultEngine,
+            Engine gameEngine,
+            bool hasPre,
+            bool hasProcess,
+            bool hasPost,
+            TextScriptInput input)
+        {
+            string originalRaw = input.raw ?? "";
+            string procRaw = originalRaw;
+            string procSpeakerHint = input.speakerHint ?? "";
+
+            if (gameEngine != null && hasPre)
+            {
+                input.speaker = procSpeakerHint;
+                input.text = procRaw;
+                var pre = EvaluateHook(gameEngine, "preProcess", input, procSpeakerHint, procRaw);
+                if (pre.drop) return new TextProcessResult { drop = true };
+                procRaw = pre.text ?? procRaw;
+                if (!string.IsNullOrWhiteSpace(pre.speaker))
+                    procSpeakerHint = pre.speaker;
+            }
+
+            Engine procEngine = (gameEngine != null && hasProcess) ? gameEngine : defaultEngine;
+            TextProcessResult res;
+            if (procEngine != null)
+            {
+                input.raw = procRaw;
+                input.speakerHint = procSpeakerHint;
+                res = EvaluateProcess(procEngine, input);
+            }
+            else
+            {
+                res = new TextProcessResult { drop = false, speaker = procSpeakerHint, text = procRaw.Trim() };
+            }
+
+            if (res.drop || string.IsNullOrWhiteSpace(res.text))
+                return res;
+
+            if (gameEngine != null && hasPost)
+            {
+                input.raw = originalRaw;
+                input.speakerHint = procSpeakerHint;
+                input.speaker = res.speaker ?? "";
+                input.text = res.text ?? "";
+                res = EvaluateHook(gameEngine, "postProcess", input, res.speaker ?? "", res.text ?? "");
+            }
+            return res;
+        }
+
+        internal static string ReadDefaultScriptCode()
+        {
+            EnsureDefaultScript();
+            return File.Exists(DefaultScriptPath) ? File.ReadAllText(DefaultScriptPath, Utf8NoBom) : DefaultScriptContent;
+        }
+
         private static ScriptRuntime BuildRuntime(string scriptPath)
         {
             var rt = new ScriptRuntime();
-            try { rt.Engine = CreateCompiledEngine(File.ReadAllText(scriptPath, Utf8NoBom)); }
-            catch (Exception ex) { AppLog.Write($"[TextScript Load Error] {Path.GetFileName(scriptPath)}: {ex.Message}"); }
+            bool isDefault = string.Equals(Path.GetFullPath(scriptPath), Path.GetFullPath(DefaultScriptPath), StringComparison.OrdinalIgnoreCase);
+            try
+            {
+                var compiled = CreateCompiledEngine(File.ReadAllText(scriptPath, Utf8NoBom));
+                if (isDefault)
+                {
+                    rt.DefaultEngine = compiled;
+                }
+                else
+                {
+                    rt.Engine = compiled;
+                    rt.HasPreProcess = HasFunction(compiled, "preProcess");
+                    rt.HasProcess = HasFunction(compiled, "process");
+                    rt.HasPostProcess = HasFunction(compiled, "postProcess");
+                    if (!rt.HasProcess)
+                    {
+                        try { rt.DefaultEngine = CreateCompiledEngine(ReadDefaultScriptCode()); }
+                        catch (Exception dex) { AppLog.Write($"[TextScript Default Load Error] {dex.Message}"); }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"[TextScript Load Error] {Path.GetFileName(scriptPath)}: {ex.Message}");
+                if (!isDefault)
+                {
+                    try { rt.DefaultEngine = CreateCompiledEngine(ReadDefaultScriptCode()); }
+                    catch { }
+                }
+            }
             return rt;
         }
 
@@ -149,7 +269,7 @@ namespace LunaShell
                     rt = BuildRuntime(scriptPath);
                     _cache[scriptPath] = rt;
                 }
-                if (rt.Engine == null)
+                if (rt.Engine == null && rt.DefaultEngine == null)
                 {
                     var fb = new TextProcessResult { drop = false, speaker = speakerHint, text = (rawText ?? "").Trim() };
                     if (string.IsNullOrWhiteSpace(fb.speaker) && SharedWebViewEnv.Config.AutoExtractSpeaker &&
@@ -162,19 +282,25 @@ namespace LunaShell
 
                 try
                 {
-                    var res = EvaluateProcess(rt.Engine, new TextScriptInput
-                    {
-                        raw = rawText ?? "",
-                        hookName = hookName ?? "",
-                        hookCode = hookCode ?? "",
-                        exe = exeName ?? (game?.ExeName ?? ""),
-                        gameTitle = game?.Title ?? "",
-                        prevRaw = rt.PrevRaw,
-                        prevText = rt.PrevText,
-                        prevSpeaker = rt.PrevSpeaker,
-                        speakerHint = speakerHint,
-                        autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
-                    });
+                    var res = ExecutePipeline(
+                        rt.DefaultEngine,
+                        rt.Engine,
+                        rt.HasPreProcess,
+                        rt.HasProcess,
+                        rt.HasPostProcess,
+                        new TextScriptInput
+                        {
+                            raw = rawText ?? "",
+                            hookName = hookName ?? "",
+                            hookCode = hookCode ?? "",
+                            exe = exeName ?? (game?.ExeName ?? ""),
+                            gameTitle = game?.Title ?? "",
+                            prevRaw = rt.PrevRaw,
+                            prevText = rt.PrevText,
+                            prevSpeaker = rt.PrevSpeaker,
+                            speakerHint = speakerHint,
+                            autoExtractSpeaker = SharedWebViewEnv.Config.AutoExtractSpeaker
+                        });
                     rt.PrevRaw = rawText ?? "";
 
                     if (!res.drop && !string.IsNullOrWhiteSpace(res.text) && string.IsNullOrWhiteSpace(res.speaker))

@@ -11,6 +11,10 @@ namespace LunaHookCore
 {
     public static class NativeInjector
     {
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetExitCodeThread(HANDLE hThread, out uint lpExitCode);
+
         public static bool IsProcess64Bit(uint pid)
         {
             if (!Environment.Is64BitOperatingSystem) return false;
@@ -85,9 +89,19 @@ namespace LunaHookCore
                     return (false, $"CreateRemoteThread 失败 (err={Marshal.GetLastWin32Error()})");
 
                 WAIT_EVENT wait = PInvoke.WaitForSingleObject(hThread, 5000);
-                PInvoke.CloseHandle(hThread);
                 safeToFree = wait == WAIT_EVENT.WAIT_OBJECT_0;
-                return (true, safeToFree ? "DLL 注入完成" : "DLL 注入等待超时（可能被杀软拦截）");
+                bool gotExit = safeToFree && GetExitCodeThread(hThread, out uint exitCode);
+                PInvoke.CloseHandle(hThread);
+
+                if (!safeToFree)
+                    return (true, "DLL 注入等待超时（可能被杀软拦截）");
+                if (gotExit && exitCode == 0)
+                {
+                    if (!IsProcess64Bit(pid))
+                        return (false, "目标进程 LoadLibraryW 返回 0，DLL 注入失败（请检查杀软拦截或运行库）");
+                    return (true, "DLL 注入线程返回 0（若 Hook 未连接，请检查杀软拦截或运行库）");
+                }
+                return (true, "DLL 注入完成");
             }
             finally
             {

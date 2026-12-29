@@ -57,7 +57,6 @@ namespace LunaShell
 
             TextColorBox.Text = string.IsNullOrWhiteSpace(c.TextColor) ? "#FFFFFF" : c.TextColor;
             StrokeColorBox.Text = string.IsNullOrWhiteSpace(c.StrokeColor) ? "#000000" : c.StrokeColor;
-            SpeakerBgColorBox.Text = string.IsNullOrWhiteSpace(c.SpeakerBgColor) ? "#3574F0" : c.SpeakerBgColor;
 
             TextShadowBox.IsChecked = c.TextShadow;
             TopmostBox.IsChecked = c.Topmost;
@@ -68,7 +67,6 @@ namespace LunaShell
             GlobalHotkeyBox.IsChecked = c.EnableGlobalHotkeys;
             ShowOnStartBox.IsChecked = c.ShowWorkbenchOnStart;
             TypewriterBox.IsChecked = c.TypewriterEnabled;
-            TypewriterFadeBox.IsChecked = c.TypewriterFade;
             TypewriterIncBox.IsChecked = c.TypewriterIncremental;
             DbDedupBox.IsChecked = c.EnableDbDedup;
             SudachiEnabledBox.IsChecked = c.SudachiEnabled;
@@ -140,7 +138,9 @@ namespace LunaShell
             }
             AttachHotkeyRecorder(MagpieHotkeyBox);
             AttachHotkeyRecorder(ScreenshotSendBox);
-            ScreenshotSendBox.Text = SharedWebViewEnv.Config.ScreenshotSendKey ?? "Win+Shift+S";
+            ScreenshotSendBox.Text = string.IsNullOrWhiteSpace(SharedWebViewEnv.Config.ScreenshotSendKey)
+                ? "Alt+Shift+S"
+                : SharedWebViewEnv.Config.ScreenshotSendKey;
         }
 
         private void UpdateSettingLabels()

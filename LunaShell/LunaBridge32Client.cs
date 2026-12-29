@@ -19,6 +19,7 @@ namespace LunaShell
                 {
                     if (_bridge32 == null || _bridge32.HasExited)
                     {
+                        ResetBridgeLocked();
                         string bridgeExe = Path.Combine(AppContext.BaseDirectory, "LunaHookBridge32.exe");
                         if (!File.Exists(bridgeExe))
                             return (false, $"找不到 {bridgeExe}");
@@ -33,20 +34,51 @@ namespace LunaShell
                             StandardInputEncoding = utf8,
                             StandardOutputEncoding = utf8
                         });
+                        if (_bridge32 == null)
+                            return (false, "无法启动 LunaHookBridge32.exe");
                     }
+
                     _bridge32.StandardInput.WriteLine(JsonSerializer.Serialize(new { cmd = "inject", pid }));
                     _bridge32.StandardInput.Flush();
-                    string resp = _bridge32.StandardOutput.ReadLine();
+
+                    var readTask = _bridge32.StandardOutput.ReadLineAsync();
+                    if (!readTask.Wait(TimeSpan.FromSeconds(10)))
+                    {
+                        ResetBridgeLocked();
+                        return (false, "x86 注入器响应超时，已重置连接");
+                    }
+
+                    string resp = readTask.Result;
                     if (string.IsNullOrEmpty(resp))
+                    {
+                        ResetBridgeLocked();
                         return (false, "x86 注入器未返回结果");
+                    }
+
                     using var doc = JsonDocument.Parse(resp);
-                    return (doc.RootElement.GetProperty("ok").GetBoolean(), doc.RootElement.GetProperty("msg").GetString() ?? "");
+                    return (
+                        doc.RootElement.GetProperty("ok").GetBoolean(),
+                        doc.RootElement.GetProperty("msg").GetString() ?? ""
+                    );
                 }
                 catch (Exception ex)
                 {
+                    ResetBridgeLocked();
                     return (false, ex.Message);
                 }
             }
+        }
+
+        private void ResetBridgeLocked()
+        {
+            if (_bridge32 == null) return;
+            try
+            {
+                if (!_bridge32.HasExited) _bridge32.Kill();
+            }
+            catch { }
+            try { _bridge32.Dispose(); } catch { }
+            _bridge32 = null;
         }
 
         public void Dispose()
@@ -63,6 +95,8 @@ namespace LunaShell
                     }
                 }
                 catch { }
+                try { _bridge32?.Dispose(); } catch { }
+                _bridge32 = null;
             }
         }
     }

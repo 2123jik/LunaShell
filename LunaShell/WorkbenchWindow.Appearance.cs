@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -40,7 +41,6 @@ namespace LunaShell
             c.EnableGlobalHotkeys = GlobalHotkeyBox.IsChecked == true;
             c.ShowWorkbenchOnStart = ShowOnStartBox.IsChecked == true;
             c.TypewriterEnabled = TypewriterBox.IsChecked == true;
-            c.TypewriterFade = TypewriterFadeBox.IsChecked == true;
             c.TypewriterIncremental = TypewriterIncBox.IsChecked == true;
             c.EnableDbDedup = DbDedupBox.IsChecked == true;
             c.SudachiEnabled = SudachiEnabledBox.IsChecked == true;
@@ -103,38 +103,34 @@ namespace LunaShell
         private void FontColorBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (!_ready) return;
-            static bool ValidHex(string s) => System.Text.RegularExpressions.Regex.IsMatch(s, "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$");
+            static bool ValidHex(string s) => Regex.IsMatch(s, "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$");
             string tc = (TextColorBox.Text ?? "").Trim();
             string sc = (StrokeColorBox.Text ?? "").Trim();
-            string sbc = (SpeakerBgColorBox.Text ?? "").Trim();
-            if (!ValidHex(tc) || !ValidHex(sc) || !ValidHex(sbc)) return;
+            if (!ValidHex(tc) || !ValidHex(sc)) return;
             var c = SharedWebViewEnv.Config;
             c.TextColor = tc;
             c.StrokeColor = sc;
-            c.SpeakerBgColor = sbc;
             SharedWebViewEnv.SaveConfig();
             _onStyleUpdated?.Invoke();
         }
 
-        private void ApplyFontColorPreset(string text, string stroke, string speakerBg)
+        private void ApplyFontColorPreset(string text, string stroke)
         {
             bool prev = _ready;
             _ready = false;
             TextColorBox.Text = text;
             StrokeColorBox.Text = stroke;
-            SpeakerBgColorBox.Text = speakerBg;
             _ready = prev;
             var c = SharedWebViewEnv.Config;
             c.TextColor = text;
             c.StrokeColor = stroke;
-            c.SpeakerBgColor = speakerBg;
             SharedWebViewEnv.SaveConfig();
             _onStyleUpdated?.Invoke();
         }
 
-        private void FontPresetWhite_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#FFFFFF", "#000000", "#3574F0");
-        private void FontPresetWarm_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#F7F3E9", "#1B1B1E", "#6B5CE7");
-        private void FontPresetYellow_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#FFF3B0", "#141414", "#D97706");
+        private void FontPresetWhite_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#FFFFFF", "#000000");
+        private void FontPresetWarm_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#F7F3E9", "#1B1B1E");
+        private void FontPresetYellow_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#FFF3B0", "#141414");
 
         private void DetailLePresetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

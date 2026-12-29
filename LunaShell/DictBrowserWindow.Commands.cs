@@ -82,8 +82,8 @@ namespace LunaShell
 <style>body{background:#1e1f22;color:#dfe1e5;font-family:'Yu Gothic UI',sans-serif;padding:22px;line-height:1.75}
 code{background:#2b2d30;padding:2px 6px;border-radius:4px;color:#548af7}</style></head>
 <body><h3>尚未加载 Yomitan</h3>
-<p>点上方 <b>「重选拓展」</b> 选择你解压后的 Edge Yomitan 文件夹里的 <code>manifest.json</code>，或运行 <code>patch.ps1</code> 绑定。</p>
-<p>加载一次后永久保存在 <code>webview_data</code> 中。</p></body></html>");
+<p>点上方 <b>「重选拓展」</b> 选择你解压后的 Edge Yomitan 文件夹里的 <code>manifest.json</code> 即可绑定。</p>
+<p>加载一次后将永久保存在浏览器共享数据目录中。</p></body></html>");
         }
 
         private static string BuildEngineUrl(string engine, string word)

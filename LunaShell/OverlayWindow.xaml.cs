@@ -48,11 +48,7 @@ namespace LunaShell
             _twTimer.Tick += TypewriterTimer_Tick;
 
             _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
-            _toastTimer.Tick += (_, __) =>
-            {
-                _toastTimer.Stop();
-                ToastBorder.Visibility = Visibility.Collapsed;
-            };
+            _toastTimer.Tick += (_, __) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
 
             Loaded += (_, __) => Init();
         }
@@ -61,7 +57,7 @@ namespace LunaShell
         {
             try
             {
-                AppLog.Write("LunaShell Workbench v2 启动中...");
+                AppLog.Write("LunaShell 启动中...");
                 GameDb.Init();
                 TextScriptEngine.StartWatcher();
 
@@ -104,65 +100,64 @@ namespace LunaShell
                 _hook.InitHost64();
                 if (SharedWebViewEnv.Config.SudachiEnabled)
                     JapaneseTokenizerService.WarmupInBackground(() => Dispatcher.BeginInvoke(() => _wbWin?.UpdateSudachiStatusUI()));
-                _ = Task.Delay(600).ContinueWith(delayTask =>
-                {
-                    _ = Dispatcher.BeginInvoke(() =>
-                    {
-                        if (!_exiting && _dictWin != null)
-                            _ = _dictWin.PrewarmAsync();
-                    });
-                });
+                _ = Task.Delay(600).ContinueWith(_ =>
+                    Dispatcher.BeginInvoke(() => { if (!_exiting) _ = _dictWin?.PrewarmAsync(); }));
+
                 if (SharedWebViewEnv.Config.ShowWorkbenchOnStart)
                 {
                     _wbWin.Show();
                     _wbWin.Activate();
                 }
-                AppLog.Write("LunaShell v2 就绪（原生零拷贝悬浮窗）。");
+                AppLog.Write("LunaShell 就绪。");
             }
             catch (Exception ex)
             {
                 AppLog.Write($"[启动初始化失败] {ex}");
-                MessageBox.Show($"LunaShell 启动初始化失败：\n{ex.Message}\n\n详情已写入 logs/lunashell.log", "LunaShell 启动错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"LunaShell 启动初始化失败：\n{ex.Message}\n\n详情已写入 logs/lunashell.log",
+                    "LunaShell 启动错误", MessageBoxButton.OK, MessageBoxImage.Error);
                 ExitApp();
             }
         }
 
         private WorkbenchWindow CreateWorkbenchWindow() => new WorkbenchWindow(
             _hook, _history,
-            (rawText, hookName, hookCode, game, hwnd, speakerHint) =>
-            {
-                if (hwnd != 0) _gameHwnd = hwnd;
-                _lastRawText = rawText ?? "";
-                _lastHookName = hookName ?? "";
-                _lastHookCode = hookCode ?? "";
-                _lastSpeakerHint = speakerHint ?? "";
-                _lastGameRecord = game;
-                if (_hookPaused) return null;
-
-                var res = TextScriptEngine.Process(game, rawText, hookName, hookCode, game?.ExeName ?? "", speakerHint);
-                if (res.drop) return null;
-                string sp = (res.speaker ?? "").Trim();
-                string tx = (res.text ?? "").Trim();
-                long gid = game?.Id ?? 0;
-                if (string.IsNullOrEmpty(tx)) return null;
-                if (_history.IsDuplicateInDb(gid, sp, tx, out string dupReason))
-                {
-                    string preview = tx.Replace("\r", "").Replace("\n", " ");
-                    if (preview.Length > 60) preview = preview.Substring(0, 60) + "…";
-                    AppLog.Write($"[DB去重] 已拦截 ({dupReason}): {preview}");
-                    return null;
-                }
-
-                _history.AddProcessed(gid, game?.Title ?? "", sp, tx, rawText, hookCode, hookName, speakerHint);
-                PushTextToOverlay(sp, tx);
-                return (sp, tx);
-            },
+            ProcessIncomingHookLine,
             (hwnd, _) => { if (hwnd != 0) _gameHwnd = hwnd; },
             (sp, tx) => PushTextToOverlay(sp, tx),
             ApplyStyleToOverlay, ToggleOverlay, () => _palette.Open(), w => _ = DoLookupAsync(w),
             ResetPosition, () => _ = _dictWin.PromptLoadYomitanAsync(), ApplyGlobalHotkeys,
-            () => _dictWin.IsYomitanReady, ExitApp, () => _ = LoadAnimScriptAsync(true),
+            () => _dictWin.IsYomitanReady, ExitApp, null,
             () => (_lastRawText, _lastHookName, _lastHookCode, _lastGameRecord), SendScreenshotSafe);
+
+        private (string speaker, string text)? ProcessIncomingHookLine(
+            string rawText, string hookName, string hookCode, GameRecord game, long hwnd, string speakerHint)
+        {
+            if (hwnd != 0) _gameHwnd = hwnd;
+            _lastRawText = rawText ?? "";
+            _lastHookName = hookName ?? "";
+            _lastHookCode = hookCode ?? "";
+            _lastSpeakerHint = speakerHint ?? "";
+            _lastGameRecord = game;
+            if (_hookPaused) return null;
+
+            var res = TextScriptEngine.Process(game, rawText, hookName, hookCode, game?.ExeName ?? "", speakerHint);
+            if (res.drop) return null;
+            string sp = (res.speaker ?? "").Trim();
+            string tx = (res.text ?? "").Trim();
+            long gid = game?.Id ?? 0;
+            if (string.IsNullOrEmpty(tx)) return null;
+            if (_history.IsDuplicateInDb(gid, sp, tx, out string dupReason))
+            {
+                string preview = tx.Replace("\r", "").Replace("\n", " ");
+                if (preview.Length > 60) preview = preview.Substring(0, 60) + "…";
+                AppLog.Write($"[DB去重] 已拦截 ({dupReason}): {preview}");
+                return null;
+            }
+
+            _history.AddProcessed(gid, game?.Title ?? "", sp, tx, rawText, hookCode, hookName, speakerHint);
+            PushTextToOverlay(sp, tx);
+            return (sp, tx);
+        }
 
         private void OnDictReturnedToGame()
         {
@@ -198,9 +193,7 @@ namespace LunaShell
             try { _wbWin?.ForceClose(); } catch { }
             try { _dictWin?.ForceClose(); } catch { }
             try { _hook?.Dispose(); } catch { }
-            try { AppLog.Flush(); } catch { }
-            try { Application.Current.Shutdown(); } catch { }
-            Environment.Exit(0);
+            try { Application.Current?.Shutdown(); } catch { }
         }
 
         protected override void OnClosing(CancelEventArgs e)

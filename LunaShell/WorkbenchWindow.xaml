@@ -679,7 +679,7 @@
                             <Slider x:Name="LineHeightSlider" Style="{StaticResource JbSlider}" Minimum="1.0" Maximum="2.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <TextBlock Text="文字 / 描边 / 人名色" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBlock Text="文字 / 描边色" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Content="经典白" Style="{StaticResource JbBtn}" Padding="7,3" Margin="6,0,0,0" Click="FontPresetWhite_Click" />
                                 <Button Content="暖米白" Style="{StaticResource JbBtn}" Padding="7,3" Margin="4,0,0,0" Click="FontPresetWarm_Click" />
@@ -690,12 +690,9 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="6" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="6" />
-                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox x:Name="TextColorBox" Grid.Column="0" Style="{StaticResource JbTextBox}" TextChanged="FontColorBox_TextChanged" ToolTip="正文字体颜色 (如 #FFFFFF)" />
                                 <TextBox x:Name="StrokeColorBox" Grid.Column="2" Style="{StaticResource JbTextBox}" TextChanged="FontColorBox_TextChanged" ToolTip="文字描边颜色 (如 #000000)" />
-                                <TextBox x:Name="SpeakerBgColorBox" Grid.Column="4" Style="{StaticResource JbTextBox}" TextChanged="FontColorBox_TextChanged" ToolTip="人名徽章底色 (如 #3574F0)" />
                             </Grid>
                         </DockPanel>
                         <DockPanel Margin="0,0,0,10">
@@ -737,7 +734,6 @@
                             <Slider x:Name="TypewriterSpeedSlider" Style="{StaticResource JbSlider}" Minimum="0" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
                         </DockPanel>
                         <CheckBox x:Name="TypewriterBox" Style="{StaticResource JbCheckBox}" Content="启用打字机动画" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
-                        <CheckBox x:Name="TypewriterFadeBox" Style="{StaticResource JbCheckBox}" Content="逐字淡入效果" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="TypewriterIncBox" Style="{StaticResource JbCheckBox}" Content="增量续写（分段吐字时不从头重打）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="DbDedupBox" Style="{StaticResource JbCheckBox}" Content="启用基于数据库的自动去重（拦截历史窗口回放 / 多句合并回文）" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
 
@@ -893,8 +889,6 @@
                             <Button Content="选择 Yomitan 拓展..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="LoadYomitan_Click" />
                             <Button Content="浏览器拓展管理 (油猴等)..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ManageExtensions_Click" ToolTip="打开内置浏览器并管理/安装油猴 (Tampermonkey) 等拓展" />
                             <Button Content="清理网页缓存 (保密码/词典)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ClearWebViewCache_Click" />
-                            <Button Content="编辑动画脚本 (overlay_anim.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditAnimScript_Click" />
-                            <Button Content="重载动画脚本" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ReloadAnimScript_Click" />
                             <Button Content="编辑默认文本脚本 (default.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditDefaultTextScript_Click" />
                             <Button Content="打开程序目录" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="OpenDir_Click" />
                             <Button Content="打开日志目录" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="OpenLogDir_Click" />

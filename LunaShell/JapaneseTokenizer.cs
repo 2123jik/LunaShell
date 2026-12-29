@@ -110,14 +110,13 @@ namespace LunaShell
 
         public static void ReloadInBackground(Action onDone = null)
         {
-            lock (_sync)
-            {
-                (_dict as IDisposable)?.Dispose();
-                _dict = null;
-                _loadedDictPath = "";
-                _statusMessage = "正在加载词典...";
-            }
-            WarmupInBackground(onDone);
+        lock (_sync)
+        {
+        _dict = null;
+        _loadedDictPath = "";
+        _statusMessage = "正在加载词典...";
+        }
+        WarmupInBackground(onDone);
         }
 
         public static bool EnsureLoaded()
@@ -147,10 +146,9 @@ namespace LunaShell
 
                 try
                 {
-                    var loaded = SudachiDictionary.Load(path);
-                    (_dict as IDisposable)?.Dispose();
-                    _dict = loaded;
-                    _loadedDictPath = path;
+                var loaded = SudachiDictionary.Load(path);
+                _dict = loaded;
+                _loadedDictPath = path;
                     _statusMessage = $"已就绪: {Path.GetFileName(path)}";
                     AppLog.Write($"[Sudachi] 已加载词典: {path}");
                     return true;

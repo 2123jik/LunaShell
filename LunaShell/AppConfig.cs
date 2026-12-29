@@ -30,6 +30,8 @@ namespace LunaShell
         public bool OverlayClickLookup { get; set; } = true;
         public bool OverlayWordSpacing { get; set; } = false;
         public bool OverlayShowFurigana { get; set; } = false;
+        public double RubyFontScale { get; set; } = 0.42;
+        public double WordSpacingEm { get; set; } = 0.25;
         public string SudachiDictPath { get; set; } = "";
         public bool EnableDbDedup { get; set; } = true;
         public int DbDedupWindow { get; set; } = 500;

@@ -47,6 +47,8 @@ namespace LunaShell
                 CoverHeightSlider.Value = Math.Clamp(c.GameCardHeight, 130, 360);
             FontSizeSlider.Value = Math.Clamp(c.FontSize, 16, 52);
             LineHeightSlider.Value = Math.Clamp(c.LineHeight, 1.0, 2.0);
+            if (RubyScaleSlider != null)
+                RubyScaleSlider.Value = Math.Clamp(c.RubyFontScale > 0 ? c.RubyFontScale : 0.42, 0.30, 0.65);
             StrokeSlider.Value = Math.Clamp(c.StrokeWidth, 0, 4);
             OpacitySlider.Value = Math.Clamp(Math.Round(c.BgOpacity * 100), 0, 100);
             MaxWidthSlider.Value = Math.Clamp(c.MaxWidth, 360, 1600);
@@ -145,6 +147,8 @@ namespace LunaShell
         {
             FontSizeVal.Text = $"{(int)FontSizeSlider.Value}px";
             LineHeightVal.Text = $"{LineHeightSlider.Value:0.00}";
+            if (RubyScaleVal != null && RubyScaleSlider != null)
+                RubyScaleVal.Text = $"{(int)Math.Round(RubyScaleSlider.Value * 100)}%";
             StrokeVal.Text = $"{StrokeSlider.Value:0.0}px";
             OpacityVal.Text = $"{(int)OpacitySlider.Value}%";
             MaxWidthVal.Text = $"{(int)MaxWidthSlider.Value}px";

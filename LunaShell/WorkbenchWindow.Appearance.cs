@@ -13,6 +13,8 @@ namespace LunaShell
             var c = SharedWebViewEnv.Config;
             c.FontSize = (int)FontSizeSlider.Value;
             c.LineHeight = Math.Round(LineHeightSlider.Value, 2);
+            if (RubyScaleSlider != null)
+                c.RubyFontScale = Math.Round(RubyScaleSlider.Value, 2);
             c.StrokeWidth = Math.Round(StrokeSlider.Value, 1);
             c.BgOpacity = Math.Round(OpacitySlider.Value / 100.0, 2);
             c.MaxWidth = (int)MaxWidthSlider.Value;

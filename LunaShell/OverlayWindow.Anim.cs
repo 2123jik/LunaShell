@@ -217,12 +217,28 @@ namespace LunaShell
             _twTimer.Start();
         }
 
+        private static (double mainSize, double rubySize, double mainLineH, double rubyLineH, double blockLineH, double extraLeading, double spacePx) GetRubyMetrics(AppConfig c)
+        {
+            double mainSize = Math.Clamp(c.FontSize, 12, 96);
+            double rubyScale = Math.Clamp(c.RubyFontScale > 0 ? c.RubyFontScale : 0.42, 0.25, 0.70);
+            double rubySize = Math.Max(9.0, Math.Round(mainSize * rubyScale));
+            double mainLineH = Math.Ceiling(mainSize * 1.15);
+            double rubyLineH = Math.Ceiling(rubySize * 1.15);
+            double lhMult = Math.Clamp(c.LineHeight > 0 ? c.LineHeight : 1.38, 1.0, 2.5);
+            double extraLeading = Math.Max(0.0, (lhMult - 1.0) * mainSize);
+            double blockLineH = Math.Ceiling(mainLineH + rubyLineH + extraLeading);
+            double spaceEm = Math.Clamp(c.WordSpacingEm > 0 ? c.WordSpacingEm : 0.25, 0.10, 0.80);
+            double spacePx = Math.Max(3.0, Math.Round(mainSize * spaceEm));
+            return (mainSize, rubySize, mainLineH, rubyLineH, blockLineH, extraLeading, spacePx);
+        }
+
         private void RenderRubySubtitle(string sp, string tx, IReadOnlyList<JapaneseToken> tokens, bool useTypewriter)
         {
             var c = SharedWebViewEnv.Config;
-            double mainSize = Math.Clamp(c.FontSize, 12, 96);
-            double rubySize = Math.Max(9.0, Math.Round(mainSize * 0.42));
-            double spacePx = Math.Max(3.0, Math.Round(mainSize * 0.25));
+            var m = GetRubyMetrics(c);
+            double mainSize = m.mainSize;
+            double rubySize = m.rubySize;
+            double spacePx = m.spacePx;
             var mainBrush = SubtitleBox.Foreground ?? Brushes.White;
             var baseColor = mainBrush is SolidColorBrush scb ? scb.Color : Colors.White;
             var rubyBrush = CreateFrozenBrush(Color.FromArgb(225, baseColor.R, baseColor.G, baseColor.B));
@@ -237,13 +253,23 @@ namespace LunaShell
             Border CreatePlainCell(string txt, double rightMargin)
             {
                 var panel = new StackPanel();
-                panel.Children.Add(new TextBlock { Text = " ", FontSize = rubySize, Opacity = 0, IsHitTestVisible = false });
+                panel.Children.Add(new TextBlock
+                {
+                    Text = " ",
+                    FontSize = rubySize,
+                    LineHeight = m.rubyLineH,
+                    LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                    Opacity = 0,
+                    IsHitTestVisible = false
+                });
                 panel.Children.Add(new TextBlock
                 {
                     Text = txt,
                     FontFamily = SubtitleBox.FontFamily,
                     FontWeight = SubtitleBox.FontWeight,
                     FontSize = mainSize,
+                    LineHeight = m.mainLineH,
+                    LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                     Foreground = mainBrush
                 });
                 return new Border
@@ -318,6 +344,8 @@ namespace LunaShell
                             Text = string.IsNullOrEmpty(rubyPart) ? " " : rubyPart,
                             FontFamily = SubtitleBox.FontFamily,
                             FontSize = rubySize,
+                            LineHeight = m.rubyLineH,
+                            LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                             Foreground = rubyBrush,
                             HorizontalAlignment = HorizontalAlignment.Center,
                             Opacity = string.IsNullOrEmpty(rubyPart) ? 0 : 1,
@@ -329,6 +357,8 @@ namespace LunaShell
                             FontFamily = SubtitleBox.FontFamily,
                             FontWeight = SubtitleBox.FontWeight,
                             FontSize = mainSize,
+                            LineHeight = m.mainLineH,
+                            LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                             Foreground = mainBrush,
                             HorizontalAlignment = HorizontalAlignment.Center
                         });
@@ -540,7 +570,7 @@ namespace LunaShell
             var fontFamily = new FontFamily(stack);
             var fontWeight = FontWeight.FromOpenTypeWeight(Math.Clamp(c.FontWeight, 100, 900));
             double fontSize = Math.Clamp(c.FontSize, 12, 96);
-            double lineHeight = fontSize * Math.Clamp(c.LineHeight > 0 ? c.LineHeight : 1.42, 1.0, 2.5);
+            double lineHeight = fontSize * Math.Clamp(c.LineHeight > 0 ? c.LineHeight : 1.38, 1.0, 2.5);
             var textColor = ParseColor(c.TextColor, Colors.White);
             var strokeColor = ParseColor(c.StrokeColor, Colors.Black);
 
@@ -576,10 +606,15 @@ namespace LunaShell
                 RubySubtitleBlock.Effect = null;
             }
 
+            var rm = GetRubyMetrics(c);
             RubySubtitleBlock.FontFamily = fontFamily;
             RubySubtitleBlock.FontWeight = fontWeight;
             RubySubtitleBlock.FontSize = fontSize;
             RubySubtitleBlock.Foreground = SubtitleBox.Foreground;
+            RubySubtitleBlock.LineHeight = rm.blockLineH;
+            RubySubtitleBlock.LineStackingStrategy = LineStackingStrategy.MaxHeight;
+            double topComp = rm.extraLeading > 2.0 ? -Math.Round(rm.extraLeading * 0.65) : 0.0;
+            RubySubtitleBlock.Margin = new Thickness(0, topComp, 0, 0);
 
             double screenCap = Math.Max(320, SystemParameters.WorkArea.Width - 110);
             TextBoxBorder.MaxWidth = Math.Min(c.MaxWidth > 0 ? c.MaxWidth : 960, screenCap);

@@ -748,6 +748,11 @@
                         <CheckBox x:Name="OverlayClickLookupBox" Style="{StaticResource JbCheckBox}" Content="悬浮窗左键单击词汇直接查词（保留按住拖拽划词与 Alt+左键拖窗）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="OverlayWordSpacingBox" Style="{StaticResource JbCheckBox}" Content="在分词之间自动插入空格（わかち書き）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="OverlayShowFuriganaBox" Style="{StaticResource JbCheckBox}" Content="在汉字上方显示假名注音（振假名，带悬停高亮）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="注音字号比例" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBlock x:Name="RubyScaleVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider x:Name="RubyScaleSlider" Style="{StaticResource JbSlider}" Minimum="0.30" Maximum="0.65" TickFrequency="0.02" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
+                        </DockPanel>
                         <DockPanel Margin="0,0,0,6">
                             <TextBlock Text="Sudachi 词典" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
                             <Button DockPanel.Dock="Right" Content="重新加载" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="ReloadSudachiDict_Click" />

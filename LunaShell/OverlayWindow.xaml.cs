@@ -102,7 +102,7 @@ namespace LunaShell
                 RenderSubtitle("", "LunaShell 已就绪 · 点 ▤ 启动或附加游戏", allowTypewriter: false);
 
                 _hook.InitHost64();
-                _ = Task.Delay(600).ContinueWith(_ =>
+                _ = Task.Delay(600).ContinueWith(delayTask =>
                 {
                     _ = Dispatcher.BeginInvoke(() =>
                     {

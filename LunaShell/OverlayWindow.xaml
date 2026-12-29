@@ -102,6 +102,8 @@
                                      VerticalContentAlignment="Top"
                                      SelectionBrush="#803574F0"
                                      IsInactiveSelectionHighlightEnabled="True"
+                                     PreviewMouseDown="SubtitleBox_PreviewMouseDown"
+                                     PreviewMouseUp="SubtitleBox_PreviewMouseUp"
                                      PreviewMouseLeftButtonDown="SubtitleBox_PreviewMouseLeftButtonDown"
                                      PreviewMouseLeftButtonUp="SubtitleBox_PreviewMouseLeftButtonUp"
                                      PreviewKeyDown="SubtitleBox_PreviewKeyDown"
@@ -125,6 +127,7 @@
                             <TextBlock x:Name="RubySubtitleBlock" Visibility="Collapsed"
                                        TextWrapping="Wrap" Margin="0" Padding="0"
                                        LineStackingStrategy="MaxHeight"
+                                       PreviewMouseDown="RubySubtitleBlock_PreviewMouseDown"
                                        PreviewMouseLeftButtonDown="RubySubtitleBlock_PreviewMouseLeftButtonDown"
                                        MouseLeftButtonUp="RubySubtitleBlock_MouseLeftButtonUp">
                                 <TextBlock.ContextMenu>

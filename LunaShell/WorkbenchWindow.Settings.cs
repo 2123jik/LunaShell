@@ -71,6 +71,16 @@ namespace LunaShell
             DbDedupBox.IsChecked = c.EnableDbDedup;
             SudachiEnabledBox.IsChecked = c.SudachiEnabled;
             OverlayClickLookupBox.IsChecked = c.OverlayClickLookup;
+            if (OverlayClickModeBox != null)
+            {
+                string clickMode = string.IsNullOrWhiteSpace(c.OverlayClickLookupMode) ? "left" : c.OverlayClickLookupMode;
+                foreach (ComboBoxItem item in OverlayClickModeBox.Items)
+                {
+                    if (item.Tag?.ToString() == clickMode) { OverlayClickModeBox.SelectedItem = item; break; }
+                }
+                if (OverlayClickModeBox.SelectedItem == null && OverlayClickModeBox.Items.Count > 0)
+                    OverlayClickModeBox.SelectedIndex = 0;
+            }
             OverlayWordSpacingBox.IsChecked = c.OverlayWordSpacing;
             OverlayShowFuriganaBox.IsChecked = c.OverlayShowFurigana;
             SudachiDictPathBox.Text = c.SudachiDictPath ?? "";

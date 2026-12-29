@@ -28,6 +28,7 @@ namespace LunaShell
         public bool AutoExtractSpeaker { get; set; } = true;
         public bool SudachiEnabled { get; set; } = true;
         public bool OverlayClickLookup { get; set; } = true;
+        public string OverlayClickLookupMode { get; set; } = "left";
         public bool OverlayWordSpacing { get; set; } = false;
         public bool OverlayShowFurigana { get; set; } = false;
         public double RubyFontScale { get; set; } = 0.42;

@@ -132,6 +132,16 @@ namespace LunaShell
         private void FontPresetWarm_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#F7F3E9", "#1B1B1E");
         private void FontPresetYellow_Click(object sender, RoutedEventArgs e) => ApplyFontColorPreset("#FFF3B0", "#141414");
 
+        private void OverlayClickModeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready) return;
+            if (OverlayClickModeBox.SelectedItem is ComboBoxItem item && item.Tag is string mode)
+            {
+                SharedWebViewEnv.Config.OverlayClickLookupMode = mode;
+                SharedWebViewEnv.SaveConfig();
+            }
+        }
+
         private void DetailLePresetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (DetailLePresetBox.SelectedItem is LeProfileEntry le)

@@ -741,7 +741,14 @@
 
                         <TextBlock Text="Sudachi 日语分词与悬浮窗单击查词" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                         <CheckBox x:Name="SudachiEnabledBox" Style="{StaticResource JbCheckBox}" Content="启用 Sudachi 日语分词（V1 词典，查词时自动还原词干原形）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
-                        <CheckBox x:Name="OverlayClickLookupBox" Style="{StaticResource JbCheckBox}" Content="悬浮窗左键单击词汇直接查词（保留按住拖拽划词与 Alt+左键拖窗）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <DockPanel Margin="0,0,0,8">
+                            <ComboBox x:Name="OverlayClickModeBox" DockPanel.Dock="Right" Style="{StaticResource JbComboBox}" Width="210" Margin="8,0,0,0" SelectionChanged="OverlayClickModeBox_SelectionChanged" ToolTip="切换悬浮窗点击查词的鼠标触发方式（Ctrl+左键或中键可彻底避免与划词冲突）">
+                                <ComboBoxItem Content="左键单击（防误触）" Tag="left" />
+                                <ComboBoxItem Content="Ctrl + 左键单击（零冲突）" Tag="ctrl_left" />
+                                <ComboBoxItem Content="鼠标中键单击（零冲突）" Tag="middle" />
+                            </ComboBox>
+                            <CheckBox x:Name="OverlayClickLookupBox" Style="{StaticResource JbCheckBox}" Content="启用悬浮窗点击查词（保留按住拖拽划词与 Alt+左键拖窗）" VerticalAlignment="Center" Checked="OptChanged" Unchecked="OptChanged" />
+                        </DockPanel>
                         <CheckBox x:Name="OverlayWordSpacingBox" Style="{StaticResource JbCheckBox}" Content="在分词之间自动插入空格（わかち書き）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="OverlayShowFuriganaBox" Style="{StaticResource JbCheckBox}" Content="在汉字上方显示假名注音（振假名，带悬停高亮）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <DockPanel Margin="0,0,0,10">

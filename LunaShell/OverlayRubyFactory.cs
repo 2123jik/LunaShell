@@ -139,7 +139,7 @@ namespace LunaShell
             {
                 box.MouseEnter += (_, __) => box.Background = HoverBrush;
                 box.MouseLeave += (_, __) => box.Background = Brushes.Transparent;
-                box.MouseLeftButtonUp += (_, ev) => onTokenClick?.Invoke(tok, ev);
+                box.MouseUp += (_, ev) => onTokenClick?.Invoke(tok, ev);
             }
 
             return box;

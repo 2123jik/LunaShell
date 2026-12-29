@@ -1,6 +1,6 @@
 # Project Source Export: LunaShell
-Generated: 2026-12-29 12:48:29
-Files: 73
+Generated: 2026-12-29 15:04:10
+Files: 74
 
 ## File Index
 - LunaHookBridge32/LunaHookBridge32.csproj (19 lines)
@@ -10,7 +10,7 @@ Files: 73
 - LunaShell/App.xaml (12 lines)
 - LunaShell/App.xaml.cs (55 lines)
 - LunaShell/AppAudioRouter.cs (38 lines)
-- LunaShell/AppConfig.cs (110 lines)
+- LunaShell/AppConfig.cs (117 lines)
 - LunaShell/AppLog.cs (71 lines)
 - LunaShell/AudioSplicer.cs (168 lines)
 - LunaShell/BleepDetector.cs (211 lines)
@@ -28,24 +28,25 @@ Files: 73
 - LunaShell/HistoryStore.cs (183 lines)
 - LunaShell/HookManager.cs (181 lines)
 - LunaShell/HookThreadItem.cs (46 lines)
+- LunaShell/JapaneseTokenizer.cs (401 lines)
 - LunaShell/JetBrainsTheme.xaml (593 lines)
 - LunaShell/LineDb.cs (139 lines)
 - LunaShell/LineDeduper.cs (450 lines)
 - LunaShell/LunaBridge32Client.cs (69 lines)
 - LunaShell/LunaHookNative.cs (112 lines)
-- LunaShell/LunaShell.csproj (43 lines)
+- LunaShell/LunaShell.csproj (44 lines)
 - LunaShell/MagpieInterop.cs (140 lines)
 - LunaShell/NasalInpainter.cs (151 lines)
 - LunaShell/NativeInjector.cs (100 lines)
 - LunaShell/NativeMethods.json (4 lines)
 - LunaShell/OverlayDefaultAnim.cs (103 lines)
 - LunaShell/OverlayHtmlTemplate.cs (249 lines)
-- LunaShell/OverlayWindow.Anim.cs (271 lines)
+- LunaShell/OverlayWindow.Anim.cs (637 lines)
 - LunaShell/OverlayWindow.Hotkeys.cs (236 lines)
 - LunaShell/OverlayWindow.Magpie.cs (152 lines)
-- LunaShell/OverlayWindow.Messages.cs (207 lines)
-- LunaShell/OverlayWindow.xaml (143 lines)
-- LunaShell/OverlayWindow.xaml.cs (210 lines)
+- LunaShell/OverlayWindow.Messages.cs (324 lines)
+- LunaShell/OverlayWindow.xaml (159 lines)
+- LunaShell/OverlayWindow.xaml.cs (212 lines)
 - LunaShell/RealtimeBeepGuard.cs (178 lines)
 - LunaShell/RealtimeCablePassthrough.cs (291 lines)
 - LunaShell/SharedWebViewEnv.cs (179 lines)
@@ -62,7 +63,7 @@ Files: 73
 - LunaShell/WebBrowserWindow.xaml.cs (502 lines)
 - LunaShell/WebContentFilter.cs (371 lines)
 - LunaShell/Win32.cs (155 lines)
-- LunaShell/WorkbenchWindow.Appearance.cs (138 lines)
+- LunaShell/WorkbenchWindow.Appearance.cs (151 lines)
 - LunaShell/WorkbenchWindow.Cable.cs (77 lines)
 - LunaShell/WorkbenchWindow.Commands.cs (60 lines)
 - LunaShell/WorkbenchWindow.GameDetail.cs (216 lines)
@@ -70,11 +71,11 @@ Files: 73
 - LunaShell/WorkbenchWindow.History.cs (151 lines)
 - LunaShell/WorkbenchWindow.Hook.cs (257 lines)
 - LunaShell/WorkbenchWindow.Scripts.cs (248 lines)
-- LunaShell/WorkbenchWindow.Settings.cs (149 lines)
-- LunaShell/WorkbenchWindow.ToolSettings.cs (269 lines)
+- LunaShell/WorkbenchWindow.Settings.cs (159 lines)
+- LunaShell/WorkbenchWindow.ToolSettings.cs (296 lines)
 - LunaShell/WorkbenchWindow.Vndb.cs (91 lines)
 - LunaShell/WorkbenchWindow.Voice.cs (259 lines)
-- LunaShell/WorkbenchWindow.xaml (902 lines)
+- LunaShell/WorkbenchWindow.xaml (922 lines)
 - LunaShell/WorkbenchWindow.xaml.cs (209 lines)
 
 ## LunaHookBridge32/LunaHookBridge32.csproj
@@ -319,6 +320,13 @@ namespace LunaShell
         public double LineHeight { get; set; } = 1.38;
         public bool TextShadow { get; set; } = true;
         public bool AutoExtractSpeaker { get; set; } = true;
+        public bool SudachiEnabled { get; set; } = true;
+        public bool OverlayClickLookup { get; set; } = true;
+        public bool OverlayWordSpacing { get; set; } = false;
+        public bool OverlayShowFurigana { get; set; } = false;
+        public double RubyFontScale { get; set; } = 0.42;
+        public double WordSpacingEm { get; set; } = 0.25;
+        public string SudachiDictPath { get; set; } = "";
         public bool EnableDbDedup { get; set; } = true;
         public int DbDedupWindow { get; set; } = 500;
         public string MagpiePath { get; set; } = "";
@@ -1812,7 +1820,7 @@ namespace LunaShell
             YomitanView.CoreWebView2.Navigate(targetUrl);
         }
 
-        public async Task LookupAsync(string word, long gameHwnd)
+        public async Task LookupAsync(string word, long gameHwnd, string displayBadgeHint = null)
         {
             if (gameHwnd != 0) _lastGameHwnd = gameHwnd;
             word = (word ?? "").Trim();
@@ -1854,7 +1862,7 @@ namespace LunaShell
                 return;
             }
 
-            DictWordBadge.Text = $"查词: {word}";
+            DictWordBadge.Text = string.IsNullOrWhiteSpace(displayBadgeHint) ? $"查词: {word}" : $"查词: {displayBadgeHint}";
             await QueryYomitanAsync(word);
 
             if (SharedWebViewEnv.Config.AutoWebSearchOnLookup)
@@ -3419,6 +3427,411 @@ namespace LunaShell
 }
 ```
 
+## LunaShell/JapaneseTokenizer.cs
+```csharp
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+using SudachiSharp;
+
+namespace LunaShell
+{
+    public sealed record DisplayTokenSpan(int DisplayStart, int DisplayLength, JapaneseToken Token);
+
+    public sealed record RubySplit(string Prefix, string KanjiCore, string CoreReading, string Suffix);
+
+    public sealed record JapaneseToken(
+        int Start,
+        int Length,
+        string Surface,
+        string DictionaryForm,
+        string NormalizedForm,
+        string ReadingForm,
+        string Pos)
+    {
+        public string BestLookupForm
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(DictionaryForm) && DictionaryForm != "*")
+                    return DictionaryForm.Trim();
+                if (!string.IsNullOrWhiteSpace(NormalizedForm) && NormalizedForm != "*")
+                    return NormalizedForm.Trim();
+                return (Surface ?? "").Trim();
+            }
+        }
+
+        public bool IsSkippable
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(Surface)) return true;
+                if (!string.IsNullOrEmpty(Pos) && (Pos.StartsWith("補助記号", StringComparison.Ordinal) || Pos.StartsWith("空白", StringComparison.Ordinal)))
+                    return true;
+                return Surface.All(c => char.IsWhiteSpace(c) || char.IsPunctuation(c) || char.IsSymbol(c));
+            }
+        }
+    }
+
+    public static class JapaneseTokenizerService
+    {
+        private static readonly object _sync = new object();
+        private static SudachiDictionary _dict;
+        private static string _loadedDictPath = "";
+        private static string _statusMessage = "未加载词典";
+        private static bool _loading;
+
+        private static bool _metaProbed;
+        private static PropertyInfo _propDictForm;
+        private static MethodInfo _methDictForm;
+        private static PropertyInfo _propPos;
+        private static MethodInfo _methPos;
+
+        public static string DefaultDictDir => Path.Combine(AppContext.BaseDirectory, "data", "sudachi");
+
+        public static bool IsAvailable
+        {
+            get { lock (_sync) return _dict != null; }
+        }
+
+        public static string StatusMessage
+        {
+            get { lock (_sync) return _statusMessage; }
+        }
+
+        public static string ResolveDictPath()
+        {
+            string cfg = (SharedWebViewEnv.Config.SudachiDictPath ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(cfg))
+            {
+                string full = Path.IsPathRooted(cfg) ? cfg : Path.GetFullPath(cfg, AppContext.BaseDirectory);
+                if (File.Exists(full)) return full;
+            }
+
+            string[] candidates =
+            {
+                Path.Combine(DefaultDictDir, "system_core.dic"),
+                Path.Combine(DefaultDictDir, "system_small.dic"),
+                Path.Combine(DefaultDictDir, "system_full.dic"),
+                Path.Combine(AppContext.BaseDirectory, "sudachi", "system_core.dic"),
+                Path.Combine(AppContext.BaseDirectory, "system_core.dic")
+            };
+            return candidates.FirstOrDefault(File.Exists) ?? "";
+        }
+
+        public static void WarmupInBackground(Action onDone = null)
+        {
+            if (!SharedWebViewEnv.Config.SudachiEnabled) return;
+            lock (_sync)
+            {
+                if (_loading) return;
+                _loading = true;
+            }
+
+            _ = Task.Run(() =>
+            {
+                try { EnsureLoaded(); }
+                finally
+                {
+                    lock (_sync) _loading = false;
+                    onDone?.Invoke();
+                }
+            });
+        }
+
+        public static void ReloadInBackground(Action onDone = null)
+        {
+            lock (_sync)
+            {
+                _dict = null;
+                _loadedDictPath = "";
+                _statusMessage = "正在加载词典...";
+            }
+            WarmupInBackground(onDone);
+        }
+
+        public static bool EnsureLoaded()
+        {
+            if (!SharedWebViewEnv.Config.SudachiEnabled)
+            {
+                lock (_sync) _statusMessage = "已禁用";
+                return false;
+            }
+
+            string path = ResolveDictPath();
+            if (string.IsNullOrEmpty(path))
+            {
+                lock (_sync)
+                {
+                    _dict = null;
+                    _loadedDictPath = "";
+                    _statusMessage = "未找到 Sudachi V1 词典，请将 system_core.dic 放入 data\\sudachi\\";
+                }
+                return false;
+            }
+
+            lock (_sync)
+            {
+                if (_dict != null && string.Equals(_loadedDictPath, path, StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                try
+                {
+                    var loaded = SudachiDictionary.Load(path);
+                    _dict = loaded;
+                    _loadedDictPath = path;
+                    _statusMessage = $"已就绪: {Path.GetFileName(path)}";
+                    AppLog.Write($"[Sudachi] 已加载词典: {path}");
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    _dict = null;
+                    _loadedDictPath = "";
+                    _statusMessage = $"词典加载失败（需 V1 格式）: {ex.Message}";
+                    AppLog.Write($"[Sudachi] 词典加载失败: {ex.Message}");
+                    return false;
+                }
+            }
+        }
+
+        public static IReadOnlyList<JapaneseToken> Tokenize(string text)
+        {
+            if (string.IsNullOrEmpty(text) || !SharedWebViewEnv.Config.SudachiEnabled)
+                return Array.Empty<JapaneseToken>();
+
+            if (!EnsureLoaded())
+                return Array.Empty<JapaneseToken>();
+
+            var result = new List<JapaneseToken>();
+            lock (_sync)
+            {
+                if (_dict == null) return result;
+                int cursor = 0;
+                foreach (var m in _dict.Tokenize(text))
+                {
+                    string surf = m.Surface ?? "";
+                    if (surf.Length == 0) continue;
+
+                    ProbeMorphemeType(m.GetType());
+                    string dictForm = ReadStringMember(m, _propDictForm, _methDictForm);
+                    string pos = ReadPos(m);
+
+                    int idx = text.IndexOf(surf, cursor, StringComparison.Ordinal);
+                    if (idx < 0) continue;
+
+                    result.Add(new JapaneseToken(
+                        idx,
+                        surf.Length,
+                        surf,
+                        dictForm,
+                        m.NormalizedForm ?? "",
+                        m.ReadingForm ?? "",
+                        pos));
+                    cursor = idx + surf.Length;
+                }
+            }
+            return result;
+        }
+
+        public static JapaneseToken FindTokenAt(IReadOnlyList<JapaneseToken> tokens, int charIndex)
+        {
+            if (tokens == null || tokens.Count == 0 || charIndex < 0) return null;
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                var t = tokens[i];
+                if (charIndex >= t.Start && charIndex < t.Start + t.Length)
+                    return t;
+            }
+            return null;
+        }
+
+        public static DisplayTokenSpan FindDisplayTokenAt(IReadOnlyList<DisplayTokenSpan> spans, int charIndex)
+        {
+            if (spans == null || spans.Count == 0 || charIndex < 0) return null;
+            for (int i = 0; i < spans.Count; i++)
+            {
+                var s = spans[i];
+                if (charIndex >= s.DisplayStart && charIndex < s.DisplayStart + s.DisplayLength)
+                    return s;
+            }
+            return null;
+        }
+
+        public static bool ShouldInsertSpace(JapaneseToken prev, JapaneseToken next)
+        {
+            if (prev == null || next == null) return false;
+            string a = prev.Surface ?? "";
+            string b = next.Surface ?? "";
+            if (a.Length == 0 || b.Length == 0) return false;
+
+            char lastA = a[^1];
+            char firstB = b[0];
+            if (char.IsWhiteSpace(lastA) || char.IsWhiteSpace(firstB)) return false;
+            if (lastA is '「' or '『' or '（' or '(' or '【' or '[' or '〔' or '＜' or '<' or '\n' or '\r') return false;
+            if (firstB is '」' or '』' or '）' or ')' or '】' or ']' or '〔' or '〕' or '＞' or '>' or '。' or '、' or '，' or ',' or '．' or '.' or '！' or '!' or '？' or '?' or '…' or '‥' or '・' or '：' or ':' or '；' or ';' or '\n' or '\r')
+                return false;
+            return true;
+        }
+
+        public static (string text, List<DisplayTokenSpan> spans) BuildDisplaySpans(
+            string rawText,
+            IReadOnlyList<JapaneseToken> tokens,
+            bool insertWordSpaces)
+        {
+            rawText ??= "";
+            if (tokens == null || tokens.Count == 0)
+                return (rawText, new List<DisplayTokenSpan>());
+
+            var spans = new List<DisplayTokenSpan>(tokens.Count);
+            if (!insertWordSpaces)
+            {
+                for (int i = 0; i < tokens.Count; i++)
+                    spans.Add(new DisplayTokenSpan(tokens[i].Start, tokens[i].Length, tokens[i]));
+                return (rawText, spans);
+            }
+
+            var sb = new StringBuilder(rawText.Length + tokens.Count);
+            int prevEnd = 0;
+            JapaneseToken prevTok = null;
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                var tok = tokens[i];
+                if (tok.Start > prevEnd)
+                {
+                    sb.Append(rawText, prevEnd, tok.Start - prevEnd);
+                }
+                else if (prevTok != null && ShouldInsertSpace(prevTok, tok))
+                {
+                    sb.Append(' ');
+                }
+
+                int dStart = sb.Length;
+                sb.Append(tok.Surface);
+                spans.Add(new DisplayTokenSpan(dStart, tok.Surface.Length, tok));
+                prevEnd = tok.Start + tok.Length;
+                prevTok = tok;
+            }
+            if (prevEnd < rawText.Length)
+                sb.Append(rawText, prevEnd, rawText.Length - prevEnd);
+
+            return (sb.ToString(), spans);
+        }
+
+        public static bool IsKanji(char c) =>
+            (c >= '\u4E00' && c <= '\u9FFF') ||
+            (c >= '\u3400' && c <= '\u4DBF') ||
+            c is '々' or '〆';
+
+        public static bool HasKanji(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return false;
+            for (int i = 0; i < s.Length; i++)
+                if (IsKanji(s[i])) return true;
+            return false;
+        }
+
+        public static char ToHiraganaChar(char c) =>
+            (c >= '\u30A1' && c <= '\u30F6') ? (char)(c - 0x60) : c;
+
+        public static string ToHiragana(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var chars = new char[s.Length];
+            for (int i = 0; i < s.Length; i++)
+                chars[i] = ToHiraganaChar(s[i]);
+            return new string(chars);
+        }
+
+        public static RubySplit SplitRuby(string surface, string katakanaReading)
+        {
+            surface ??= "";
+            string hira = ToHiragana(katakanaReading);
+            if (string.IsNullOrWhiteSpace(surface) || string.IsNullOrWhiteSpace(hira) || !HasKanji(surface))
+                return new RubySplit("", "", "", surface);
+
+            if (string.Equals(ToHiragana(surface), hira, StringComparison.Ordinal))
+                return new RubySplit("", "", "", surface);
+
+            int p = 0;
+            while (p < surface.Length && p < hira.Length &&
+                   !IsKanji(surface[p]) && ToHiraganaChar(surface[p]) == hira[p])
+            {
+                p++;
+            }
+
+            int s = 0;
+            while (s < surface.Length - p && s < hira.Length - p)
+            {
+                char sc = surface[^(s + 1)];
+                char rc = hira[^(s + 1)];
+                if (IsKanji(sc) || ToHiraganaChar(sc) != rc) break;
+                s++;
+            }
+
+            string prefix = surface[..p];
+            string kanjiCore = surface[p..(surface.Length - s)];
+            string coreReading = hira[p..(hira.Length - s)];
+            string suffix = surface[(surface.Length - s)..];
+
+            if (string.IsNullOrEmpty(kanjiCore) || string.IsNullOrEmpty(coreReading) || !HasKanji(kanjiCore))
+                return new RubySplit("", surface, hira, "");
+
+            return new RubySplit(prefix, kanjiCore, coreReading, suffix);
+        }
+
+        private static void ProbeMorphemeType(Type t)
+        {
+            if (_metaProbed) return;
+            _metaProbed = true;
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
+            _propDictForm = t.GetProperty("DictionaryForm", flags);
+            if (_propDictForm == null) _methDictForm = t.GetMethod("DictionaryForm", flags, null, Type.EmptyTypes, null);
+            _propPos = t.GetProperty("PartOfSpeech", flags);
+            if (_propPos == null) _methPos = t.GetMethod("PartOfSpeech", flags, null, Type.EmptyTypes, null);
+        }
+
+        private static string ReadStringMember(object obj, PropertyInfo prop, MethodInfo meth)
+        {
+            try
+            {
+                if (prop != null) return prop.GetValue(obj)?.ToString() ?? "";
+                if (meth != null) return meth.Invoke(obj, null)?.ToString() ?? "";
+            }
+            catch { }
+            return "";
+        }
+
+        private static string ReadPos(object obj)
+        {
+            try
+            {
+                object val = _propPos != null ? _propPos.GetValue(obj) : _methPos?.Invoke(obj, null);
+                if (val == null) return "";
+                if (val is string s) return s;
+                if (val is IEnumerable en)
+                {
+                    var parts = new List<string>();
+                    foreach (var item in en)
+                    {
+                        string str = item?.ToString();
+                        if (!string.IsNullOrEmpty(str)) parts.Add(str);
+                    }
+                    return string.Join(",", parts);
+                }
+                return val.ToString() ?? "";
+            }
+            catch { return ""; }
+        }
+    }
+}
+```
+
 ## LunaShell/JetBrainsTheme.xaml
 ```xml
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -4835,6 +5248,7 @@ namespace LunaHookCore
     <PackageReference Include="Serilog" Version="4.4.2" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="SharedWebView" Version="1.0.0" />
+    <PackageReference Include="SudachiSharp" Version="0.1.0" />
     <PackageReference Include="WindowsShortcutFactory" Version="1.2.0" />
   </ItemGroup>
   <Target Name="CopyLunaAssets" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\..\out\LunaHook')">
@@ -5629,6 +6043,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -5641,6 +6057,14 @@ namespace LunaShell
         private string _twLastRendered = "";
         private readonly List<string> _twClusters = new List<string>();
         private int _twIndex;
+        private int _currentTextStartInDisplay;
+        private IReadOnlyList<JapaneseToken> _currentTokens = Array.Empty<JapaneseToken>();
+        private IReadOnlyList<DisplayTokenSpan> _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+        private string _tokenizedForText = "";
+        private readonly List<(Border box, int charWeight)> _rubyTokens = new List<(Border, int)>();
+        private bool _rubyTypewriterActive;
+        private int _rubyTwIndex;
+        private static readonly Brush RubyHoverBrush = CreateFrozenBrush(Color.FromArgb(72, 53, 116, 240));
 
         private Task LoadAnimScriptAsync(bool notify)
         {
@@ -5648,37 +6072,138 @@ namespace LunaShell
             return Task.CompletedTask;
         }
 
-        private static string FormatDisplayLine(string speaker, string text)
+        private static string FormatDisplayLine(string speaker, string text, out int textStartOffset)
         {
             string sp = (speaker ?? "").Trim();
             string tx = text ?? "";
-            if (string.IsNullOrEmpty(sp)) return tx;
+            if (string.IsNullOrEmpty(sp))
+            {
+                textStartOffset = 0;
+                return tx;
+            }
             string trimmed = tx.TrimStart();
-            if (trimmed.Length == 0) return sp;
+            if (trimmed.Length == 0)
+            {
+                textStartOffset = sp.Length;
+                return sp;
+            }
             bool startsWithBracket = trimmed[0] is '「' or '『' or '（' or '(' or '【' or '[';
+            textStartOffset = startsWithBracket ? sp.Length : sp.Length + 3;
             return startsWithBracket ? sp + tx : $"{sp} ｜ {tx}";
+        }
+
+        private static Brush CreateFrozenBrush(Color color)
+        {
+            var b = new SolidColorBrush(color);
+            b.Freeze();
+            return b;
+        }
+
+        private IReadOnlyList<JapaneseToken> ResolveTokensSyncOrSchedule(string rawDialogue)
+        {
+            if (string.IsNullOrEmpty(rawDialogue) || !SharedWebViewEnv.Config.SudachiEnabled)
+            {
+                _currentTokens = Array.Empty<JapaneseToken>();
+                _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+                _tokenizedForText = "";
+                return _currentTokens;
+            }
+
+            if (_tokenizedForText == rawDialogue && _currentTokens.Count > 0)
+                return _currentTokens;
+
+            if (JapaneseTokenizerService.IsAvailable)
+            {
+                var toks = JapaneseTokenizerService.Tokenize(rawDialogue);
+                _currentTokens = toks;
+                _tokenizedForText = rawDialogue;
+                return toks;
+            }
+
+            _currentTokens = Array.Empty<JapaneseToken>();
+            _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+            _tokenizedForText = "";
+            string captured = rawDialogue;
+            JapaneseTokenizerService.WarmupInBackground(() =>
+            {
+                var toks = JapaneseTokenizerService.Tokenize(captured);
+                _ = Dispatcher.BeginInvoke(() =>
+                {
+                    if (!_exiting && string.Equals(_currentText, captured, StringComparison.Ordinal))
+                    {
+                        _currentTokens = toks;
+                        _tokenizedForText = captured;
+                        if (SharedWebViewEnv.Config.OverlayWordSpacing || SharedWebViewEnv.Config.OverlayShowFurigana)
+                            RenderSubtitle(_currentSpeaker, _currentText, allowTypewriter: false);
+                    }
+                });
+            });
+            return _currentTokens;
         }
 
         private void RenderSubtitle(string speaker, string text, bool allowTypewriter)
         {
             StopTypewriter(false);
-            string full = FormatDisplayLine(speaker, text);
-            string prev = _twLastRendered;
-            _twLastRendered = full;
-            _twFullText = full;
+            var c = SharedWebViewEnv.Config;
+            string sp = (speaker ?? "").Trim();
+            string tx = text ?? "";
 
-            if (string.IsNullOrEmpty(full))
+            if (string.IsNullOrEmpty(sp) && string.IsNullOrEmpty(tx))
             {
+                _currentTokens = Array.Empty<JapaneseToken>();
+                _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+                _rubyTokens.Clear();
+                RubySubtitleBlock.Inlines.Clear();
                 MeasureBlock.Text = "";
                 SubtitleBox.Text = "";
+                _twFullText = "";
+                _twLastRendered = "";
                 TextBoxBorder.Visibility = Visibility.Collapsed;
                 return;
             }
 
             TextBoxBorder.Visibility = Visibility.Visible;
+            var tokens = ResolveTokensSyncOrSchedule(tx);
+
+            if (c.SudachiEnabled && c.OverlayShowFurigana)
+            {
+                MeasureBlock.Visibility = Visibility.Collapsed;
+                SubtitleBox.Visibility = Visibility.Collapsed;
+                RubySubtitleBlock.Visibility = Visibility.Visible;
+                _rubyTypewriterActive = true;
+                RenderRubySubtitle(sp, tx, tokens, allowTypewriter && !_subtitleHidden && c.TypewriterEnabled && c.TypewriterSpeedMs > 0);
+                return;
+            }
+
+            _rubyTypewriterActive = false;
+            _rubyTokens.Clear();
+            RubySubtitleBlock.Visibility = Visibility.Collapsed;
+            MeasureBlock.Visibility = Visibility.Visible;
+            SubtitleBox.Visibility = Visibility.Visible;
+
+            string displayTx = tx;
+            if (c.SudachiEnabled && c.OverlayWordSpacing && tokens.Count > 0)
+            {
+                var (spaced, spans) = JapaneseTokenizerService.BuildDisplaySpans(tx, tokens, insertWordSpaces: true);
+                displayTx = spaced;
+                _displayTokenSpans = spans;
+            }
+            else if (tokens.Count > 0)
+            {
+                var (_, spans) = JapaneseTokenizerService.BuildDisplaySpans(tx, tokens, insertWordSpaces: false);
+                _displayTokenSpans = spans;
+            }
+            else
+            {
+                _displayTokenSpans = Array.Empty<DisplayTokenSpan>();
+            }
+
+            string full = FormatDisplayLine(sp, displayTx, out _currentTextStartInDisplay);
+            string prev = _twLastRendered;
+            _twLastRendered = full;
+            _twFullText = full;
             MeasureBlock.Text = full;
 
-            var c = SharedWebViewEnv.Config;
             if (_subtitleHidden || !allowTypewriter || !c.TypewriterEnabled || c.TypewriterSpeedMs <= 0)
             {
                 SubtitleBox.Text = full;
@@ -5730,8 +6255,237 @@ namespace LunaShell
             _twTimer.Start();
         }
 
+        private static (double mainSize, double rubySize, double mainLineH, double rubyLineH, double blockLineH, double extraLeading, double spacePx) GetRubyMetrics(AppConfig c)
+        {
+            double mainSize = Math.Clamp(c.FontSize, 12, 96);
+            double rubyScale = Math.Clamp(c.RubyFontScale > 0 ? c.RubyFontScale : 0.42, 0.25, 0.70);
+            double rubySize = Math.Max(9.0, Math.Round(mainSize * rubyScale));
+            double mainLineH = Math.Ceiling(mainSize * 1.15);
+            double rubyLineH = Math.Ceiling(rubySize * 1.15);
+            double lhMult = Math.Clamp(c.LineHeight > 0 ? c.LineHeight : 1.38, 1.0, 2.5);
+            double extraLeading = Math.Max(0.0, (lhMult - 1.0) * mainSize);
+            double blockLineH = Math.Ceiling(mainLineH + rubyLineH + extraLeading);
+            double spaceEm = Math.Clamp(c.WordSpacingEm > 0 ? c.WordSpacingEm : 0.25, 0.10, 0.80);
+            double spacePx = Math.Max(3.0, Math.Round(mainSize * spaceEm));
+            return (mainSize, rubySize, mainLineH, rubyLineH, blockLineH, extraLeading, spacePx);
+        }
+
+        private void RenderRubySubtitle(string sp, string tx, IReadOnlyList<JapaneseToken> tokens, bool useTypewriter)
+        {
+            var c = SharedWebViewEnv.Config;
+            var m = GetRubyMetrics(c);
+            double mainSize = m.mainSize;
+            double rubySize = m.rubySize;
+            double spacePx = m.spacePx;
+            var mainBrush = SubtitleBox.Foreground ?? Brushes.White;
+            var baseColor = mainBrush is SolidColorBrush scb ? scb.Color : Colors.White;
+            var rubyBrush = CreateFrozenBrush(Color.FromArgb(225, baseColor.R, baseColor.G, baseColor.B));
+
+            string prevRaw = _twLastRendered;
+            _twLastRendered = FormatDisplayLine(sp, tx, out _currentTextStartInDisplay);
+            _twFullText = _twLastRendered;
+
+            RubySubtitleBlock.Inlines.Clear();
+            _rubyTokens.Clear();
+
+            Border CreatePlainCell(string txt, double rightMargin)
+            {
+                var panel = new StackPanel();
+                panel.Children.Add(new TextBlock
+                {
+                    Text = " ",
+                    FontSize = rubySize,
+                    LineHeight = m.rubyLineH,
+                    LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                    Opacity = 0,
+                    IsHitTestVisible = false
+                });
+                panel.Children.Add(new TextBlock
+                {
+                    Text = txt,
+                    FontFamily = SubtitleBox.FontFamily,
+                    FontWeight = SubtitleBox.FontWeight,
+                    FontSize = mainSize,
+                    LineHeight = m.mainLineH,
+                    LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                    Foreground = mainBrush
+                });
+                return new Border
+                {
+                    Background = Brushes.Transparent,
+                    CornerRadius = new CornerRadius(3),
+                    Margin = new Thickness(0, 0, rightMargin, 0),
+                    Child = panel
+                };
+            }
+
+            if (!string.IsNullOrEmpty(sp))
+            {
+                string trimmed = tx.TrimStart();
+                bool startsWithBracket = trimmed.Length > 0 && trimmed[0] is '「' or '『' or '（' or '(' or '【' or '[';
+                string spShow = (startsWithBracket || trimmed.Length == 0) ? sp : $"{sp} ｜ ";
+                var spCell = CreatePlainCell(spShow, 0);
+                RubySubtitleBlock.Inlines.Add(new InlineUIContainer(spCell) { BaselineAlignment = BaselineAlignment.Bottom });
+            }
+
+            void EmitTextWithNewlines(string seg)
+            {
+                if (string.IsNullOrEmpty(seg)) return;
+                string normalized = seg.Replace("\r\n", "\n").Replace("\r", "\n");
+                string[] parts = normalized.Split('\n');
+                for (int p = 0; p < parts.Length; p++)
+                {
+                    if (p > 0) RubySubtitleBlock.Inlines.Add(new LineBreak());
+                    if (!string.IsNullOrEmpty(parts[p]))
+                    {
+                        var cell = CreatePlainCell(parts[p], 0);
+                        RubySubtitleBlock.Inlines.Add(new InlineUIContainer(cell) { BaselineAlignment = BaselineAlignment.Bottom });
+                        _rubyTokens.Add((cell, parts[p].Length));
+                    }
+                }
+            }
+
+            if (tokens == null || tokens.Count == 0)
+            {
+                EmitTextWithNewlines(tx);
+            }
+            else
+            {
+                int prevEnd = 0;
+                for (int i = 0; i < tokens.Count; i++)
+                {
+                    var tok = tokens[i];
+                    if (tok.Start > prevEnd)
+                        EmitTextWithNewlines(tx.Substring(prevEnd, tok.Start - prevEnd));
+
+                    bool trailingSpace = false;
+                    if (c.OverlayWordSpacing && i + 1 < tokens.Count && tokens[i + 1].Start == tok.Start + tok.Length)
+                        trailingSpace = JapaneseTokenizerService.ShouldInsertSpace(tok, tokens[i + 1]);
+
+                    string surf = tok.Surface ?? "";
+                    if (surf.Contains('\n') || surf.Contains('\r'))
+                    {
+                        EmitTextWithNewlines(surf);
+                        prevEnd = tok.Start + tok.Length;
+                        continue;
+                    }
+
+                    var split = JapaneseTokenizerService.SplitRuby(surf, tok.ReadingForm);
+                    var row = new StackPanel { Orientation = Orientation.Horizontal };
+
+                    void AddPart(string textPart, string rubyPart)
+                    {
+                        if (string.IsNullOrEmpty(textPart)) return;
+                        var col = new StackPanel();
+                        col.Children.Add(new TextBlock
+                        {
+                            Text = string.IsNullOrEmpty(rubyPart) ? " " : rubyPart,
+                            FontFamily = SubtitleBox.FontFamily,
+                            FontSize = rubySize,
+                            LineHeight = m.rubyLineH,
+                            LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                            Foreground = rubyBrush,
+                            HorizontalAlignment = HorizontalAlignment.Center,
+                            Opacity = string.IsNullOrEmpty(rubyPart) ? 0 : 1,
+                            IsHitTestVisible = false
+                        });
+                        col.Children.Add(new TextBlock
+                        {
+                            Text = textPart,
+                            FontFamily = SubtitleBox.FontFamily,
+                            FontWeight = SubtitleBox.FontWeight,
+                            FontSize = mainSize,
+                            LineHeight = m.mainLineH,
+                            LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
+                            Foreground = mainBrush,
+                            HorizontalAlignment = HorizontalAlignment.Center
+                        });
+                        row.Children.Add(col);
+                    }
+
+                    AddPart(split.Prefix, "");
+                    AddPart(split.KanjiCore, split.CoreReading);
+                    AddPart(split.Suffix, "");
+
+                    var box = new Border
+                    {
+                        Background = Brushes.Transparent,
+                        CornerRadius = new CornerRadius(3),
+                        Padding = new Thickness(1, 0, 1, 0),
+                        Margin = new Thickness(0, 0, trailingSpace ? spacePx : 0, 0),
+                        Cursor = tok.IsSkippable ? Cursors.Arrow : Cursors.Hand,
+                        Child = row
+                    };
+
+                    if (!tok.IsSkippable)
+                    {
+                        var capturedTok = tok;
+                        box.MouseEnter += (_, __) => box.Background = RubyHoverBrush;
+                        box.MouseLeave += (_, __) => box.Background = Brushes.Transparent;
+                        box.MouseLeftButtonUp += (_, ev) =>
+                        {
+                            if (!TryConsumeRubyTokenClick(ev)) return;
+                            ev.Handled = true;
+                            LookupToken(capturedTok);
+                        };
+                    }
+
+                    RubySubtitleBlock.Inlines.Add(new InlineUIContainer(box) { BaselineAlignment = BaselineAlignment.Bottom });
+                    _rubyTokens.Add((box, Math.Max(1, surf.Length)));
+
+                    prevEnd = tok.Start + tok.Length;
+                }
+
+                if (prevEnd < tx.Length)
+                    EmitTextWithNewlines(tx.Substring(prevEnd));
+            }
+
+            if (!useTypewriter || _rubyTokens.Count == 0) return;
+
+            int revealCount = 0;
+            if (c.TypewriterIncremental && !string.IsNullOrEmpty(prevRaw) &&
+                _twLastRendered.StartsWith(prevRaw, StringComparison.Ordinal) && _twLastRendered.Length > prevRaw.Length)
+            {
+                int skipChars = Math.Max(0, prevRaw.Length - _currentTextStartInDisplay);
+                int acc = 0;
+                while (revealCount < _rubyTokens.Count && acc < skipChars)
+                {
+                    acc += _rubyTokens[revealCount].charWeight;
+                    revealCount++;
+                }
+            }
+
+            if (revealCount >= _rubyTokens.Count) return;
+
+            for (int i = revealCount; i < _rubyTokens.Count; i++)
+                _rubyTokens[i].box.Opacity = 0;
+
+            _rubyTwIndex = revealCount;
+            _twTimer.Interval = TimeSpan.FromMilliseconds(1);
+            _twTimer.Start();
+        }
+
         private void TypewriterTimer_Tick(object sender, EventArgs e)
         {
+            if (_rubyTypewriterActive)
+            {
+                if (_rubyTwIndex >= _rubyTokens.Count)
+                {
+                    _twTimer.Stop();
+                    return;
+                }
+                var item = _rubyTokens[_rubyTwIndex++];
+                item.box.Opacity = 1;
+                if (_rubyTwIndex >= _rubyTokens.Count)
+                {
+                    _twTimer.Stop();
+                    return;
+                }
+                int bMs = Math.Max(1, SharedWebViewEnv.Config.TypewriterSpeedMs);
+                _twTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(12, bMs * item.charWeight));
+                return;
+            }
+
             if (_twIndex >= _twClusters.Count)
             {
                 _twTimer.Stop();
@@ -5761,8 +6515,18 @@ namespace LunaShell
         private void StopTypewriter(bool finishNow)
         {
             _twTimer?.Stop();
-            if (finishNow && SubtitleBox != null && SubtitleBox.Text != _twFullText)
-                SubtitleBox.Text = _twFullText;
+            if (finishNow)
+            {
+                if (_rubyTypewriterActive)
+                {
+                    for (int i = 0; i < _rubyTokens.Count; i++)
+                        _rubyTokens[i].box.Opacity = 1;
+                }
+                else if (SubtitleBox != null && SubtitleBox.Text != _twFullText)
+                {
+                    SubtitleBox.Text = _twFullText;
+                }
+            }
         }
 
         private void RestorePositionSafe()
@@ -5844,7 +6608,7 @@ namespace LunaShell
             var fontFamily = new FontFamily(stack);
             var fontWeight = FontWeight.FromOpenTypeWeight(Math.Clamp(c.FontWeight, 100, 900));
             double fontSize = Math.Clamp(c.FontSize, 12, 96);
-            double lineHeight = fontSize * Math.Clamp(c.LineHeight > 0 ? c.LineHeight : 1.42, 1.0, 2.5);
+            double lineHeight = fontSize * Math.Clamp(c.LineHeight > 0 ? c.LineHeight : 1.38, 1.0, 2.5);
             var textColor = ParseColor(c.TextColor, Colors.White);
             var strokeColor = ParseColor(c.StrokeColor, Colors.Black);
 
@@ -5863,7 +6627,7 @@ namespace LunaShell
 
             if (c.TextShadow || c.StrokeWidth > 0)
             {
-                SubtitleBox.Effect = new DropShadowEffect
+                var fx = new DropShadowEffect
                 {
                     Color = strokeColor,
                     ShadowDepth = c.TextShadow ? 1.0 : 0.0,
@@ -5871,11 +6635,24 @@ namespace LunaShell
                     BlurRadius = c.TextShadow ? Math.Max(3.5, c.StrokeWidth * 2.0 + 2.0) : Math.Max(1.5, c.StrokeWidth * 1.4),
                     Opacity = 0.95
                 };
+                SubtitleBox.Effect = fx;
+                RubySubtitleBlock.Effect = fx;
             }
             else
             {
                 SubtitleBox.Effect = null;
+                RubySubtitleBlock.Effect = null;
             }
+
+            var rm = GetRubyMetrics(c);
+            RubySubtitleBlock.FontFamily = fontFamily;
+            RubySubtitleBlock.FontWeight = fontWeight;
+            RubySubtitleBlock.FontSize = fontSize;
+            RubySubtitleBlock.Foreground = SubtitleBox.Foreground;
+            RubySubtitleBlock.LineHeight = rm.blockLineH;
+            RubySubtitleBlock.LineStackingStrategy = LineStackingStrategy.MaxHeight;
+            double topComp = rm.extraLeading > 2.0 ? -Math.Round(rm.extraLeading * 0.65) : 0.0;
+            RubySubtitleBlock.Margin = new Thickness(0, topComp, 0, 0);
 
             double screenCap = Math.Max(320, SystemParameters.WorkArea.Width - 110);
             TextBoxBorder.MaxWidth = Math.Min(c.MaxWidth > 0 ? c.MaxWidth : 960, screenCap);
@@ -5887,6 +6664,9 @@ namespace LunaShell
             TextBoxBorder.BorderBrush = bgAlpha > 12
                 ? new SolidColorBrush(Color.FromArgb(22, 255, 255, 255))
                 : Brushes.Transparent;
+
+            if (!string.IsNullOrEmpty(_currentText) || !string.IsNullOrEmpty(_currentSpeaker))
+                RenderSubtitle(_currentSpeaker, _currentText, allowTypewriter: false);
 
             UpdateToolbarOpacity();
             SyncMagpieZOrderTick();
@@ -6310,6 +7090,10 @@ namespace LunaShell
 
         private DateTime _lastCopyLookupAt = DateTime.MinValue;
         private DateTime _subtitleActivatedWhileMagpieAt = DateTime.MinValue;
+        private bool _mouseDownInSubtitle;
+        private bool _mouseDownInRuby;
+        private Point _mouseDownPoint;
+        private bool _mouseDownWasStoppingTypewriter;
 
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
@@ -6340,7 +7124,7 @@ namespace LunaShell
             SyncMagpieZOrderTick();
         }
 
-        private async Task DoLookupAsync(string word, bool skipClipboard = false)
+        private async Task DoLookupAsync(string word, bool skipClipboard = false, string displayBadgeHint = null)
         {
             word = (word ?? "").Trim();
             bool recentMagpieSelect = (DateTime.UtcNow - _subtitleActivatedWhileMagpieAt).TotalSeconds < 10;
@@ -6362,7 +7146,7 @@ namespace LunaShell
             }
             try
             {
-                await _dictWin.LookupAsync(word, _gameHwnd);
+                await _dictWin.LookupAsync(word, _gameHwnd, displayBadgeHint);
             }
             catch (Exception ex)
             {
@@ -6433,12 +7217,125 @@ namespace LunaShell
             if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
             {
                 e.Handled = true;
+                _mouseDownInSubtitle = false;
                 StartNativeDrag();
                 return;
             }
+            _mouseDownWasStoppingTypewriter = _twTimer.IsEnabled;
+            _mouseDownInSubtitle = true;
+            _mouseDownPoint = e.GetPosition(SubtitleBox);
             StopTypewriter(true);
             if (!IsActive) Activate();
             Keyboard.Focus(SubtitleBox);
+        }
+
+        private void LookupToken(JapaneseToken token, int? displaySelStart = null, int? displaySelLen = null)
+        {
+            if (token == null || token.IsSkippable) return;
+
+            if (displaySelStart.HasValue && displaySelLen.HasValue && SubtitleBox.Visibility == Visibility.Visible)
+            {
+                int selStart = displaySelStart.Value;
+                int selLen = displaySelLen.Value;
+                _ = Dispatcher.BeginInvoke(() =>
+                {
+                    if (selStart >= 0 && selStart + selLen <= (SubtitleBox.Text?.Length ?? 0))
+                        SubtitleBox.Select(selStart, selLen);
+                });
+            }
+
+            string lookupWord = token.BestLookupForm;
+            string badgeHint = string.Equals(token.Surface, lookupWord, StringComparison.Ordinal)
+                ? null
+                : $"{token.Surface} → {lookupWord}";
+            _ = DoLookupAsync(lookupWord, skipClipboard: false, displayBadgeHint: badgeHint);
+        }
+
+        private void SubtitleBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (!_mouseDownInSubtitle) return;
+            _mouseDownInSubtitle = false;
+
+            if (_mouseDownWasStoppingTypewriter || e.ClickCount > 1) return;
+            if (!SharedWebViewEnv.Config.SudachiEnabled || !SharedWebViewEnv.Config.OverlayClickLookup) return;
+            if (!string.IsNullOrEmpty(SubtitleBox.SelectedText)) return;
+
+            var upPoint = e.GetPosition(SubtitleBox);
+            if (Math.Abs(upPoint.X - _mouseDownPoint.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                Math.Abs(upPoint.Y - _mouseDownPoint.Y) > SystemParameters.MinimumVerticalDragDistance)
+                return;
+
+            string displayText = SubtitleBox.Text ?? "";
+            if (string.IsNullOrEmpty(displayText)) return;
+
+            int charIdx = SubtitleBox.GetCharacterIndexFromPoint(upPoint, snapToText: false);
+            if (charIdx < 0 || charIdx >= displayText.Length) return;
+
+            int textIdx = charIdx - _currentTextStartInDisplay;
+            if (textIdx < 0) return;
+
+            if (!JapaneseTokenizerService.IsAvailable)
+            {
+                ShowToast(JapaneseTokenizerService.StatusMessage);
+                return;
+            }
+
+            if (_displayTokenSpans.Count > 0)
+            {
+                var span = JapaneseTokenizerService.FindDisplayTokenAt(_displayTokenSpans, textIdx);
+                if (span == null || span.Token.IsSkippable) return;
+                LookupToken(span.Token, _currentTextStartInDisplay + span.DisplayStart, span.DisplayLength);
+                return;
+            }
+
+            if (textIdx >= _currentText.Length) return;
+            var tokens = (_tokenizedForText == _currentText && _currentTokens.Count > 0)
+                ? _currentTokens
+                : JapaneseTokenizerService.Tokenize(_currentText);
+            _currentTokens = tokens;
+            _tokenizedForText = _currentText;
+
+            var token = JapaneseTokenizerService.FindTokenAt(tokens, textIdx);
+            if (token == null || token.IsSkippable) return;
+            LookupToken(token, _currentTextStartInDisplay + token.Start, token.Length);
+        }
+
+        private void RubySubtitleBlock_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+            {
+                e.Handled = true;
+                _mouseDownInRuby = false;
+                StartNativeDrag();
+                return;
+            }
+            _mouseDownWasStoppingTypewriter = _twTimer.IsEnabled;
+            _mouseDownInRuby = true;
+            _mouseDownPoint = e.GetPosition(RubySubtitleBlock);
+            StopTypewriter(true);
+            if (!IsActive) Activate();
+        }
+
+        private bool TryConsumeRubyTokenClick(MouseButtonEventArgs e)
+        {
+            if (!_mouseDownInRuby) return false;
+            _mouseDownInRuby = false;
+            if (_mouseDownWasStoppingTypewriter || e.ClickCount > 1) return false;
+            if (!SharedWebViewEnv.Config.SudachiEnabled || !SharedWebViewEnv.Config.OverlayClickLookup) return false;
+
+            var upPoint = e.GetPosition(RubySubtitleBlock);
+            return Math.Abs(upPoint.X - _mouseDownPoint.X) <= SystemParameters.MinimumHorizontalDragDistance &&
+                   Math.Abs(upPoint.Y - _mouseDownPoint.Y) <= SystemParameters.MinimumVerticalDragDistance;
+        }
+
+        private void RubySubtitleBlock_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            _mouseDownInRuby = false;
+        }
+
+        private void SubtitleLookupCurrent_Click(object sender, RoutedEventArgs e)
+        {
+            _ = DoLookupAsync(_currentText);
         }
 
         private void SubtitleBox_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -6609,6 +7506,7 @@ namespace LunaShell
                                      SelectionBrush="#803574F0"
                                      IsInactiveSelectionHighlightEnabled="True"
                                      PreviewMouseLeftButtonDown="SubtitleBox_PreviewMouseLeftButtonDown"
+                                     PreviewMouseLeftButtonUp="SubtitleBox_PreviewMouseLeftButtonUp"
                                      PreviewKeyDown="SubtitleBox_PreviewKeyDown"
                                      DataObject.Copying="SubtitleBox_Copying">
                                 <TextBox.ContextMenu>
@@ -6627,6 +7525,21 @@ namespace LunaShell
                                     </ContextMenu>
                                 </TextBox.ContextMenu>
                             </TextBox>
+                            <TextBlock x:Name="RubySubtitleBlock" Visibility="Collapsed"
+                                       TextWrapping="Wrap" Margin="0" Padding="0"
+                                       LineStackingStrategy="MaxHeight"
+                                       PreviewMouseLeftButtonDown="RubySubtitleBlock_PreviewMouseLeftButtonDown"
+                                       MouseLeftButtonUp="RubySubtitleBlock_MouseLeftButtonUp">
+                                <TextBlock.ContextMenu>
+                                    <ContextMenu Background="{StaticResource JbBgPanel}"
+                                                 Foreground="{StaticResource JbText}"
+                                                 BorderBrush="{StaticResource JbBorder}"
+                                                 BorderThickness="1">
+                                        <MenuItem Header="查当前句" Click="SubtitleLookupCurrent_Click" />
+                                        <MenuItem Header="复制当前台词" Click="CopyBtn_Click" />
+                                    </ContextMenu>
+                                </TextBlock.ContextMenu>
+                            </TextBlock>
                         </Grid>
                     </Border>
 
@@ -6755,6 +7668,8 @@ namespace LunaShell
                 RenderSubtitle("", "LunaShell 已就绪 · 点 ▤ 启动或附加游戏", allowTypewriter: false);
 
                 _hook.InitHost64();
+                if (SharedWebViewEnv.Config.SudachiEnabled)
+                    JapaneseTokenizerService.WarmupInBackground(() => Dispatcher.BeginInvoke(() => _wbWin?.UpdateSudachiStatusUI()));
                 _ = Task.Delay(600).ContinueWith(delayTask =>
                 {
                     _ = Dispatcher.BeginInvoke(() =>
@@ -9977,6 +10892,8 @@ namespace LunaShell
             var c = SharedWebViewEnv.Config;
             c.FontSize = (int)FontSizeSlider.Value;
             c.LineHeight = Math.Round(LineHeightSlider.Value, 2);
+            if (RubyScaleSlider != null)
+                c.RubyFontScale = Math.Round(RubyScaleSlider.Value, 2);
             c.StrokeWidth = Math.Round(StrokeSlider.Value, 1);
             c.BgOpacity = Math.Round(OpacitySlider.Value / 100.0, 2);
             c.MaxWidth = (int)MaxWidthSlider.Value;
@@ -10005,12 +10922,23 @@ namespace LunaShell
             c.TypewriterFade = TypewriterFadeBox.IsChecked == true;
             c.TypewriterIncremental = TypewriterIncBox.IsChecked == true;
             c.EnableDbDedup = DbDedupBox.IsChecked == true;
+            c.SudachiEnabled = SudachiEnabledBox.IsChecked == true;
+            c.OverlayClickLookup = OverlayClickLookupBox.IsChecked == true;
+            c.OverlayWordSpacing = OverlayWordSpacingBox.IsChecked == true;
+            c.OverlayShowFurigana = OverlayShowFuriganaBox.IsChecked == true;
             c.AutoAttachLaunchedGame = AutoAttachBox.IsChecked == true;
             c.MagpieKeepOverlayAbove = MagpieKeepAboveBox.IsChecked == true;
             c.AutoScaleWithMagpie = AutoScaleMagpieBox.IsChecked == true;
             c.MagpieRestoreOnBack = MagpieRestoreBackBox.IsChecked == true;
             SharedWebViewEnv.SaveConfig();
             _onStyleUpdated?.Invoke();
+            if (ReferenceEquals(sender, SudachiEnabledBox))
+            {
+                if (c.SudachiEnabled)
+                    JapaneseTokenizerService.WarmupInBackground(() => Dispatcher.BeginInvoke(UpdateSudachiStatusUI));
+                else
+                    UpdateSudachiStatusUI();
+            }
             if (ReferenceEquals(sender, GlobalHotkeyBox))
                 _onHotkeySettingChanged?.Invoke();
         }
@@ -11368,6 +12296,8 @@ namespace LunaShell
                 CoverHeightSlider.Value = Math.Clamp(c.GameCardHeight, 130, 360);
             FontSizeSlider.Value = Math.Clamp(c.FontSize, 16, 52);
             LineHeightSlider.Value = Math.Clamp(c.LineHeight, 1.0, 2.0);
+            if (RubyScaleSlider != null)
+                RubyScaleSlider.Value = Math.Clamp(c.RubyFontScale > 0 ? c.RubyFontScale : 0.42, 0.30, 0.65);
             StrokeSlider.Value = Math.Clamp(c.StrokeWidth, 0, 4);
             OpacitySlider.Value = Math.Clamp(Math.Round(c.BgOpacity * 100), 0, 100);
             MaxWidthSlider.Value = Math.Clamp(c.MaxWidth, 360, 1600);
@@ -11390,6 +12320,12 @@ namespace LunaShell
             TypewriterFadeBox.IsChecked = c.TypewriterFade;
             TypewriterIncBox.IsChecked = c.TypewriterIncremental;
             DbDedupBox.IsChecked = c.EnableDbDedup;
+            SudachiEnabledBox.IsChecked = c.SudachiEnabled;
+            OverlayClickLookupBox.IsChecked = c.OverlayClickLookup;
+            OverlayWordSpacingBox.IsChecked = c.OverlayWordSpacing;
+            OverlayShowFuriganaBox.IsChecked = c.OverlayShowFurigana;
+            SudachiDictPathBox.Text = c.SudachiDictPath ?? "";
+            UpdateSudachiStatusUI();
             AutoAttachBox.IsChecked = c.AutoAttachLaunchedGame;
 
             LeProcBox.Text = string.IsNullOrWhiteSpace(c.LeProcPath) ? GameLauncher.DetectLeProcPath() : c.LeProcPath;
@@ -11460,6 +12396,8 @@ namespace LunaShell
         {
             FontSizeVal.Text = $"{(int)FontSizeSlider.Value}px";
             LineHeightVal.Text = $"{LineHeightSlider.Value:0.00}";
+            if (RubyScaleVal != null && RubyScaleSlider != null)
+                RubyScaleVal.Text = $"{(int)Math.Round(RubyScaleSlider.Value * 100)}%";
             StrokeVal.Text = $"{StrokeSlider.Value:0.0}px";
             OpacityVal.Text = $"{(int)OpacitySlider.Value}%";
             MaxWidthVal.Text = $"{(int)MaxWidthSlider.Value}px";
@@ -11732,6 +12670,33 @@ namespace LunaShell
 
         private void OpenDir_Click(object sender, RoutedEventArgs e) =>
             Process.Start(new ProcessStartInfo("explorer.exe", AppContext.BaseDirectory) { UseShellExecute = true });
+
+        public void UpdateSudachiStatusUI()
+        {
+            if (SudachiStatusText == null) return;
+            SudachiStatusText.Text = JapaneseTokenizerService.StatusMessage;
+        }
+
+        private void BrowseSudachiDict_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = "选择 Sudachi V1 词典文件 (system_core.dic)",
+                Filter = "Sudachi 词典 (*.dic)|*.dic"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            SudachiDictPathBox.Text = dlg.FileName;
+            SharedWebViewEnv.Config.SudachiDictPath = dlg.FileName;
+            SharedWebViewEnv.SaveConfig();
+            JapaneseTokenizerService.ReloadInBackground(() => Dispatcher.BeginInvoke(UpdateSudachiStatusUI));
+        }
+
+        private void ReloadSudachiDict_Click(object sender, RoutedEventArgs e)
+        {
+            SharedWebViewEnv.Config.SudachiDictPath = (SudachiDictPathBox.Text ?? "").Trim();
+            SharedWebViewEnv.SaveConfig();
+            JapaneseTokenizerService.ReloadInBackground(() => Dispatcher.BeginInvoke(UpdateSudachiStatusUI));
+        }
 
         private void OpenLogDir_Click(object sender, RoutedEventArgs e)
         {
@@ -12845,6 +13810,26 @@ namespace LunaShell
                         <CheckBox x:Name="TypewriterFadeBox" Style="{StaticResource JbCheckBox}" Content="逐字淡入效果" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="TypewriterIncBox" Style="{StaticResource JbCheckBox}" Content="增量续写（分段吐字时不从头重打）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
                         <CheckBox x:Name="DbDedupBox" Style="{StaticResource JbCheckBox}" Content="启用基于数据库的自动去重（拦截历史窗口回放 / 多句合并回文）" Margin="0,0,0,16" Checked="OptChanged" Unchecked="OptChanged" />
+
+                        <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="Sudachi 日语分词与悬浮窗单击查词" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <CheckBox x:Name="SudachiEnabledBox" Style="{StaticResource JbCheckBox}" Content="启用 Sudachi 日语分词（V1 词典，查词时自动还原词干原形）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="OverlayClickLookupBox" Style="{StaticResource JbCheckBox}" Content="悬浮窗左键单击词汇直接查词（保留按住拖拽划词与 Alt+左键拖窗）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="OverlayWordSpacingBox" Style="{StaticResource JbCheckBox}" Content="在分词之间自动插入空格（わかち書き）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <CheckBox x:Name="OverlayShowFuriganaBox" Style="{StaticResource JbCheckBox}" Content="在汉字上方显示假名注音（振假名，带悬停高亮）" Margin="0,0,0,8" Checked="OptChanged" Unchecked="OptChanged" />
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="注音字号比例" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <TextBlock x:Name="RubyScaleVal" DockPanel.Dock="Right" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider x:Name="RubyScaleSlider" Style="{StaticResource JbSlider}" Minimum="0.30" Maximum="0.65" TickFrequency="0.02" IsSnapToTickEnabled="True" ValueChanged="SetChanged" />
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="Sudachi 词典" Width="130" VerticalAlignment="Center" Foreground="{StaticResource JbTextMuted}" />
+                            <Button DockPanel.Dock="Right" Content="重新加载" Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="ReloadSudachiDict_Click" />
+                            <Button DockPanel.Dock="Right" Content="浏览..." Style="{StaticResource JbBtn}" Margin="6,0,0,0" Click="BrowseSudachiDict_Click" />
+                            <TextBox x:Name="SudachiDictPathBox" Style="{StaticResource JbTextBox}" ToolTip="留空自动探测 data\sudachi\system_core.dic（需 SudachiDict V1 格式）" />
+                        </DockPanel>
+                        <TextBlock x:Name="SudachiStatusText" Text="状态: 检测中..." Foreground="{StaticResource JbTextMuted}" FontSize="11.5" Margin="130,0,0,16" TextWrapping="Wrap" />
 
                         <Border Height="1" Background="{StaticResource JbBorder}" Margin="0,0,0,14" />
 

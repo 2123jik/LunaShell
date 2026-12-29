@@ -240,6 +240,7 @@ namespace LunaShell
 
         private void ResetPos_Click(object sender, RoutedEventArgs e) => _onResetPos?.Invoke();
         private void LoadYomitan_Click(object sender, RoutedEventArgs e) => _onLoadYomitan?.Invoke();
+        private void ManageExtensions_Click(object sender, RoutedEventArgs e) => WebBrowserWindow.OpenExtensionsManager();
 
         private void EditAnimScript_Click(object sender, RoutedEventArgs e)
         {

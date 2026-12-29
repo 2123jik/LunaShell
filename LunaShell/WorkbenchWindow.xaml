@@ -891,6 +891,7 @@
                         <WrapPanel>
                             <Button Content="重置悬浮窗位置" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ResetPos_Click" />
                             <Button Content="选择 Yomitan 拓展..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="LoadYomitan_Click" />
+                            <Button Content="浏览器拓展管理 (油猴等)..." Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ManageExtensions_Click" ToolTip="打开内置浏览器并管理/安装油猴 (Tampermonkey) 等拓展" />
                             <Button Content="清理网页缓存 (保密码/词典)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ClearWebViewCache_Click" />
                             <Button Content="编辑动画脚本 (overlay_anim.js)" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="EditAnimScript_Click" />
                             <Button Content="重载动画脚本" Style="{StaticResource JbBtn}" Margin="0,0,8,8" Click="ReloadAnimScript_Click" />

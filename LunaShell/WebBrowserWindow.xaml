@@ -85,6 +85,7 @@
                         <ComboBoxItem Content="自定义引擎" Tag="custom" />
                     </ComboBox>
                     <Button x:Name="PurifyToggleBtn" Content="🛡 净化:开" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="PurifyToggleBtn_Click" ToolTip="开关广告拦截、AI摘要隐藏与垃圾站过滤" />
+                    <Button x:Name="ExtensionsBtn" Content="🧩 拓展" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,6,0" Click="ExtensionsBtn_Click" ToolTip="安装或管理浏览器拓展（支持油猴 Tampermonkey 的 .crx / .zip / 解压目录）" />
                     <Button Content="VNDB" Style="{StaticResource JbBtn}" Padding="8,3" Margin="0,0,4,0" Click="OpenVndbTab_Click" ToolTip="新标签页打开 VNDB" />
                     <Button Content="Bangumi" Style="{StaticResource JbBtn}" Padding="8,3" Click="OpenBangumiTab_Click" ToolTip="新标签页打开 Bangumi" />
                 </StackPanel>

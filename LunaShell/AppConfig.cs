@@ -81,6 +81,8 @@ namespace LunaShell
         public string CableOutputDeviceId { get; set; } = "";
         public string VoiceTriggerPatterns { get; set; } = VoiceTriggerMatcher.DefaultPatterns;
         public string VoiceRestoreMap { get; set; } = VoiceTriggerMatcher.DefaultRestoreMap;
+        public Dictionary<string, string> ExtensionDirs { get; set; } = new Dictionary<string, string>();
+        public Dictionary<string, string> ExtensionPages { get; set; } = new Dictionary<string, string>();
         public Dictionary<string, List<string>> SavedHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, List<string>> SavedNameHooksByExe { get; set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, string> Hotkeys { get; set; } = new Dictionary<string, string>();

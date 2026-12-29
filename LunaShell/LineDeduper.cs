@@ -6,10 +6,18 @@ namespace LunaShell
 {
     public sealed class LineDeduper
     {
-        private sealed record Entry(string FullCompact, string TextCompact, int TextMeaningful, int FullMeaningful);
+        private const int GramLen = 8;
+
+        private sealed record Entry(
+            string FullCompact,
+            string TextCompact,
+            int TextMeaningful,
+            int FullMeaningful,
+            string[] Grams);
 
         private readonly int _windowSize;
         private readonly List<Entry> _recent = new List<Entry>();
+        private readonly Dictionary<string, int> _gramCounts = new Dictionary<string, int>(StringComparer.Ordinal);
         private int _lastMatchedIndex = -1;
         private int _nonDupStreak;
 
@@ -21,6 +29,7 @@ namespace LunaShell
         public void SeedFromDesc(IEnumerable<DbLine> rowsDesc)
         {
             _recent.Clear();
+            _gramCounts.Clear();
             _lastMatchedIndex = -1;
             _nonDupStreak = 0;
             if (rowsDesc == null) return;
@@ -36,10 +45,23 @@ namespace LunaShell
             if (textCompact.Length == 0) return;
             string full = string.Concat(speaker ?? "", text ?? "");
             string fullCompact = Compact(full);
-            _recent.Add(new Entry(fullCompact, textCompact, CountMeaningful(text), CountMeaningful(full)));
+            string[] grams = BuildGrams(textCompact, fullCompact);
+            foreach (var g in grams)
+                _gramCounts[g] = _gramCounts.TryGetValue(g, out int cnt) ? cnt + 1 : 1;
+
+            _recent.Add(new Entry(fullCompact, textCompact, CountMeaningful(text), CountMeaningful(full), grams));
             if (_recent.Count > _windowSize)
             {
+                var evicted = _recent[0];
                 _recent.RemoveAt(0);
+                foreach (var g in evicted.Grams)
+                {
+                    if (_gramCounts.TryGetValue(g, out int cnt))
+                    {
+                        if (cnt <= 1) _gramCounts.Remove(g);
+                        else _gramCounts[g] = cnt - 1;
+                    }
+                }
                 if (_lastMatchedIndex >= 0) _lastMatchedIndex--;
             }
 
@@ -165,16 +187,16 @@ namespace LunaShell
 
             if (distinctLines > 0)
             {
-                int coveredChars = 0;
-                int coveredMeaningful = 0;
-                for (int i = 0; i < covered.Length; i++)
-                {
-                    if (!covered[i]) continue;
-                    coveredChars++;
-                    if (!IsPunctOnlyChar(incoming[i])) coveredMeaningful++;
-                }
-
+                ComputeCoverage(incoming, covered, out int coveredChars, out int coveredMeaningful);
                 double coverage = (double)coveredChars / incoming.Length;
+
+                // 命中 >=2 条且覆盖有效字 >=32（即使其中夹杂注音差异句或被截断的新句），判定为 Backlog 整屏回文
+                if (distinctLines >= 2 && coveredMeaningful >= 32)
+                {
+                    MarkMatched(firstMatchedIdx);
+                    reason = $"backlog-{distinctLines}lines-{coveredMeaningful}ch";
+                    return true;
+                }
                 if (distinctLines >= 2 && coverage >= 0.70 && coveredMeaningful >= 12)
                 {
                     MarkMatched(firstMatchedIdx);
@@ -207,7 +229,43 @@ namespace LunaShell
                 }
             }
 
-            // 5. 被屏幕截断的长句片段（完全落入已有历史台词内部）
+            // 5. 8-gram 滑窗容错覆盖率检测（解决中间漏抓注音词如「反物」「駕籠」或被拆行导致整句匹配失效）
+            if (incoming.Length >= 14 && _gramCounts.Count > 0)
+            {
+                bool anyGramHit = false;
+                for (int i = 0; i <= incoming.Length - GramLen; i++)
+                {
+                    bool allCovered = true;
+                    for (int j = i; j < i + GramLen; j++)
+                    {
+                        if (!covered[j]) { allCovered = false; break; }
+                    }
+                    if (allCovered) continue;
+
+                    string gram = incoming.Substring(i, GramLen);
+                    if (_gramCounts.ContainsKey(gram))
+                    {
+                        anyGramHit = true;
+                        for (int j = i; j < i + GramLen; j++)
+                            covered[j] = true;
+                    }
+                }
+
+                if (anyGramHit)
+                {
+                    ComputeCoverage(incoming, covered, out int gramChars, out int gramMeaningful);
+                    double gramCoverage = (double)gramChars / incoming.Length;
+                    if ((gramCoverage >= 0.72 && gramMeaningful >= 12) ||
+                        (incoming.Length >= 40 && gramCoverage >= 0.65 && gramMeaningful >= 24))
+                    {
+                        _nonDupStreak = 0;
+                        reason = $"backlog-ngram-{gramCoverage:P0}";
+                        return true;
+                    }
+                }
+            }
+
+            // 6. 被屏幕截断的长句片段（完全落入已有历史台词内部）
             if (textMeaningful >= 12)
             {
                 for (int i = _recent.Count - 1; i >= 0; i--)
@@ -299,6 +357,39 @@ namespace LunaShell
             foreach (var gid in LineDb.ListGameIds())
                 all.AddRange(ScanGameDuplicates(gid, windowSize));
             return all;
+        }
+
+        private static string[] BuildGrams(string textCompact, string fullCompact)
+        {
+            if (textCompact.Length < GramLen && fullCompact.Length < GramLen)
+                return Array.Empty<string>();
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            AddGrams(set, textCompact);
+            if (fullCompact != textCompact) AddGrams(set, fullCompact);
+            return set.Count == 0 ? Array.Empty<string>() : set.ToArray();
+        }
+
+        private static void AddGrams(HashSet<string> set, string s)
+        {
+            if (s.Length < GramLen) return;
+            for (int i = 0; i <= s.Length - GramLen; i++)
+            {
+                string gram = s.Substring(i, GramLen);
+                if (CountMeaningful(gram) >= 4)
+                    set.Add(gram);
+            }
+        }
+
+        private static void ComputeCoverage(string incoming, bool[] covered, out int coveredChars, out int coveredMeaningful)
+        {
+            coveredChars = 0;
+            coveredMeaningful = 0;
+            for (int i = 0; i < covered.Length; i++)
+            {
+                if (!covered[i]) continue;
+                coveredChars++;
+                if (!IsPunctOnlyChar(incoming[i])) coveredMeaningful++;
+            }
         }
 
         private static bool MarkMatches(string incoming, string candidate, bool[] covered, out int newlyCovered, out int matchCount)
